@@ -1,5 +1,5 @@
 {
-  "version": "1.52.0",
+  "version": "1.53.0",
   "graphics": {
     "food-beverage": [
       1,
@@ -197,6 +197,12 @@
       4
     ],
     "beverage-distributors": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "beverage-manufacturing": [
       1,
       2,
       3,
