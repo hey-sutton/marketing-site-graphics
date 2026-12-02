@@ -1,5 +1,5 @@
 {
-  "version": "1.53.0",
+  "version": "1.54.0",
   "graphics": {
     "food-beverage": [
       1,
@@ -203,6 +203,12 @@
       4
     ],
     "beverage-manufacturing": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "candy-confectionery": [
       1,
       2,
       3,
