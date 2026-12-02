@@ -14,6 +14,6 @@ Source for `graphics/candy-confectionery/card-1.js` to `card-4.js`, Industries i
 
 Run with `pip install playwright pillow`. Set `PW_CHROME` to a Chromium binary already on the machine (for example `/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` in Claude Code cloud sessions). Screenshots go to `GFX_SHOTS` (default `/tmp/candy_shots`).
 
-The backgrounds `bg-1.jpg` to `bg-4.jpg` are new abstract images (soft blurred candy colors: cocoa, raspberry, mint and amber), one per card, 604 by 540, progressive JPEG, about 50 KB each. All names, quantities and dates are invented sample data.
+The backgrounds `bg-1.jpg` to `bg-4.jpg` are copies of `graphics/brewery/bg-1.jpg` to `bg-4.jpg`, the nature photos every other industry's demos use, one per card (604 by 540, progressive JPEG, about 50 KB). All names, quantities and dates are invented sample data.
 
 Open items for the team before the demos claim them: confirm that allergen records carry from ingredient to finished pack, and the fine unit precision line, against the product. Neither Shopify nor QuickBooks sync appears in any demo. Candy has no hero or solution images and no usp fallback images yet.
