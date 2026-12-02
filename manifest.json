@@ -1,5 +1,5 @@
 {
-  "version": "1.54.1",
+  "version": "1.55.0",
   "graphics": {
     "food-beverage": [
       1,
@@ -209,6 +209,12 @@
       4
     ],
     "candy-confectionery": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "jewelry": [
       1,
       2,
       3,
