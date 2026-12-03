@@ -8,7 +8,8 @@ card never uses).
   * action bars: act(text, button html, cls)
   * vertical lists for the phone: vl(rows), each row [label, value, cls, id, button id]
   * segmented control: seg(items, on) with items [label, id]
-  * wo(rows): two more real facts on phone stages 430 px and wider (wider stages are taller), hidden below 430 px
+  * fitx(): on the phone stage, shows as many detail list rows (xw) as fit, so no screen has an empty band or a
+    clipped row at 340, 358, 390 or 480 px
   * outline buttons (.cbn), link buttons (.lnk) and the phone's full width versions
 All values on screen are invented sample data for Tidewater Coatings."""
 
@@ -33,14 +34,16 @@ CSS = (
  '.cbn,.lnk{border:1px solid #18181B;border-radius:7px;background:#fff;height:30px;padding:0 12px;font:inherit;font-size:9.8px;font-weight:500;cursor:pointer;color:#18181B;white-space:nowrap;transition:background-color .2s}.lnk{border-color:#E4E4E7;height:28px}'
  '.cbn:hover,.cbn.fakehover,.lnk:hover,.lnk.fakehover{background:#F4F4F5;border-color:#18181B}.cbn:focus-visible,.lnk:focus-visible{outline:2px solid #18181B;outline-offset:1px}'
  '.shot.ph .cbn,.shot.ph .lnk{height:40px;width:100%;font-size:11px;border-color:#18181B}.shot.ph .seg{align-self:stretch}.shot.ph .seg button{flex:1;height:36px;font-size:10.6px}'
- '.wo{display:none}.shot.ph:not(.nar) .wo{display:block}'
  '.shot.ph .act{padding:0}.shot.ph .act .bt{width:100%;height:40px;font-size:11px}.shot.ph.nar .fb .ctx{display:none}'
 )
 
 JS = r'''
 function mo(x,c){return '<span class="mono'+(c?' '+c:'')+'">'+x+'</span>';}
-function xwt(r){return xw(r).replace('class="xw"','class="xw t"');}
-function wo(rows){return '<div class="wo">'+vl(rows)+'</div>';}
+function fitx(){var p=$('pg');if(!p)return;var xs=p.querySelectorAll('.xw .row'),x=p.querySelector('.xw'),i=xs.length;[].forEach.call(xs,function(r){r.style.display='';});if(x)x.style.display='';if(!ph())return;
+ var lim=p.clientHeight-8;function bot(){var c=p.lastElementChild;return c?c.offsetTop+c.offsetHeight-p.offsetTop:0;}while(i>0&&bot()>lim)xs[--i].style.display='none';if(x&&!i)x.style.display='none';}
+if('ResizeObserver'in window)new ResizeObserver(function(){if(typeof S!=='undefined'&&S)fitx();}).observe($('pg'));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(typeof S!=='undefined'&&S)fitx();});
+function r4(x){return [mo(x[0]),x[1],x[2],mo(x[3],'mut')];}
 function gal(n){return n0(n)+' gal';}
 function cc(n){return m2(n/100);}
 function kv(rows,up){return rows.map(function(x){return '<div class="kvl'+(up?' up':'')+'"><span>'+x[0]+'</span><span'+(x[2]?' id="'+x[2]+'"':'')+'>'+x[1]+'</span></div>';}).join('');}

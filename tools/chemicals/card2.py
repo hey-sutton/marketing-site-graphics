@@ -28,7 +28,7 @@ JS = r'''
 var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fb>*,.pg .ct,.pg .tile,.pg .row,.pg .empt,.pg .vr,.pg .kvl,.pg .act,.pg .cnv,.pg .cbn,.pg .xw';
 var PD=[['Pigment slurry','WS-12',20,420],['Extender','EX-30',8,500],['Dispersant','DP-4',2,550]];
 var V3=[['Water','City water',16,0],['Resin','BR-40',42,450],['Additives','AD-7',12,800]],V4=[['Water','City water',15,0],['Resin','BR-40',44,450],['Additives','AD-7',11,800]];
-var S,WO={1:[['Water','16 gal'],['Resin','42 gal']],2:[['Item','IE-210-55'],['Open orders','2']],3:[['Supplier','Orrin Bay Pigments'],['From','Dec 8']],4:[['Version 3','Oct 14'],['Batch','100 gal']],5:[['Dispersion PD-210','30 gal'],['Change','+$0.01 a gal']]};
+var S,WO={1:[['Water','16 gal'],['Resin','42 gal'],['Additives','12 gal'],['Slurry','20 gal at $4.20'],['Released','Oct 14']],2:[['Item','IE-210-55'],['Open orders','2'],['Drum','$38.00'],['Label','$3.50'],['Closure','$0.50']],3:[['Supplier','Orrin Bay Pigments'],['From','Dec 8'],['Slurry in PD-210','20 gal'],['1 drum','55 gal'],['1 tote','275 gal'],['1 pail','5 gal'],['Units','Fixed per item']],4:[['Version 3','Oct 14'],['Batch','100 gal'],['Water','16 to 15 gal'],['Change','+$0.08 a gal'],['Drum before','$273.00']],5:[['Dispersion PD-210','30 gal'],['Change','+$0.01 a gal'],['Drum','$277.95'],['Tote','$1,468.75'],['Earlier versions','Kept on file'],['Version 2','Jun 2'],['Sizes','4']]};
 function pd(){return PD.reduce(function(a,x){return a+x[2]*(x[0]==='Pigment slurry'&&S.k>3?460:x[3]);},0);}
 function bulk(v){return (v||V3).reduce(function(a,x){return a+x[2]*x[3];},0)+pd();}
 function drum(){return [['Bulk','IE-210, 55 gal at '+cc(bulk()/100),55*bulk()/100],['Drum','DR-55',3800],['Label','LB-55',350],['Closure','CL-2',50]];}
@@ -63,7 +63,7 @@ function render(){var P=ph(),h='',k=S.k;
    '<div class="cd"><div class="ct">Supplier price<span class="mut">White slurry WS-12</span></div>'+kv([['Now','$4.20 a gal'],['From Dec 8','$4.60 a gal']])+'<div class="cnv"><span class="tx">Roll it through the levels</span><button type="button" class="cbn" id="b-px">Apply $4.60</button></div></div></div>'+
    tbl({t:'Open orders for IE-210-55',g:'70px 1fr 80px 70px',rows:[['SO-7720','Northgate Property Care','12 drums','Dec 9'],['SO-7734','Harborline Builders Supply','4 drums','Dec 11']].map(function(x){return [mo(x[0]),x[1],mo(x[2]),mo(x[3],'mut')];})});}
  else if(k===4){setNav({m:'frm',bc:['Formulas',['IE-210','cb-f'],'Cost'],t:'IE-210, cost update',chip:['c-warn','Slurry $4.60'],scr:'Formula cost',back:1});
-  if(P)h=vl([['Slurry WS-12','$4.60 a gal'],['Dispersion PD-210','<span id="c-pd">'+cc(pd())+'</span>'],['Bulk','<b id="c-gal">'+cc(bulk()/100)+' a gal</b>','tot'],['Drum, 55 gal','<span id="d-tot">'+cc(dsum())+'</span>']])+act('','<button type="button" class="bt pri" id="b-save">Save as version 4</button>')+xwt([['Resin','42 to 44 gal'],['Additives','12 to 11 gal']]);
+  if(P)h=vl([['Slurry WS-12','$4.60 a gal'],['Dispersion PD-210','<span id="c-pd">'+cc(pd())+'</span>'],['Bulk','<b id="c-gal">'+cc(bulk()/100)+' a gal</b>','tot'],['Drum, 55 gal','<span id="d-tot">'+cc(dsum())+'</span>']])+act('','<button type="button" class="bt pri" id="b-save">Save as version 4</button>')+xw([['Resin','42 to 44 gal'],['Additives','12 to 11 gal']]);
   else h=tl([['Slurry','$4.60'],['Bulk per gal','<span id="c-gal">'+cc(bulk()/100)+'</span>','hl'],['Drum, 55 gal','<span id="d-tot">'+cc(dsum())+'</span>'],['Change','+$0.08 a gal']])+
    tbl({t:'Formula in levels',sub:'Version 3 at the new price',g:'1fr 70px 70px 80px',head:['Line','Item','Qty','Cost'],rows:levels()}).replace('cd tb','cd tb lvt')+
    act('Save as version 4 with the draft changes: resin 42 to 44 gal, additives 12 to 11 gal, water 16 to 15 gal.','<button type="button" class="bt pri" id="b-save">Save as version 4</button>');}
@@ -74,10 +74,10 @@ function render(){var P=ph(),h='',k=S.k;
    tbl({t:'Version 3 and version 4',sub:'Per 100 gal batch',g:'1fr 90px 90px 90px',head:['Line','Version 3','Version 4','Change'],rows:V3.map(function(x,i){var d=V4[i][2]-x[2];return [x[0],'<span class="mono">'+x[2]+' gal</span>','<span class="mono">'+V4[i][2]+' gal</span>','<span class="mono'+(d?' up':' mut')+'">'+(d?(d>0?'+':'')+d+' gal':'Same')+'</span>',{c:d?'new':''}];})
     .concat([['Pigment dispersion PD-210',mo('30 gal'),mo('30 gal'),mo('Same','mut')],['Cost per gallon',mo(cc(bulk()/100)),mo(cc(b4/100)),mo('+$0.01'),{c:'tot'}]])})+
    '<div class="two">'+kvc('Versions',[['v4','Dec 3, saved'],['v3','Oct 14'],['v2','Jun 2']])+kvc('Next batch',[['Uses','v4'],['Sizes','4']])+'</div>'+tbl({t:'Packaged items on version 4',g:'1fr 90px 90px 90px',head:['Item','Number','Fill','Cost'],rows:[['Drum, 55 gal',mo('IE-210-55'),mo('55 gal'),mo('$277.95')],['Tote, 275 gal',mo('IE-210-TT'),mo('275 gal'),mo('$1,468.75')]]});}
- if(P&&WO[k])h+=wo(WO[k]);
- $('pg').innerHTML=h;}
+ if(P&&h.indexOf('class="xw')<0)h+=xw([]);
+ $('pg').innerHTML=h;fitx();}
 function resetState(){S={k:0};render();}
-var CAPAT=function(hh){return ph()?{l:8,t:5}:{l:14,t:visH()-hh-40};};
+var CAPAT=function(hh){return ph()?{l:winEl.querySelector('.phd.hb')?36:8,t:6}:{l:14,t:visH()-hh-40};};
 var ST=[
 {id:'open',target:function(){return $('b-open');},prompt:'Open formula IE-210',where:'below',run:function(){S.k=1;render();},
  after:['A formula in levels','IE-210 with pigment dispersion PD-210 at $135.00 inside: bulk $420.00 a batch, $4.20 a gallon.'],pc:'Formula in levels'},

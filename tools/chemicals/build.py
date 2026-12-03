@@ -39,9 +39,6 @@ frame.MODS = [('pro', 'Production', ''), ('frm', 'Formulas', ''), ('inv', 'Inven
 # under the window and 40 px top bar controls
 PHONE_STRIP_OLD = 'wh=Math.round((H-48-36)/s)'
 PHONE_STRIP_NEW = 'wh=Math.round((H-48-10)/s)'
-# the smallest phone stages (under 350 px) mark the shot xs, so a tall screen's detail list (xwt()) keeps one row there and nothing is cut
-PHONE_XS_OLD = "shot.classList.toggle('ph',on);"
-PHONE_XS_NEW = "shot.classList.toggle('ph',on);shot.classList.toggle('xs',W<350);"
 PHONE_CSS = (
  '.stp,.tbar .mode{display:none!important}'
  # no module nav (November 24, 2026): the side nav on desktop and the bottom bar on the phone stage are hidden, so the
@@ -49,8 +46,8 @@ PHONE_CSS = (
  '.rail,.bn,.shot.ph .bn{display:none!important}.app,.shot.ph .app{grid-template-columns:1fr}'
  '.shot.ph .studio{top:4px;left:8px}.shot.ph .studio-chip{height:40px}.shot.ph .tbar{top:4px}.shot.ph .mtg{height:40px}.shot.ph .mtg button{min-width:44px}'
  '.shot.ph .mode{height:40px}.shot.ph .tbar .rp{height:40px;min-width:40px;justify-content:center}'
- '.xw{display:none}.shot.ph .xw{display:block}.shot.ph.nar .xw .row:nth-child(n+3){display:none}.xw .row{grid-template-columns:1fr auto;font-size:10px}.xw .row span:last-child{font-family:"JetBrains Mono",ui-monospace,monospace}'
- '.shot.ph.xs .xw.t .row:nth-child(n+2){display:none}'
+ '.xw{display:none}.shot.ph .xw{display:block}.xw .row{grid-template-columns:1fr auto;font-size:10px;min-height:22px}.xw .row span:last-child{font-family:"JetBrains Mono",ui-monospace,monospace}'
+ '.shot.ph .fwin:has(>.cap.on:not(.turn)) .phd>.pt,.shot.ph .fwin:has(>.cap.on:not(.turn)) .phd>.ch{opacity:0}.phd>.pt,.phd>.ch{transition:opacity .2s}'
  '.shot.ph .bi{width:44px;height:40px}.shot.ph .mtg{height:auto;padding:0;gap:0}.shot.ph .mtg button{height:40px}'
  '.shot.ph.nar .studio-chip{padding:0 10px}.shot.ph.nar .studio-chip>span:nth-child(2){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}'
 )
@@ -69,9 +66,13 @@ FIELD_CSS = (
 FB_JS = ("function fb(o){return '<div class=\"fb\"><label class=\"fbl\"><small>'+o.lab+'</small><span class=\"iw\"><input id=\"'+o.id+'\" value=\"'+o.v+'\" aria-label=\"'+o.lab+'\" class=\"'+(o.u?'':'w')+'\" readonly tabindex=\"-1\">'+(o.u?'<span class=\"u\">'+o.u+'</span>':'')+'</span></label>'"
          "+'<button type=\"button\" class=\"bt pri go'+(o.done?' done':'')+'\" id=\"'+o.b+'\">'+(o.done||o.bt)+'</button>'+(o.ctx?'<span class=\"ctx\">'+o.ctx+'</span>':'')+'</div>';}\n")
 
-# a short detail list each card appends to its phone screens, so they have no empty band: three rows on phone
-# stages 430 px and wider, two below that
-XW_JS = "function xw(rows){return '<div class=\"xw\"><div class=\"cd\">'+rows.map(function(r){return '<div class=\"row\"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';}).join('')+'</div></div>';}\n"
+# a short detail list each card appends to its phone screens, so they have no empty band. A card may hold more real
+# facts per screen in WO[k]; fitx() (common.py) then shows as many rows as the phone window has room for, so the
+# content reaches the bottom of the window at every phone width without being cut off.
+XW_JS = "function xw(rows){if(typeof WO!=='undefined'&&WO[S.k])rows=rows.concat(WO[S.k]);return '<div class=\"xw\"><div class=\"cd\">'+rows.map(function(r){return '<div class=\"row\"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';}).join('')+'</div></div>';}\n"
+
+
+NAV_ONLY = {'ni', 'bi', 'co', 'lg'}
 
 
 def prune(n):
@@ -89,6 +90,10 @@ def prune(n):
     for sel, body in re.findall(r'([^{}@]+)\{([^{}]*)\}', (Scaffold(frame.REPO).css + COMMON_CSS + frame.ENGINE_CSS + frame.SHELL_CSS + frame.PHONE_CSS + PHONE_CSS + FIELD_CSS + common.CSS).replace('"JetBrains Mono",ui-monospace,monospace', 'var(--mn)')):
         cls = re.findall(r'\.([a-zA-Z][\w-]*)', sel)
         rule = sel + '{' + body + '}'
+        # the module nav is hidden at every width, so the rules that only style its items (.ni, .bi, the company mark) go
+        if cls and set(cls) & NAV_ONLY and set(cls) <= NAV_ONLY | {'shot', 'ph', 'nar', 'on', 'fakehover'} and css.count(rule) == 1:
+            css = css.replace(rule, '')
+            continue
         if cls and all(not re.search(r'(?<![\w-])' + re.escape(c) + r'(?![\w-])', rest) for c in cls) and css.count(rule) == 1:
             css = css.replace(rule, '')
     lines[i] = pre + json.dumps(css) + post
@@ -100,8 +105,6 @@ def prune(n):
 def main(nums):
     assert frame.PHONE_JS.count(PHONE_STRIP_OLD) == 1
     frame.PHONE_JS = frame.PHONE_JS.replace(PHONE_STRIP_OLD, PHONE_STRIP_NEW)
-    assert frame.PHONE_JS.count(PHONE_XS_OLD) == 1
-    frame.PHONE_JS = frame.PHONE_JS.replace(PHONE_XS_OLD, PHONE_XS_NEW)
     for n in nums:
         m = importlib.import_module('card%d' % n)
         st = frame.studio(**m.STUDIO)

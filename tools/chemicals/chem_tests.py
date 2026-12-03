@@ -5,6 +5,8 @@ the checks that are new for these cards:
   * layout: under 520 px of card width the card is a phone stage, so the window sits inside the card instead of running
     past its edges (testlib.layout_checks is replaced with a version that knows both);
   * variety: each card's storyboard (card N's STORY) passes the rules in variety_check.py;
+  * phone band: at card widths 340, 358, 390 and 480 the last block of every phone screen reaches the bottom of the
+    window (gap at most 24 px) and nothing is clipped;
   * navigation walk, at 1300 px and at 390 px: after every step the screen, breadcrumb and active nav item match the
     storyboard, navigation steps change all three, and at 390 px every target sits inside the card and the phone
     window, captions are one line, the bottom nav shows, and nothing overflows sideways.
@@ -70,6 +72,19 @@ def state(pg):
     return js(pg, "var w=r.querySelector('.fwin'),a=r.querySelector('.ni.on,.bi.on');return {scr:w.getAttribute('data-scr'),mod:w.getAttribute('data-mod'),bc:r.getElementById('bc').textContent,nav:a&&a.getAttribute('data-m')}")
 
 
+BAND_JS = """var p=r.getElementById('pg'),last=null;[].forEach.call(p.children,function(c){if(c.offsetHeight&&getComputedStyle(c).display!=='none')last=c;});
+var bot=last?last.offsetTop+last.offsetHeight-p.offsetTop:0,lim=p.clientHeight-parseFloat(getComputedStyle(p).paddingBottom);
+var clip=[].some.call(p.querySelectorAll('.row,.vr,.tile,.cd,.act,.fb,.seg,.cbn,.lnk'),function(e){if(!e.offsetHeight||e.closest('[style*="display: none"]'))return false;var b=e.offsetTop+e.offsetHeight-p.offsetTop;return e.offsetParent===p.offsetParent&&b>lim+1;});
+return {gap:lim-bot,clip:clip||bot>lim+1};"""
+
+
+def band(pg, f, label):
+    """Phone rule: no empty band. The last block on the phone screen reaches the bottom of the window (gap at most
+    24 design px) and nothing is clipped."""
+    d = js(pg, BAND_JS)
+    f.check(d['gap'] <= 24 and not d['clip'], '%s: the screen fills the phone window (gap %.0f px%s)' % (label, d['gap'], ', clipped' if d['clip'] else ''))
+
+
 def nav_walk(n, story, f, vw, cw, label, extra=None):
     """Try it through every step, checking screen, breadcrumb and nav after each, and the phone rules when narrow."""
     with sync_playwright() as p:
@@ -80,6 +95,9 @@ def nav_walk(n, story, f, vw, cw, label, extra=None):
         phone = js(pg, "return r.querySelector('.shot').classList.contains('ph')")
         prev = state(pg)
         seen = {prev['scr']}
+        if phone:
+            pg.wait_for_timeout(600)
+            band(pg, f, '%s start' % label)
         for i, (scr, mod, typ, pos) in enumerate(story):
             pg.wait_for_timeout(1600)
             if phone:
@@ -106,6 +124,7 @@ return {one:m.scrollHeight<=m.clientHeight+1&&m.getBoundingClientRect().height<3
                 f.check(c['in_'], '%s step %d: caption inside the card' % (label, i + 1))
                 f.check(c['ov'] <= 0, '%s step %d: nothing overflows sideways' % (label, i + 1))
                 f.check(c['vo'] <= 1, '%s step %d: nothing cut off at the bottom (%dpx over)' % (label, i + 1, c['vo']))
+                band(pg, f, '%s step %d' % (label, i + 1))
             testlib.shot(pg, 'card%d_%s_%d.png' % (n, label.replace(' ', ''), i + 1))
             prev = st
         f.check({x[0] for x in story} <= seen, '%s: visits every storyboard screen' % label)
@@ -184,6 +203,7 @@ def run_all(n, plan, numbers, extra=None, drag=None, start=None):
     nav_walk(n, story, f, 390, 358, 'phone 390')
     nav_walk(n, story, f, 1024, 480, 'phone 480')
     nav_walk(n, story, f, 372, 340, 'phone 340')
+    nav_walk(n, story, f, 422, 390, 'phone 390 card')
     if drag:
         drag(f)
     return f
