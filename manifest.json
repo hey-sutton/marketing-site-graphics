@@ -1,5 +1,5 @@
 {
-  "version": "1.56.0",
+  "version": "1.57.0",
   "graphics": {
     "food-beverage": [
       1,
@@ -221,6 +221,12 @@
       4
     ],
     "medical-devices": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "chemicals": [
       1,
       2,
       3,
