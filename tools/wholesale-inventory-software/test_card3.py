@@ -36,7 +36,7 @@ def picked(pg, f):
 def flagged(pg, f):
     f.check(txt(pg, ['ld-s', 'ld-m', 'ld-x']) == '%d|%d|1' % (N.SCANNED, len(N.PALLETS)), 'step 3: 7 scanned, 6 matched, 1 extra')
     t = pgt(pg)
-    f.check('PLT-30398' in t and 'SO-10476' in t, 'step 3: PLT-30398 belongs to SO-10476')
+    f.check('PLT-30398' in t and 'SO-10476' in t and str(N.XP_CASES) in t, 'step 3: PLT-30398 (42 cs) belongs to SO-10476')
 
 
 def clean(pg, f):
