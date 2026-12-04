@@ -1,5 +1,5 @@
 {
-  "version": "1.57.0",
+  "version": "1.58.0",
   "graphics": {
     "food-beverage": [
       1,
@@ -227,6 +227,12 @@
       4
     ],
     "chemicals": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "wholesale-inventory-software": [
       1,
       2,
       3,
