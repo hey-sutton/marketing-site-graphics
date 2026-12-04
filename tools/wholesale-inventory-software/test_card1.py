@@ -53,6 +53,7 @@ def end(pg, f):
     f.check(txt(pg, ['bo-n', 'bo-c', 'bo-t']) == '%d|%d|%d cs' % (len(N.BOL), sum(b[1] for b in N.BOL), sum(b[1] for b in N.BOL)), 'step 5: 4 lines, 20 + 8 + 15 + 12 = 55 cases')
     t = pgt(pg)
     f.check(t.index('SO-10391') < t.index('SO-10422') < t.index('SO-10455') < t.index('SO-10482'), 'step 5: oldest first')
+    f.check(all(k in t for k in N.BO_SKUS) and 'GL-NM' not in t and 'FC-2' not in t, 'step 5: back ordered SKUs %s, none shown in another card' % ', '.join(N.BO_SKUS))
 
 
 PLAN = [('One order, two problems', money(sum(N.AMTS))), ('A drop ship PO to the vendor', money(N.DROP * N.DROP_COST)),

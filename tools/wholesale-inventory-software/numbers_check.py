@@ -21,7 +21,8 @@ DROP = SO[3][1]
 DROP_COST = D('48.50')
 assert DROP == 6 and DROP * DROP_COST == D('291.00')  # drop ship PO-2291: 6 ea at $48.50
 assert sum(SHIP_NOW) + BACK + DROP == UNITS           # 83 + 12 + 6 = 101
-# aged back order list, oldest first: SO, cases, days
+# aged back order list, oldest first: SO, cases, days (BOL), and the SKUs in the same order. None of them appears in another card
+BO_SKUS = ['MH-24', 'FW-12', 'LN-60', 'TB-33']
 BOL = [('SO-10391', 20, 19), ('SO-10422', 8, 12), ('SO-10455', 15, 6), ('SO-10482', 12, 0)]
 assert [b[2] for b in BOL] == sorted([b[2] for b in BOL], reverse=True)
 assert sum(b[1] for b in BOL) == 55                   # 20 + 8 + 15 + 12
@@ -45,14 +46,18 @@ assert sum(q for _, q, _ in INV) == 30
 
 # ---- card 3: load check at the truck (SO-10487, shipment SHP-4412) ----
 PICK_LINE = ('DS-24L', 40)
-LABELS = [('LB-50288', 'Oct 28', 40), ('LB-50342', 'Nov 18', 36)]   # FIFO: oldest first
+LABELS = [('LB-50288', 'Oct 28', 40), ('LB-50342', 'Nov 18', 40)]   # FIFO: oldest first
 assert LABELS[0][2] >= PICK_LINE[1]                   # the oldest label covers the line
+# DS-24L on hand 40 + 40 = 80; SO-10487 takes 40, which leaves the 40 that card 1 shows available for SO-10482
+assert sum(l[2] for l in LABELS) - PICK_LINE[1] == SO[0][2] == 40
 PALLETS = [('PLT-30411', 40), ('PLT-30412', 48), ('PLT-30413', 60), ('PLT-30414', 60), ('PLT-30415', 45), ('PLT-30416', 36)]
 assert len(PALLETS) == 6
 CASES = sum(p[1] for p in PALLETS)
 assert CASES == 289                                   # 40 + 48 + 60 + 60 + 45 + 36
 assert 20 + 16 == 36                                  # PLT-30416 is mixed: 20 cs gloves and 16 cs hand soap
 SCANNED = len(PALLETS) + 1                            # PLT-30398 from SO-10476 was staged at the same door
+XP_CASES = 30 + 12                                    # PLT-30398: CU-16 30 cs, NP-8 12 cs
+assert XP_CASES == 42 == ORDERS['SO-10476']           # the whole of SO-10476 (pick up, card 1) is on that pallet
 assert SCANNED == 7 and SCANNED - 1 == 6
 assert ORDERS['SO-10487'] == CASES
 

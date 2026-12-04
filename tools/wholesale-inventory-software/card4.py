@@ -18,7 +18,7 @@ STORY = [('Commissions', 'rep', 'field button', 'top'), ('By product line', 'rep
 
 CSS = (
  '.tb .row .bt{padding:3px 9px;font-size:9.6px}.shot.ph .pg>.empt{flex:1 1 auto}'
- '.fb input.w{width:170px}.shot.ph .fb input.w{width:156px}.dlg{border:1px solid #E4E4E7;border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(0,0,0,.12);overflow:hidden}.dlg .ct{height:36px;font-size:11.4px}.dlg .ft{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px;border-top:1px solid #F0F0F1}.dlg .ft .bt{height:30px}'
+ '.fb input.w{width:170px}.shot.ph .fb .fbl{flex:1 1 100%}.shot.ph .fb input.w{width:100%}.shot.ph .fb .go{flex:1 1 100%}.dlg{border:1px solid #E4E4E7;border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(0,0,0,.12);overflow:hidden}.dlg .ct{height:36px;font-size:11.4px}.dlg .ft{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px;border-top:1px solid #F0F0F1}.dlg .ft .bt{height:30px}'
  '.shot.ph.nar .xw .row{min-height:19px}.shot.ph.nar .vl .vr{min-height:30px}.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}'
 )
 
@@ -54,7 +54,7 @@ function render(){var P=ph(),h='',k=S.k;
  else if(k===2){setNav({m:'rep',bc:['Reports',['Rep Commissions','cb-rc'],'R. Delgado','Janitorial'],t:'Janitorial, 6%',chip:['c-info','Built in Studio'],scr:'Janitorial lines',back:1});
   if(P)h=tabs(0)+vl(JL.map(function(x){return [x[0]+' <span class="mut">'+x[1].split(' ')[0]+'</span>',cc(x[3]*6/100)];}).concat([['Janitorial','<b id="j-t">'+cc(com(PLN[0]))+'</b>','tot']]))+xw([]);
   else h=tabs(0)+tbl({t:'Janitorial lines shipped in November',sub:'R. Delgado, 6%',g:'70px 1fr 60px 90px 80px',head:['Order','Customer','Shipped','Sales','Commission'],rows:JL.map(function(x,i){return [mo(x[0]),x[1],mo(x[2]),mo(cc(x[3])),'<span class="mono" id="jl-'+i+'">'+cc(x[3]*6/100)+'</span>',{c:'new'}];}).concat([['Total','','',mo(cc(PLN[0][1])),'<span class="mono" id="j-t">'+cc(com(PLN[0]))+'</span>',{c:'tot'}]])})+
-   '<div class="two">'+kvc('Product line',[['Rate','6%'],['Items','214 SKUs'],['Examples','DS-24L, TB-33, FC-2']])+kvc('November',[['Shipped sales',cc(PLN[0][1])],['Commission',cc(com(PLN[0]))]])+'</div>';}
+   '<div class="two">'+kvc('Product line',[['Rate','6%'],['Items','214 SKUs'],['Examples','DS-24L, FC-2, HS-8']])+kvc('November',[['Shipped sales',cc(PLN[0][1])],['Commission',cc(com(PLN[0]))]])+'</div>';}
  else if(k===4){setNav({m:'rep',bc:['Reports',['Rep Commissions','cb-rc'],'R. Delgado','Adjustment'],t:'New adjustment',chip:['c-idle','Draft'],scr:'Adjustment',back:1});
   var rows=[['Order','SO-10461'],['Reason','Split credit with K. Lindqvist'],['Commission on order',cc(23400)],['Share moved','50%'],['Adjustment','<span id="ad-a">-'+cc(-ADJ)+'</span>'],['Balance after','<span id="ad-b">'+cc(earned()+ADJ)+'</span>']];
   if(P)h=vl(rows.slice(0,1).concat(rows.slice(4)))+act('','<button type="button" class="bt pri" id="b-post">Post Adjustment</button>')+xw([]);
@@ -63,7 +63,7 @@ function render(){var P=ph(),h='',k=S.k;
    tbl({t:'Balance now',g:'70px 1fr 90px 90px',head:['Date','Entry','Amount','Balance'],rows:ledger()});}
  else{var po=k>4;setNav({m:'rep',bc:['Reports',['Rep Commissions','cb-rc'],'R. Delgado','Balance'],t:'R. Delgado, balance',chip:['c-info','Built in Studio'],scr:'Balance',back:1});
   var tt=[['Opening','<span>'+cc(OPEN)+'</span>'],['Paid','-'+cc(OPEN)],['Earned','<span>'+cc(earned())+'</span>'],['Balance','<span id="bl-b">'+cc(bal())+'</span>',po?'ok':'hl']];
-  if(P)h=vl([['Opening, October',cc(OPEN)],['Paid, Nov 15','-'+cc(OPEN)],['Earned, November',cc(earned())]].concat(po?[['Split credit','-'+cc(-ADJ),'hot']]:[]).concat([['Balance','<b id="bl-b">'+cc(bal())+'</b>','tot']]))+(po?act('Recorded, paid Dec 15.','','ok'):act('','<button type="button" class="bt" id="b-adj">Add Adjustment</button>'))+xw([]);
+  if(P)h=vl([['Opening, October',cc(OPEN)],['Paid, Nov 15','-'+cc(OPEN)],['Earned, November',cc(earned())]].concat(po?[['Split credit','-'+cc(-ADJ),'hot']]:[]).concat([['Balance','<b id="bl-b">'+cc(bal())+'</b>','tot']]))+(po?act('Recorded, due Dec 15.','','ok'):act('','<button type="button" class="bt" id="b-adj">Add Adjustment</button>'))+xw([]);
   else h=tabs(1)+tl(tt)+tbl({t:'Running balance',sub:po?'Adjustment Recorded':'Paid on the 15th',g:'70px 1fr 90px 90px',head:['Date','Entry','Amount','Balance'],rows:ledger()})+
    (po?act('The split credit is Recorded. $2,278.00 is due to R. Delgado on Dec 15.','','ok'):act('SO-10461 was a shared account. Move half of its commission to the second rep.','<button type="button" class="bt" id="b-adj">Add Adjustment</button>'))+
    tbl({t:'Payouts',g:'70px 1fr 90px',head:['Date','Period','Amount'],rows:[[mo('Nov 15'),'October',mo(cc(OPEN))],[mo('Oct 15'),'September',mo('$1,912.00')]]});}

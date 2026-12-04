@@ -18,7 +18,7 @@ STORY = [('Import', 'set', 'field button', 'top'), ('Import review', 'set', 'sta
 
 CSS = (
  '.tb .row .bt{padding:3px 9px;font-size:9.6px}.chb{border:0;cursor:pointer;font:inherit;font-size:9.2px}.chb:hover,.chb.fakehover{box-shadow:0 0 0 2px #FCD34D}'
- '.fb input.w{width:170px}.shot.ph .fb input.w{width:156px}.own{display:grid;grid-template-columns:1fr 1fr;gap:10px}.own .cd{padding-bottom:4px}.shot.ph .pg>.empt{flex:1 1 auto}'
+ '.fb input.w{width:170px}.shot.ph .fb .fbl{flex:1 1 100%}.shot.ph .fb input.w{width:100%}.shot.ph .fb .go{flex:1 1 100%}.own{display:grid;grid-template-columns:1fr 1fr;gap:10px}.own .cd{padding-bottom:4px}.shot.ph .pg>.empt{flex:1 1 auto}'
  '.vl .vr .chb{height:30px;padding:0 10px;font-size:10.2px}'
 )
 
@@ -63,7 +63,7 @@ function render(){var P=ph(),h='',k=S.k;
    '<div class="row tot"><span>Total</span><span></span><span class="mono">30 cs</span><span></span><span class="mono" id="iv-t">'+cc(inv())+'</span></div></div>';
    h+='<div class="two">'+kvc(po?'Posted to QuickBooks':'Review before post',po?[['QuickBooks invoice','10501','iv-q'],['Customer','Westfall Clinic Group'],['Amount',cc(inv())]]:[['Posts to','QuickBooks Enterprise'],['Customer','Matched, Westfall Clinic Group'],['Items','3 matched by SKU']],po)+kvc('Order',[['Shipped','Dec 3, SHP-4398'],['Terms','Net 30'],['Rep','R. Delgado']])+'</div>';
    h+=po?act('Invoice 10501 is in QuickBooks. Payments are recorded there; stock and the order stay in Sutton.','','ok'):act('One invoice, $1,408.80, to Westfall Clinic Group. Nothing posts until you choose Post Invoice.','<button type="button" class="bt pri" id="b-post">Post Invoice</button>');
-   h+=tbl({t:'Invoices this week',g:'70px 1fr 84px 80px',head:['Order','Customer','Amount','Status'],rows:(po?[[mo('SO-10501'),'Westfall Clinic Group',mo(cc(inv())),cs('c-ok','Recorded'),{c:'new'}]]:[]).concat([[mo('SO-10476'),'Corwin Street Deli',mo('$1,126.40'),cs('c-ok','Recorded')],[mo('SO-10468'),'Alder Point Schools',mo('$2,904.00'),cs('c-ok','Recorded')]])});}}
+   h+=tbl({t:'Invoices this week',g:'70px 1fr 84px 80px',head:['Order','Customer','Amount','Status'],rows:(po?[[mo('SO-10501'),'Westfall Clinic Group',mo(cc(inv())),cs('c-ok','Recorded'),{c:'new'}]]:[]).concat([[mo('SO-10471'),'Bayline Property Group',mo('$1,126.40'),cs('c-ok','Recorded')],[mo('SO-10468'),'Alder Point Schools',mo('$2,904.00'),cs('c-ok','Recorded')]])});}}
  if(P&&h.indexOf('class="xw')<0)h+=xw([]);
  $('pg').innerHTML=h;fitx();}
 function resetState(){S={k:0};render();}
