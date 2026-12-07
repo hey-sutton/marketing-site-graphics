@@ -6,7 +6,7 @@ at $48.50 = $291.00, ship to the customer), Create Drop Ship PO (PO-2291 Open), 
 12 back ordered on PO-2284; 83 + 12 + 6 = 101), Back Orders (oldest first, 20 + 8 + 15 + 12 = 55 cases).
 Sums in numbers_check.py."""
 SUMMARY = 'Back orders and drop ships on one order (a short line and a no stock line, a drop ship PO shipped to the customer, the short line split, and the aged back order list)'
-ARIA = 'Interactive product screen: open sales order SO-10482, drop ship the mop buckets from the vendor, back order the 12 short cases of trash bags, then open the aged back order list'
+ARIA = 'Interactive product screen: open SO-10482, drop ship the mop buckets, back order the 12 short cases of trash bags, then open the aged back order list'
 STEPS = 5
 STUDIO = dict(lede='A typical order screen with back orders and drop ships, built on your Sutton data with Studio. Want it different? Describe the change.',
               examples=['Back order age alert', 'Drop ship vendor rule', 'Ship complete flag', 'Back order report by rep'],
@@ -29,7 +29,7 @@ JS = r'''
 var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fs,.pg .ct,.pg .tile,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .otabs,.pg .stepr';
 var L=[['DS-24L','Dish soap, lime, 24 oz, case of 12',40,40,'cs',2160],['TB-33','Trash bags, 33 gal, case of 250',30,18,'cs',3840],['PT-6R','Paper towels, 6 roll case',25,25,'cs',2775],['MB-26','Mop bucket, 26 qt, with wringer',6,0,'ea',7900]];
 var ORD=[['SO-10476','Corwin Street Deli','Dec 3',3,42,'In Stock'],['SO-10479','Westfall Clinic Group','Dec 5',5,64,'In Stock'],['SO-10482','Harbor Point Facilities','Dec 5',4,101,'Short'],['SO-10485','Alder Point Schools','Dec 8',2,30,'No Stock'],['SO-10487','Bayline Property Group','Dec 4',6,289,'In Stock']];
-var BO=[['SO-10391','Alder Point Schools','GL-NM',20,19,'PO-2270','Dec 6'],['SO-10422','Corwin Street Deli','CU-16',8,12,'PO-2279','Dec 8'],['SO-10455','Bayline Property Group','FC-2',15,6,'PO-2284','Dec 9'],['SO-10482','Harbor Point Facilities','TB-33',12,0,'PO-2284','Dec 9']];
+var BO=[['SO-10391','Alder Point Schools','MH-24',20,19,'PO-2270','Dec 6'],['SO-10422','Corwin Street Deli','FW-12',8,12,'PO-2279','Dec 8'],['SO-10455','Bayline Property Group','LN-60',15,6,'PO-2284','Dec 9'],['SO-10482','Harbor Point Facilities','TB-33',12,0,'PO-2284','Dec 9']];
 var DSC=4850;
 var S,WO={0:[['Partially Fulfilled','2'],['Back Orders','3 lines'],['Overdue','1, SO-10476'],['Carrier','Kettle Ridge Freight'],['Shipping today','2 orders'],['Fulfilled this week','11'],['Open POs','6'],['Rep','R. Delgado']],1:[['Ship To','1180 Dockside Rd'],['Customer PO','HPF-7731'],['Price List','Facilities A'],['Total','$3,183.75'],['Rep','R. Delgado'],['Entered','Dec 2'],['Terms','Net 30'],['Ship By','Dec 5'],['Carrier','Kettle Ridge Freight']],2:[['Linked to','SO-10482'],['Into stock','No, ships direct'],['Expected','Dec 8'],['Vendor SKU','TW-2611'],['Lead time','4 days'],['Terms','Net 30'],['Ship to','Bldg C dock'],['Buyer','M. Ortiz']],3:[['MB-26','PO-2291, Open'],['Ship To','1180 Dockside Rd'],['Rep','R. Delgado'],['TB-33','12 cs short'],['Next TB-33 PO','PO-2284, Dec 9'],['Ship By','Dec 5'],['Total','$3,183.75'],['Terms','Net 30']],4:[['Drop ship','6 ea, PO-2291'],['Back order','12 cs, PO-2284'],['Ship now','83 units'],['Ship By','Dec 5'],['Rep','R. Delgado'],['Customer PO','HPF-7731'],['Carrier','Kettle Ridge Freight'],['Terms','Net 30']],5:[['Covered by a PO','4 of 4'],['Next due','PO-2270, Dec 6'],['Over 14 days','1'],['New today','SO-10482'],['Cases','55'],['Oldest','19 days'],['Vendors','3'],['Last updated','Dec 4']]};
 (function(){var x=[['Warehouse','Main warehouse'],['Orders open','7'],['Units','cs and ea'],['Updated','Dec 4, 09:20']];for(var q in WO)WO[q]=WO[q].concat(x);})();
@@ -50,7 +50,7 @@ function lineRows(P){var k=S.k,out=[];L.forEach(function(x,i){var act='',st=stk(
   else out.push([mo('TB-33'),'Back order, due Dec 9','<span class="mono" id="q-bo">'+back()+' cs</span>',mo('0 cs'),cs('c-warn','Short'),'<span class="mono">PO-2284</span>',{c:'new hot'}]);}});return out;}
 function render(){var P=ph(),h='',k=S.k;
  if(k===0){setNav({m:'sal',bc:['Sales','Orders'],t:'Orders',chip:null,scr:'Orders'});
-  if(P)h=vl(ORD.slice(0,4).map(function(o){return [o[0]+' <span class="mut">'+o[1].split(' ')[0]+'</span>',o[4]+' '+stk(o[5])+(o[0]==='SO-10482'?'<button type="button" class="bt" id="o-82">Open</button>':''),o[0]==='SO-10482'?'':''];}))+xw([['Unfulfilled','5 orders']]);
+  if(P)h=vl(ORD.slice(0,4).map(function(o){return [o[0]+' <span class="mut">'+o[1].split(' ')[0]+'</span>',o[4]+' '+stk(o[5])+(o[0]==='SO-10482'?'<button type="button" class="bt" id="o-82">Open</button>':''),o[0]==='SO-10482'?'':''];}))+xw([['Also unfulfilled','SO-10487, 289 units']]);
   else{h=tl([['Unfulfilled','5'],['Partially Fulfilled','2'],['Back Orders','3 lines'],['Ship By overdue','1','bad']]);
    h+='<div class="cd tb" style="--g:70px 1fr 50px 36px 44px 64px 54px"><div class="otabs"><span class="on">Unfulfilled<i>5</i></span><span>Partially Fulfilled<i>2</i></span><span>Back Orders<i>3</i></span><span>Fulfilled</span></div>'+
     '<div class="row h"><span>Order</span><span>Customer</span><span>Ship By</span><span>Lines</span><span>Units</span><span>Stock</span><span></span></div>'+
@@ -64,7 +64,7 @@ function render(){var P=ph(),h='',k=S.k;
   else h='<div class="two">'+kvc('Vendor',[['Vendor','Tallis Works Janitorial'],['Lead time','4 days'],['Expected','Dec 8']])+kvc('Ship to the customer',[['Customer','Harbor Point Facilities'],['Address','1180 Dockside Rd, Bldg C'],['From order','SO-10482']])+'</div>'+
    tbl({t:'Lines',sub:'From SO-10482',g:'70px 1fr 60px 70px 80px',head:['SKU','Item','Qty','Cost','Amount'],rows:[[mo('MB-26'),L[3][1],'<span class="mono" id="po-q">6 ea</span>',mo(cc(DSC)),mo(cc(amt)),{c:'new'}],['Total','','','','<span class="mono" id="po-t">'+cc(amt)+'</span>',{c:'tot'}]]})+
    act('The vendor ships the 6 mop buckets straight to the customer. Nothing is received into your stock.','<button type="button" class="bt pri" id="b-cpo">Create Drop Ship PO</button>')+
-   tbl({t:'Open POs with Tallis Works',g:'70px 1fr 70px 70px',rows:[[mo('PO-2262'),'Stock replenishment, 9 lines',mo('Dec 10'),cs('c-info','Open')],[mo('PO-2275'),'Drop ship to Alder Point Schools',mo('Dec 7'),cs('c-info','Open')]]});}
+   tbl({t:'Open POs with Tallis Works',g:'70px 1fr 70px 70px',rows:[[mo('PO-2270'),'Stock replenishment, 9 lines',mo('Dec 6'),cs('c-info','Open')],[mo('PO-2275'),'Drop ship to Alder Point Schools',mo('Dec 7'),cs('c-info','Open')]]});}
  else if(k===5){setNav({m:'sal',bc:['Sales',['Orders','cb-or'],'Back Orders'],t:'Back Orders',chip:['c-warn','4 lines'],scr:'Back orders',back:1});
   var bt=[['Lines','<span id="bo-n">'+bol().length+'</span>'],['Cases','<span id="bo-c">'+boc()+'</span>'],['Oldest','19 days'],['Over 14 days','1','bad']];
   if(P)h=g2(bt)+vl(bol().map(function(b){return [b[0]+' '+b[2],b[3]+' cs, '+b[4]+' d',b[4]>14?'hot':b[0]==='SO-10482'?'ok':''];}))+xw([]);
@@ -72,8 +72,8 @@ function render(){var P=ph(),h='',k=S.k;
    '<div class="row h"><span>Order</span><span>Customer</span><span>SKU</span><span>Back Ord.</span><span>Age</span><span>Covered By</span></div>'+
    bol().map(function(b){return '<div class="row'+(b[0]==='SO-10482'?' new':'')+'"><span>'+mo(b[0])+'</span><span>'+b[1]+'</span><span>'+mo(b[2])+'</span><span>'+mo(b[3]+' cs')+'</span><span>'+mo(b[4]+' d',b[4]>14?'red':'')+'</span><span>'+mo(b[5]+', '+b[6])+'</span></div>';}).join('')+
    '<div class="row tot"><span>Total</span><span></span><span></span><span class="mono" id="bo-t">'+boc()+' cs</span><span></span><span></span></div></div>'+
-   act('Oldest first. SO-10391 has waited 19 days for nitrile gloves, and PO-2270 is due Dec 6.','')+
-   tbl({t:'Incoming POs for these lines',g:'70px 1fr 70px 70px',head:['PO','Vendor','Due','Status'],rows:[[mo('PO-2270'),'Granby Glove Supply',mo('Dec 6'),cs('c-info','Open')],[mo('PO-2279'),'Westmark Paper Goods',mo('Dec 8'),cs('c-info','Open')],[mo('PO-2284'),'Corliss Poly Bags',mo('Dec 9'),cs('c-info','Open')]]});}
+   act('Oldest first. SO-10391 has waited 19 days for mop heads, and PO-2270 is due Dec 6.','')+
+   tbl({t:'Incoming POs for these lines',g:'70px 1fr 70px 70px',head:['PO','Vendor','Due','Status'],rows:[[mo('PO-2270'),'Tallis Works Janitorial',mo('Dec 6'),cs('c-info','Open')],[mo('PO-2279'),'Westmark Paper Goods',mo('Dec 8'),cs('c-info','Open')],[mo('PO-2284'),'Corliss Poly Bags',mo('Dec 9'),cs('c-info','Open')]]});}
  else{setNav({m:'sal',bc:['Sales',['Orders','cb-or'],'SO-10482'],t:'SO-10482',chip:['c-warn','Unfulfilled'],scr:'Sales order',back:1,pa:k>3&&!P?'<button type="button" class="lk" id="l-bo">Back Orders (4)</button>':''});
   var tt=k>3?[['Ship now','<span id="t-now">'+now()+'</span>'],['Back order','<span id="t-bo">'+back()+'</span>','hl'],['Drop ship','<span id="t-ds">'+L[3][2]+'</span>'],['Ordered','<span id="t-u">'+units()+'</span>']]:[['Lines','4'],['Units','<span id="t-u">'+units()+'</span>'],['Total','<span id="t-tot">'+cc(tot())+'</span>'],['Price List','Facilities A']];
   if(P)h=vl(lineRows(true))+(k>3?act('','<button type="button" class="lk" id="l-bo">Back Orders (4)</button>'):'')+xw([]);
