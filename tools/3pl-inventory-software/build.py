@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Build graphics/3pl-inventory-software/card-2.js to card-4.js from card2.py to card4.py.
-
-Page slot 1 is left empty on purpose: that feature waits for review, so this folder has no card1.py and the
-manifest lists [2, 3, 4]. Copied from tools/chemicals/build.py (the distilleries build plus the read only field). Uses the shared Watch and Try it frame in tools/electronics/frame.py (the
+"""Build graphics/3pl-inventory-software/card-1.js to card-4.js from card1.py to card4.py. Copied from tools/chemicals/build.py (the distilleries build plus the read only field). Uses the shared Watch and Try it frame in tools/electronics/frame.py (the
 Brewery scaffold at 716 by 640, Studio badge and popover, Replay, ghost cursor, captions, ripple hotspots, visibility
 observer, aria live region) with the app shell (SHELL) and the phone layout (PHONE). The shared frame is never edited;
 on top of it, for a 3PL warehouse:
@@ -17,7 +14,7 @@ on top of it, for a 3PL warehouse:
     segmented control);
   * prune() drops scaffold and common CSS rules a card never uses.
 Before writing anything, every number in the brief is asserted in numbers_check.py.
-Run from anywhere: python3 tools/3pl-inventory-software/build.py [card numbers, 2 to 4]"""
+Run from anywhere: python3 tools/3pl-inventory-software/build.py [card numbers]"""
 import importlib, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -127,4 +124,4 @@ def main(nums):
 
 
 if __name__ == '__main__':
-    main([int(a) for a in sys.argv[1:]] or [2, 3, 4])
+    main([int(a) for a in sys.argv[1:]] or [1, 2, 3, 4])
