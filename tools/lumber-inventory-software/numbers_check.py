@@ -82,3 +82,60 @@ assert ON_HAND['DL-2408'] >= QUOTE[0][1] and ON_HAND['DL-2616'] >= QUOTE[1][1]
 # the other price lists on the start screen: name, % off default, customers
 LISTS = [('Framing Contractors', 12, len(CUSTOMERS)), ('Remodelers', 6, 9), ('Deck Builders', 8, 3)]
 assert sum(x[2] for x in LISTS) == 16 and len(LISTS) == 3   # 4 + 9 + 3 customers on 3 lists
+
+# ---- card 3: buy in board feet, receive as pieces (PO-5541). Purchase side only: the vendor item's purchase UoM (bf)
+# converts to the stock UoM (pcs) at receiving. Nothing on the sales side. ----
+BF_PER_PC = {'DL-2616': 16, 'DL-2812': 16}               # 2 x 6 x 16 / 12 = 16; 2 x 8 x 12 / 12 = 16
+assert 2 * 6 * 16 // 12 == 16 and 2 * 8 * 12 // 12 == 16 and (2 * 6 * 16) % 12 == 0 and (2 * 8 * 12) % 12 == 0
+# PO lines: SKU, bf ordered, price per bf, on hand before (pcs)
+PO3 = [('DL-2616', 4096, D('0.88'), ON_HAND['DL-2616']), ('DL-2812', 3072, D('0.94'), 64)]
+PO3_AMT = [bf * p for _, bf, p, _ in PO3]
+assert PO3_AMT == [D('3604.48'), D('2887.68')]
+PO3_TOTAL = sum(PO3_AMT)
+assert PO3_TOTAL == D('6492.16')                         # 3,604.48 + 2,887.68
+PO3_BF = sum(x[1] for x in PO3)
+assert PO3_BF == 7168                                    # 4,096 + 3,072
+PO3_PCS = {s: bf // BF_PER_PC[s] for s, bf, _, _ in PO3}
+assert all(bf % BF_PER_PC[s] == 0 for s, bf, _, _ in PO3)
+assert PO3_PCS == {'DL-2616': 256, 'DL-2812': 192} and sum(PO3_PCS.values()) == 448
+# bundles: tag (lot), SKU, bf, pcs, bin, label
+B3 = [('OB-72210', 'DL-2616', 2048, 128, 'Bay C1', 'LB-40231'), ('OB-72211', 'DL-2616', 2048, 128, 'Bay C1', 'LB-40232'),
+      ('OB-72230', 'DL-2812', 1536, 96, 'Bay C2', 'LB-40233'), ('OB-72231', 'DL-2812', 1536, 96, 'Bay C2', 'LB-40234')]
+for t, s, bf, pc, _, _ in B3:
+    assert bf == pc * BF_PER_PC[s]                       # 2,048 bf = 128 pcs, 1,536 bf = 96 pcs
+assert sum(b[2] for b in B3) == PO3_BF and sum(b[3] for b in B3) == 448
+COST_PC = {s: p * BF_PER_PC[s] for s, _, p, _ in PO3}    # cost per stock unit = PO price per bf x conversion
+assert COST_PC == {'DL-2616': D('14.08'), 'DL-2812': D('15.04')}
+assert COST_PC['DL-2616'] * 256 + COST_PC['DL-2812'] * 192 == PO3_TOTAL   # the receipt carries the whole PO value
+OH3 = {s: oh + PO3_PCS[s] for s, _, _, oh in PO3}
+assert OH3 == {'DL-2616': 608, 'DL-2812': 256}           # 352 + 256, 64 + 192
+# DL-2616 labels on the item screen, oldest first: card 1's three plus the two new ones
+DL2616_LABELS = [('LB-39990', 96, 'Nov 24'), ('LB-40215', 128, 'Dec 8'), ('LB-40216', 128, 'Dec 8'), ('LB-40231', 128, 'Dec 10'), ('LB-40232', 128, 'Dec 10')]
+assert sum(x[1] for x in DL2616_LABELS) == OH3['DL-2616']
+
+# ---- card 4: a deck package made from yard stock (SO-21488, MO-3307). Core: a Make and Sell item with a BOM, an MO that
+# picks components from labels oldest first, and output booked as a new label. No cutting. ----
+PKG_QTY = 2
+# BOM per package: SKU, qty, unit, standard cost
+BOM4 = [('DL-2616', 13, 'pcs', D('9.80')), ('DL-21012', 4, 'pcs', D('13.25')), ('DB-5612', 34, 'pcs', D('11.40')),
+        ('JH-26', 26, 'ea', D('0.95')), ('SC-3', 4, 'ea', D('21.50'))]
+LINE4 = [q * c for _, q, _, c in BOM4]
+assert LINE4 == [D('127.40'), D('53.00'), D('387.60'), D('24.70'), D('86.00')]
+ROLLED = sum(LINE4)
+assert ROLLED == D('678.70')                             # 127.40 + 53.00 + 387.60 + 24.70 + 86.00
+assert ROLLED * PKG_QTY == D('1357.40')
+NEED4 = {s: q * PKG_QTY for s, q, _, _ in BOM4}
+assert NEED4 == {'DL-2616': 26, 'DL-21012': 8, 'DB-5612': 68, 'JH-26': 52, 'SC-3': 8}
+# picks, oldest label first: label, SKU, qty picked, label qty, bin, received
+PICKS4 = [('LB-39990', 'DL-2616', 26, 96, 'Bay C1', 'Nov 24'), ('LB-40102', 'DL-21012', 8, 48, 'Bay B2', 'Dec 1'),
+          ('LB-39952', 'DB-5612', 40, 40, 'Bay D1', 'Nov 14'), ('LB-40118', 'DB-5612', 28, 120, 'Bay D1', 'Dec 2'),
+          ('LB-40077', 'JH-26', 52, 200, 'Shelf H3', 'Nov 30'), ('LB-40050', 'SC-3', 8, 36, 'Shelf H4', 'Nov 28')]
+assert len(PICKS4) == 6
+for s, n in NEED4.items():
+    assert sum(p[2] for p in PICKS4 if p[1] == s) == n
+assert 40 + 28 == 68 and PICKS4[2][2] == PICKS4[2][3]   # the oldest deck board label is used up first
+assert all(p[2] <= p[3] for p in PICKS4)
+# available on the planning screen (all labels of the item); DL-2616 is card 1's 352
+AVAIL4 = {'DL-2616': ON_HAND['DL-2616'], 'DL-21012': 48, 'DB-5612': 160, 'JH-26': 200, 'SC-3': 36}
+assert AVAIL4['DB-5612'] == 40 + 120
+assert all(AVAIL4[s] >= n for s, n in NEED4.items())

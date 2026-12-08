@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build graphics/lumber-inventory-software/card-1.js and card-2.js from card1.py and card2.py (cards 3 and 4 are not built yet).
+"""Build graphics/lumber-inventory-software/card-1.js to card-4.js from card1.py to card4.py.
 
 Copied from tools/wholesale-inventory-software/build.py (itself tools/chemicals/build.py). Uses the shared Watch and Try it frame in tools/electronics/frame.py (the
 Brewery scaffold at 716 by 640, Studio badge and popover, Replay, ghost cursor, captions, ripple hotspots, visibility
@@ -33,7 +33,7 @@ GET_HELP = 'From the Sutton team'
 # the app shell's modules for a lumber distributor (id, label, icon). The side nav and the bottom bar are hidden at every
 # width (no module nav), so they carry no icon paths; they stay in the markup because setNav() marks the active module.
 frame.MODS = [('sal', 'Sales', ''), ('pur', 'Purchasing', ''), ('inv', 'Inventory', ''), ('shp', 'Shipping', ''),
-              ('rep', 'Reports', ''), ('set', 'Settings', '')]
+              ('pro', 'Production', ''), ('set', 'Settings', '')]
 
 # no step arrows and no status pill at any width (November 24, 2026); the phone stage keeps a 10 px strip of photo
 # under the window and 40 px top bar controls
@@ -126,4 +126,4 @@ def main(nums):
 
 
 if __name__ == '__main__':
-    main([int(a) for a in sys.argv[1:]] or [1, 2])
+    main([int(a) for a in sys.argv[1:]] or [1, 2, 3, 4])

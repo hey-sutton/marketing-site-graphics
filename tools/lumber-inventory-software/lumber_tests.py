@@ -57,6 +57,13 @@ return {in_:w.left>=cv.left&&w.right<=cv.right+0.5&&w.bottom<=cv.bottom,ratio:cv
 testlib.layout_checks = layout_checks
 
 
+# card 3 shows the purchase unit (board feet, bf) on purchasing screens, so it lifts the board foot bans and bans the
+# sales side instead: no selling, quoting or pricing in board feet, no conversion on sales lines
+BF_WORDS = r'board ?f(oo|ee)t|\bbd\.? ?ft\b|\bmbf\b|\bbf\b|'
+assert BF_WORDS in testlib.EXTRA_CLAIMS.pattern
+CARD3_CLAIMS = re.compile(testlib.EXTRA_CLAIMS.pattern.replace(BF_WORDS, r'\bmbf\b|sell(s|ing)? (in|by)|sold (in|by)|sales (line|order|uom|unit)|customer price|quote|invoice in pcs|') )
+
+
 
 def variety(n, f):
     m = importlib.import_module('card%d' % n)

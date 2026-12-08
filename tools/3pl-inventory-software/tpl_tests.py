@@ -27,13 +27,14 @@ os.makedirs(testlib.SHOTS, exist_ok=True)
 # none of the capabilities held back for this page (owner of stock, client billing and fees, receiving with no PO or at
 # zero cost, batch or wave picking, client portal, store or shipping software hand offs, cold stock), and no real
 # fulfillment, carrier, marketplace or software vendor names
-testlib.EXTRA_CLAIMS = re.compile(
+BANNED = (
     r'(?i:\bsmall\b|mid ?size|enterprise|\blarge\b|startup|concept|live demo|live product demo|illustrative|\bplan\b|\bplans\b|\btier\b|pricing|upgrade|subscription|'
     r'compliance|compliant|certified|guarantee|recipe|\$|\bowner|owned by|ownership|consign|billing|\bbill\b|invoice|storage fee|handling fee|\bfees?\b|zero cost|without a po|'
     r'batch pick|wave pick|cluster pick|portal|refrigerat|frozen|freezer|cold|chilled|'
     r'shipstation|shopify|amazon|\bebay\b|etsy|woocommerce|bigcommerce|shipbob|shipmonk|shiphero|extensiv|logiwa|cin7|deliverr|flexport|red stag|ware2go|easypost|'
     r'\bups\b|fedex|\busps\b|\bdhl\b|ontrac|northwind|chewy|petco|petsmart)'
     r'|Digit')
+testlib.EXTRA_CLAIMS = re.compile(BANNED)
 js, pill = testlib.js, testlib.pill
 _orig_layout = testlib.layout_checks
 

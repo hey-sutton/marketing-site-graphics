@@ -1,7 +1,7 @@
 """Every number the 3PL cards show, asserted in Python before a card is built (build.py and the tests import this module,
 so a wrong number stops the build). The cards compute the same numbers in JavaScript from the same constants; the tests
 then read them off the screen. All names, lots and quantities are invented sample data for Kestrel Point Fulfillment.
-Only cards 2 and 3 exist for this key."""
+Cards 2 to 4 exist for this key."""
 
 # ---- card 2: receive a client delivery to bins against PO-4127 (client Larkmoor Naturals) ----
 # (SKU, ordered, received, on hand before, bin)
@@ -29,3 +29,15 @@ BOXES3 = [[('BF-SAL-8', 30)], [('BF-ROPE-L', 24), ('BF-SHM-16', 12)]]
 assert sum(q for _, q in BOXES3[0]) == 30 and 24 + 12 == sum(q for _, q in BOXES3[1]) == 36
 assert 30 + 36 == 66 and len(BOXES3) == 2                             # Complete Fulfillment (2)
 assert 5 - 1 == 4                                                     # To Fulfill before and after
+
+# ---- card 4: online store orders in as sales orders (client Ottergate Baby Co) ----
+NEW4 = [('SO-20431', 4), ('SO-20432', 3), ('SO-20433', 2)]
+assert 4 + 3 + 2 == sum(u for _, u in NEW4) == 9                     # units in the new store orders
+assert 5 + len(NEW4) == 8                                             # Unfulfilled before and after Refresh
+LINES4 = [('OG-SWD-2', 2, 46), ('OG-BLK-1', 1, 11), ('OG-BIB-6', 1, 30)]   # (SKU, qty, available)
+assert 2 + 1 + 1 == sum(q for _, q, _ in LINES4) == NEW4[0][1] == 4  # SO-20431
+assert all(q <= a for _, q, a in LINES4)                              # every line In Stock
+BLK4 = {'on_hand': 14, 'open': [('SO-20431', 1), ('SO-20433', 2)]}
+assert 1 + 2 == sum(q for _, q in BLK4['open']) == 3
+assert 14 - 3 == 11 == LINES4[1][2]                                   # OG-BLK-1 available
+assert dict(BLK4['open'])['SO-20433'] == NEW4[2][1]                   # SO-20433 is 2 blankets
