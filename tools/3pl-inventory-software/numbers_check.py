@@ -1,7 +1,7 @@
 """Every number the 3PL cards show, asserted in Python before a card is built (build.py and the tests import this module,
 so a wrong number stops the build). The cards compute the same numbers in JavaScript from the same constants; the tests
 then read them off the screen. All names, lots and quantities are invented sample data for Kestrel Point Fulfillment.
-Cards 2 to 4 exist for this key."""
+Cards 1 to 4 exist for this key."""
 
 # ---- card 2: receive a client delivery to bins against PO-4127 (client Larkmoor Naturals) ----
 # (SKU, ordered, received, on hand before, bin)
@@ -41,3 +41,13 @@ BLK4 = {'on_hand': 14, 'open': [('SO-20431', 1), ('SO-20433', 2)]}
 assert 1 + 2 == sum(q for _, q in BLK4['open']) == 3
 assert 14 - 3 == 11 == LINES4[1][2]                                   # OG-BLK-1 available
 assert dict(BLK4['open'])['SO-20433'] == NEW4[2][1]                   # SO-20433 is 2 blankets
+
+# ---- card 1: a bin for each client (Saltmarsh Trail Gear bins carry the SLT code) ----
+BIN1 = [('SLT-TNT-2', 18), ('SLT-BAG-3', 24), ('SLT-PAD-1', 40)]       # items in SLT-05-02
+PAD1 = [('SLT-05-02', 40), ('SLT-05-03', 16), ('REC-01', 48)]         # SLT-PAD-1 on hand by bin
+MOVE1 = 48                                                            # TO-0318, REC-01 to SLT-05-02
+assert 18 + 24 + 40 == sum(q for _, q in BIN1) == 82
+assert 40 + 16 + 48 == sum(q for _, q in PAD1) == 104
+assert MOVE1 == dict(PAD1)['REC-01'] and 48 - MOVE1 == 0              # the whole receiving pallet moves
+assert 40 + MOVE1 == 88 and 82 + MOVE1 == 130                         # SLT-PAD-1 in the bin, bin total
+assert sum(q for _, q in PAD1) - MOVE1 + MOVE1 == 104                 # On Hand unchanged by a transfer

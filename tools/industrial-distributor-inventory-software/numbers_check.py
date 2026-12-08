@@ -68,3 +68,30 @@ assert REELS[1][2] - TAKE[1] == 214                   # 228 - 14
 assert [t * BOM[0][3] for t in TAKE] == [D('90.20'), D('57.40')] and sum(t * BOM[0][3] for t in TAKE) == MAT[0]  # 90.20 + 57.40 = 147.60
 assert all(b[4] >= n for n, b in zip(NEED, BOM))      # every component In Stock
 LABEL, LABEL_BIN = 'LB-60412', 'S-04'
+
+# ---- card 3: a sales order from the customer's PO document (Millbrook Plastics, PO 77120) ----
+# lines read from the document: text as read, matched SKU (None = Missing), qty, price
+DOC = [('BRG-6204 BEARING 6204 2RS', 'BRG-6204', 30, D('8.65')), ('VB-B62', 'VB-B62', 4, D('19.80')),
+       ('HC-16SS', 'HC-16SS', 50, D('0.96')), ('PTFE TAPE 1/2 IN', None, 36, D('1.45'))]
+assert DOC[0][0].startswith(DOC[0][1]) and DOC[0][1] == ITEM      # read by your SKU (no alias matching shown)
+DAMT = [q * p for _, _, q, p in DOC]
+assert DAMT == [D('259.50'), D('79.20'), D('48.00'), D('52.20')]
+READY = [a for a, d in zip(DAMT, DOC) if d[1]]
+assert len(READY) == 3 and sum(READY) == D('386.70')  # 259.50 + 79.20 + 48.00, before the Missing line is fixed
+assert sum(DAMT) == D('438.90')                       # + 52.20 once TP-12 is chosen
+assert sum(d[2] for d in DOC) == 120                  # 30 + 4 + 50 + 36
+assert sum(1 for d in DOC if not d[1]) == 1
+TAPES = [('TP-12', 140), ('TP-34', 62), ('TP-12Y', 18)]
+assert TAPES[0][1] >= DOC[3][2]                       # TP-12 covers 36
+
+# ---- card 4: reserve stock for a contractor's job order (SO-20655, Northfork Mechanical) ----
+SO4 = [('PB-208', 24, D('38.40')), ('SP-4016', 8, D('21.75'))]
+assert [q * p for _, q, p in SO4] == [D('921.60'), D('174.00')]
+assert sum(q * p for _, q, p in SO4) == D('1095.60')  # 921.60 + 174.00
+assert sum(q for _, q, _ in SO4) == 32                # 24 + 8
+PB_LABELS = [('LB-51102', 'A-21', 24), ('LB-51187', 'A-21', 16), ('LB-51240', 'A-22', 20)]
+PB_ON_HAND = sum(l[2] for l in PB_LABELS)
+assert PB_ON_HAND == 60                               # 24 + 16 + 20
+RESERVED = PB_LABELS[0][2]
+assert RESERVED == SO4[0][1] == 24                    # one full label covers the line
+assert PB_ON_HAND - RESERVED == 36 == 16 + 20         # available to other orders after the reserve

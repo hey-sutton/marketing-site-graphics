@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build graphics/industrial-distributor-inventory-software/card-1.js and card-2.js from card1.py and card2.py.
+"""Build graphics/industrial-distributor-inventory-software/card-1.js to card-4.js from card1.py to card4.py.
 
 Copied from tools/wholesale-inventory-software/build.py (itself tools/chemicals/build.py: the tools/distilleries build plus the read only field and shared helpers). Uses the shared Watch and Try it frame in tools/electronics/frame.py (the
 Brewery scaffold at 716 by 640, Studio badge and popover, Replay, ghost cursor, captions, ripple hotspots, visibility
@@ -126,4 +126,4 @@ def main(nums):
 
 
 if __name__ == '__main__':
-    main([int(a) for a in sys.argv[1:]] or [1, 2])   # cards 3 and 4 are not built yet
+    main([int(a) for a in sys.argv[1:]] or [1, 2, 3, 4])
