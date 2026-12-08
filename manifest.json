@@ -1,5 +1,5 @@
 {
-  "version": "1.58.0",
+  "version": "1.59.0",
   "graphics": {
     "food-beverage": [
       1,
@@ -237,6 +237,29 @@
       2,
       3,
       4
+    ],
+    "industrial-distributor-inventory-software": [
+      1,
+      2
+    ],
+    "3pl-inventory-software": [
+      2,
+      3
+    ],
+    "import-export-inventory-software": [
+      1,
+      2,
+      3
+    ],
+    "cold-storage-inventory-management-software": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "lumber-inventory-software": [
+      1,
+      2
     ]
   }
 }
