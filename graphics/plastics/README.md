@@ -1,6 +1,6 @@
 # Plastics graphics
 
-Four interactive product demos for `/industries/plastics` (Graphic Key `plastics`). The plant is Ridgeway Plastics, a molder, and the product is CAP-38, a 38 mm black closure cap at 0.0275 lb per part. The cards share items and numbers, so each card picks up where the last one stopped. All data is invented and illustrative, and every company name is made up. Weights are in pounds.
+Four interactive product demos for `/industries/plastics` (Graphic Key `plastics`). The plant is Ridgeway Plastics, a molder, and the product is CAP-38, a 38 mm black closure cap at 0.0275 lb per part. The cards share items such as CAP-38 and its compound. All data is invented and illustrative, and every company name is made up. Weights are in pounds.
 
 The source of truth is `tools/plastics/`. Edit the generator there, rebuild, test, then open a pull request. Don't hand edit `card-N.js`.
 
@@ -13,7 +13,7 @@ Each card has one step list, and it runs in two modes, the same engine as Electr
 * **Shared controls:** Replay, the step arrows and the toggle work in both modes.
 * **Reduced motion:** the card starts in Try it and nothing plays on its own.
 
-There is no machine monitoring in these cards: no cycle time, downtime, energy, telemetry or OEE. Card 3 is operator logging and output only.
+There is no machine monitoring in these cards: no cycle time, downtime, energy, telemetry or OEE. Card 3 is scheduling only: runs, presses, molds and hours at a planned rate.
 
 ## The four cards
 
@@ -21,7 +21,7 @@ There is no machine monitoring in these cards: no cycle time, downtime, energy, 
 |---|---|---|
 | 1 BOMs, Blends & Cost Roll-Up | BOM tree (carton, cap, compound, materials) and the runs on the BOM; Blend, Cost and Versions tabs; material prices | Open BOM (CAP-38, prefilled), Scale to batch (1,000 lb, prefilled), Cost tab, Apply +10% on PP-100 (prefilled), Open runs affected, Save as new version |
 | 2 Resin Lot Traceability | Left to right trace diagram (material lots, runs, finished lots, customers or stock); trace form, activity log and a detail panel | Trace back (FL-7714, prefilled), Open lot L-55120, Trace forward, Where it is now, Place on hold, Export customer list |
-| 3 Production Runs & Output | Run form and work order routing strip, press cards, output log and an expected vs actual panel | Release run (RUN-7720, 40,000 caps, Press 4, mold M-0412, prefilled), Log shift 1 (prefilled), Log shift 2 (prefilled), Expected vs actual, Complete run |
+| 3 Press & Mold Scheduling | Run form and mold bookings panel on top, a press schedule board grouped by press with hour subtotals, and a press load panel | Add RUN-7720 to the schedule (40,000 caps, Press 4, mold M-0412, prefilled), Move up to clear a mold overlap, Reserve compound, Release run, Press load |
 | 4 Shortages & Resin Purchasing | Status strip, planning grid with coverage bars, demand by run; purchase order, approval rules and recent receipts | Shortages only, the PP-100 row, Create PO (Northfield Polymers, 14,000 lb at 0.74, prefilled), Send for approval, Approve as purchasing manager, Receive 6 gaylords (lot L-55212, prefilled) |
 
 ## Numbers the cards compute
@@ -38,11 +38,12 @@ The tests assert every one of these.
   * L-55120: 5,000 + 6,500 + 3,000 = 14,500 lb used, 20,000 − 14,500 = 5,500 lb left (2,500 + 3,000 in two bins).
   * Customers: Alder Beverage 220,000, Pinewood Foods 100,000, Harbor Dairy 165,000, so 485,000 shipped.
   * Finished: 180,000 + 235,000 + 110,000 = 525,000. 525,000 − 485,000 = 40,000 on hand in FG-1.
-* **Card 3.** Caps whole, compound to 0.1 lb, regrind to 0.01 lb.
-  * Shifts: 18,500 + 700 = 19,200 and 20,200 + 600 = 20,800, so 40,000 molded.
-  * Totals: 38,700 good and 1,300 scrap.
-  * Compound: 40,000 × 0.0275 = 1,100.0 lb expected, 1,112.5 lb issued, over by 12.5 lb.
-  * Regrind: 1,300 × 0.0275 = 35.75 lb.
+* **Card 3.** Hours to 0.1, percent whole (half up), compound to 0.1 lb. A press day is 24 hours and the board starts Monday at 00:00.
+  * Hours at the planned rate: RUN-7717 36,000 / 1,500 = 24.0, RUN-7718 24,000 / 1,000 = 24.0, RUN-7719 30,000 / 2,000 = 15.0, RUN-7720 40,000 / 2,000 = 20.0, RUN-7722 30,000 / 1,500 = 20.0.
+  * RUN-7720 added behind RUN-7718 on Press 4 runs from 24 h to 44 h (Tue 00:00 to 20:00). RUN-7719 holds mold M-0412 from 24 h to 39 h, so the overlap is 39 minus 24 = 15.0 h.
+  * After Move up: RUN-7720 runs 0 to 20 h (Mon 00:00 to 20:00) and RUN-7718 runs 20 to 44 h (Mon 20:00 to Tue 20:00). RUN-7720 ends before RUN-7719 starts, so there is no overlap.
+  * Compound: 40,000 × 0.0275 = 1,100.0 lb reserved.
+  * Press load over 72 h: Press 3 24.0 + 15.0 = 39.0 h (54%), Press 4 20.0 + 24.0 = 44.0 h (61%), Press 6 20.0 h (28%), 103.0 h of 216 h (48%).
 * **Card 4.** Whole pounds, money to cents.
   * Net: PP-100 11,000 − 24,500 = −13,500, COL-BLK −190, UV-02 2, CTN-1000 120.
   * PP-100 demand: 1,100 + 9,200 = 10,300 fits the 11,000 on hand. Adding RUN-7725 makes 18,700, so it is the first run short.
