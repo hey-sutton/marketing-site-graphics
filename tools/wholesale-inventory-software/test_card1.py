@@ -4,7 +4,7 @@ Run: python3 tools/wholesale-inventory-software/test_card1.py. The sums are asse
 expected screen text below is formatted from the same values."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import numbers_check as N  # asserts 40 + 30 + 25 + 6 = 101, $3,183.75, 6 at $48.50 = $291.00, 83 + 12 + 6 = 101, 55 cases
+import numbers_check as N  # asserts 6 + 40 + 25 = 71 units, $2,031.75, 65 cs shipped in 2 packages, 6 ea left, PO 6 x $48.50 = $291.00
 from wis_tests import run_all, js
 
 
@@ -20,44 +20,52 @@ def pgt(pg):
     return js(pg, "return r.querySelector('.fwin .mn').innerText")
 
 
+def scr(pg):
+    return js(pg, "return r.querySelector('.fwin').getAttribute('data-scr')")
+
+
 def start(pg, f):
-    f.check(js(pg, "return r.querySelector('.fwin').getAttribute('data-scr')") == 'Orders', 'start: the orders list, Unfulfilled tab')
+    f.check(scr(pg) == 'Shipping orders', 'start: Shipping, the Sales orders list')
     t = pgt(pg)
-    f.check('Unfulfilled' in t and 'All' not in t.split(), 'start: opens on the Unfulfilled tab, no All tab')
-    f.check(not any(x in t for x in (money(sum(N.AMTS)), 'PO-2291', 'Drop Ship', 'Back Order 12')), 'start: nothing from inside the order before it is opened')
+    f.check('Not Shipped' in t and 'Partially fulfilled' not in t and 'Partially Fulfilled' in t, 'start: tabs, every order still Unfulfilled')
+    f.check(not any(x in t for x in (money(sum(N.AMTS)), 'PO-2296', 'Draft', 'Drop Ship', 'Back Order', 'In Stock', 'No Stock')), 'start: nothing from inside the order, no back order words')
+    f.check(js(pg, "return r.querySelectorAll('#pg .row:not(.h)').length") == 13, 'start: 12 orders and the paging row')
 
 
-def opened(pg, f):
-    f.check(txt(pg, ['t-u', 't-tot', 'q-1', 'q-3']) == '%d|%s|30 cs|6 ea' % (N.UNITS, money(sum(N.AMTS))), 'step 1: 101 units, $3,183.75, TB-33 30 cs, MB-26 6 ea')
+def picked(pg, f):
+    f.check(scr(pg) == 'Pick', 'step 1: the Pick tab')
+    f.check(txt(pg, ['q-0', 'q-1', 'q-2']) == '6 ea|40 cs|25 cs', 'step 1: ordered 6 ea, 40 cs, 25 cs')
+    f.check(txt(pg, ['lp-0', 'lp-1', 'lp-2']) == '%d ea|%d cs|%d cs' % (N.LEFT[0], N.LEFT[1], N.LEFT[2]), 'step 1: left to pick 6 ea, 0, 0')
     t = pgt(pg)
-    f.check('Short' in t and 'No Stock' in t and 'In Stock' in t, 'step 1: the stock chips In Stock, Short and No Stock')
+    f.check('No inventory' in t and 'LB-50342' in t and 'LB-50377' in t, 'step 1: MB-26 has no inventory, the two other lines are picked')
 
 
-def dropship(pg, f):
-    f.check(txt(pg, ['po-q', 'po-t']) == '%d ea|%s' % (N.DROP, money(N.DROP * N.DROP_COST)), 'step 2: drop ship PO, 6 ea at $48.50 = $291.00')
+def shipment(pg, f):
+    f.check(scr(pg) == 'Shipment' and txt(pg, ['sh-c']) == '%d cs' % sum(N.SHIP), 'step 2: shipment 1, %d cs' % sum(N.SHIP))
     t = pgt(pg)
-    f.check('Harbor Point Facilities' in t and '1180 Dockside Rd' in t, 'step 2: ships to the customer address')
+    f.check('Ship %d packages' % N.PKGS in t and t.count('As is') == N.PKGS, 'step 2: %d as is packages' % N.PKGS)
 
 
-def covered(pg, f):
+def partial(pg, f):
+    f.check(scr(pg) == 'Shipping orders' and txt(pg, ['sp-c', 'sp-l']) == '%d|%d' % (sum(N.SHIP), sum(N.LEFT)), 'step 3: %d cs shipped, %d ea left' % (sum(N.SHIP), sum(N.LEFT)))
     t = pgt(pg)
-    f.check('PO-2291' in t and 'Drop Ship' in t and js(pg, "return !!r.getElementById('b-bo')&&!r.getElementById('q-bo')"), 'step 3: MB-26 is a drop ship on PO-2291, TB-33 not split yet')
+    f.check('Partially fulfilled' in t and 'SO-10482' in t, 'step 3: SO-10482 is Partially fulfilled')
 
 
-def split(pg, f):
-    f.check(txt(pg, ['t-now', 't-bo', 't-ds', 't-u']) == '%d|%d|%d|%d' % (sum(N.SHIP_NOW), N.BACK, N.DROP, N.UNITS), 'step 4: 83 ship now + 12 back order + 6 drop ship = 101')
-    f.check(txt(pg, ['q-1', 'q-bo']) == '18 cs|12 cs', 'step 4: TB-33 splits into 18 cs now and 12 cs back ordered')
+def order(pg, f):
+    f.check(scr(pg) == 'Sales order', 'step 4: the sales order')
+    f.check(txt(pg, ['t-u', 't-tot', 'q-0', 'q-1', 'q-2']) == '%d|%s|6 ea|40 cs|25 cs' % (N.UNITS, money(sum(N.AMTS))), 'step 4: 71 units, $2,031.75, three lines')
+    f.check('Convert to purchase order' in pgt(pg), 'step 4: the order menu has Convert to purchase order')
 
 
 def end(pg, f):
-    f.check(txt(pg, ['bo-n', 'bo-c', 'bo-t']) == '%d|%d|%d cs' % (len(N.BOL), sum(b[1] for b in N.BOL), sum(b[1] for b in N.BOL)), 'step 5: 4 lines, 20 + 8 + 15 + 12 = 55 cases')
+    f.check(txt(pg, ['po-q', 'po-s', 'po-t']) == '%d ea|%s|%s' % (N.PO_QTY, money(N.PO_TOTAL), money(N.PO_TOTAL)), 'step 5: PO-2296, 6 ea at $48.50 = $291.00')
     t = pgt(pg)
-    f.check(t.index('SO-10391') < t.index('SO-10422') < t.index('SO-10455') < t.index('SO-10482'), 'step 5: oldest first')
-    f.check(all(k in t for k in N.BO_SKUS) and 'GL-NM' not in t and 'FC-2' not in t, 'step 5: back ordered SKUs %s, none shown in another card' % ', '.join(N.BO_SKUS))
+    f.check('Draft' in t and 'MB-26' in t and 'DS-24L' not in t and 'PT-6R' not in t, 'step 5: a Draft with only the line this vendor supplies')
 
 
-PLAN = [('One order, two problems', money(sum(N.AMTS))), ('A drop ship PO to the vendor', money(N.DROP * N.DROP_COST)),
-        ('The line is covered', 'PO-2291'), ('Ship what is in stock, back order the rest', '12 cs'),
-        ('Aged back orders, oldest first', '55 cs')]
-f = run_all(1, PLAN, ['55 cs', 'SO-10391'], extra={'before': {0: start, 1: opened, 2: dropship, 3: covered, 4: split}, 'after': end}, start=start)
+PLAN = [('One order, part of it on hand', 'No inventory'), ('Ship what is on hand', 'Ship 2 packages'),
+        ('The rest stays open', 'Partially fulfilled'), ('Back on the same order', money(sum(N.AMTS))),
+        ('Buy the rest from the vendor', money(N.PO_TOTAL))]
+f = run_all(1, PLAN, [money(N.PO_TOTAL), 'PO-2296'], extra={'before': {0: start, 1: picked, 2: shipment, 3: partial, 4: order}, 'after': end}, start=start)
 print('\n%d failures' % len(f)); sys.exit(1 if f else 0)

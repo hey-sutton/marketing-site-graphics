@@ -24,11 +24,10 @@ testlib.SHOTS = os.environ.get('GFX_SHOTS', '/tmp/wholesale_shots')
 os.makedirs(testlib.SHOTS, exist_ok=True)
 # house rules: no dashes as punctuation (testlib), Sutton not Digit, BOM never recipe, no plan, tier or pricing wording,
 # no market size words, no concept, live demo or illustrative tags, no compliance wording, none of the capabilities held
-# back for this page (EDI, wave or batch picking, rebates and deductions, returns, landed cost, customer portal, store
-# sync), and no real distributor, retailer, manufacturer, brand or competitor names
+# back for this page (EDI, wave or batch picking, rebates and deductions, returns, landed cost, customer portal), and no real distributor, retailer, manufacturer, brand or competitor names
 testlib.EXTRA_CLAIMS = re.compile(
     r'(?i:\bsmall\b|mid ?size|enterprise edition|\blarge\b|startup|concept|live demo|live product demo|illustrative|\bplan\b|\bplans\b|\btier\b|pricing|upgrade|subscription|'
-    r'compliance|compliant|certified|guarantee|recipe|\bedi\b|wave pick|batch pick|rebate|deduction|\breturns?\b|\brma\b|landed cost|portal|shopify|amazon|'
+    r'compliance|compliant|certified|guarantee|recipe|\bedi\b|wave pick|batch pick|rebate|deduction|\breturns?\b|\brma\b|landed cost|portal|quickbooks|amazon|'
     r'sysco|uline|grainger|fastenal|mckesson|costco|walmart|home depot|lowe.?s|staples|cintas|essendant|veritiv|imperial dade|bunzl|gordon food|us ?foods|'
     r'procter|clorox|kimberly|georgia.?pacific|rubbermaid|lysol|\bdawn\b|purell|\bglad\b|hefty|bounty|solo cup|dart container|ecolab|diversey|'
     r'inflow|cin7|fishbowl|\bsage\b|netsuite|zoho|unleashed|\bsap\b|acumatica|odoo|shipstation|freightcom|2ship)'
