@@ -1,59 +1,71 @@
 #!/usr/bin/env python3
 """Card 4 click through (both modes), numbers, layout, variety, timing, navigation and phone checks.
-Run: python3 tools/project-based-inventory-software/test_card4.py. The sums are asserted in numbers_check.py first, and
-the expected screen text below is formatted from the same values."""
+Run: python3 tools/project-based-inventory-software/test_card4.py. The sums are asserted in numbers_check.py first, and the
+expected screen text below is formatted from the same values."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import numbers_check as N  # asserts 4 + 3 = 7 ea, Truck 2 on hand 5, 3, 140 ft, 3 bag
-from pbi_tests import run_all, js, readonly_start, no_typing
+import numbers_check as N  # asserts 100 + 0 = 100 ft on the line, Truck 2 40 + 100 = 140 ft kept for the test
+from pbi_tests import run_all, js
 
 
-def money(x):
-    return '${:,.2f}'.format(x)
-
-
-def txt(pg, ids):
-    return js(pg, "return %r.map(function(i){var e=r.getElementById(i);return e?e.textContent:null}).join('|')" % ids)
+def ids(pg, names):
+    return js(pg, "return %r.map(function(i){var e=r.getElementById(i);return e?e.textContent:null}).join('|')" % names)
 
 
 def pgt(pg):
     return js(pg, "return r.querySelector('.fwin .mn').innerText")
 
 
+def scr(pg):
+    return js(pg, "return r.querySelector('.fwin').getAttribute('data-scr')")
+
+
 def start(pg, f):
-    f.check(js(pg, "return r.querySelector('.fwin').getAttribute('data-scr')") == 'Receiving', 'start: receiving, Without PO tab')
+    f.check(scr(pg) == 'Receiving', 'start: Receiving, the Purchase orders tab')
     t = pgt(pg)
-    f.check(not any(x in t for x in ('CT-58114', 'PEX-12')), 'start: nothing from the counter ticket before Start Receipt')
-    readonly_start(pg, f, 'Eastline Plumbing Supply')
+    f.check(all(x in t for x in ('Purchase orders', 'Transfer orders', 'Receiving tickets', 'Receive without PO')), 'start: three tabs and the Receive without PO button')
+    f.check(all(p[0] in t for p in N.POS) and N.NEW_PO not in t, 'start: 3 orders, the new one does not exist yet')
 
 
-def started(pg, f):
+def blank(pg, f):
     t = pgt(pg)
-    f.check('CT-58114' in t and all(x[0] in t for x in N.RCV) and 'No purchase order' in t, 'step 1: 4 lines from CT-58114, no PO')
-    f.check(txt(pg, ['bn-0', 'bn-3']) == 'Receiving|Receiving', 'step 1: lines start in the warehouse receiving bin')
+    f.check(scr(pg) == 'New receiving' and 'Select a vendor' in t and 'Add items using the button above, then accept or reject them here.' in t, 'step 1: a new receiving page, vendor empty, the empty items text')
+    f.check(js(pg, "return r.getElementById('b-add').disabled") is True and 'Harbor Point Plumbing Supply' in t, 'step 1: Add items is off until a vendor is set, the vendor list is open')
 
 
-def ontruck(pg, f):
-    f.check(txt(pg, ['bn-%d' % i for i in range(4)]) == '|'.join(['Truck 2'] * 4), 'step 2: all 4 lines to bin Truck 2')
+def vendor(pg, f):
+    t = pgt(pg)
+    f.check(ids(pg, ['v-v', 'v-ref']) == 'Harbor Point Plumbing Supply|CT-58114', 'step 2: vendor Harbor Point Plumbing Supply, vendor reference CT-58114')
+    f.check(js(pg, "return r.getElementById('b-add').disabled") is False, 'step 2: Add items is on')
 
 
-def review(pg, f):
-    f.check(txt(pg, ['rc-t']) == '%d ea' % N.RCV_EA, 'step 3: 7 ea of fittings and valves')
-    f.check('$' not in js(pg, "return r.querySelector('.fwin').innerText"), 'step 3: no dollar value on the receipt')
-    f.check(txt(pg, ['r2-%d' % i for i in range(4)]) == '|'.join('%d›%d' % (x[4], a) for x, a in zip(N.RCV, N.T2_AFTER)), 'step 3: Truck 2 before and after')
+def line(pg, f):
+    t = pgt(pg)
+    f.check(scr(pg) == 'Purchase order' and N.NEW_PO in t and 'Open' in t and 'PEX-12' in t, 'step 3: PO-5119-M is Open with one line, PEX-12')
+    f.check(ids(pg, ['l-q']) == '0 ft', 'step 3: nothing received yet')
+
+
+def accept(pg, f):
+    t = pgt(pg)
+    f.check(scr(pg) == 'Receive items' and 'Receive an item to accept it into inventory, ready to use.' in t, 'step 4: the Receive items dialog')
+    f.check(ids(pg, ['rc-q', 'rc-b']) == '%d ft|TRK2 (Truck 2)' % N.RCV[1], 'step 4: %d ft into the bin TRK2 (Truck 2)' % N.RCV[1])
 
 
 def received(pg, f):
-    f.check(txt(pg, ['rd-t']) == '%d ea' % N.RCV_EA and 'Recorded' in pgt(pg), 'step 4: Recorded, 7 ea')
+    t = pgt(pg)
+    f.check('Marked this item as received.' in t and ids(pg, ['l-q']).startswith('%d ft' % N.LINE_QTY), 'step 5: Marked this item as received, line quantity %d ft' % N.LINE_QTY)
+    f.check(ids(pg, ['l-a', 'l-r']).replace('|', ',') == '%d,%d' % (N.RCV[1], N.RCV[2]) and N.RCV[1] + N.RCV[2] == N.LINE_QTY, 'step 5: %d accepted, %d rejected' % (N.RCV[1], N.RCV[2]))
+    f.check(js(pg, "return r.getElementById('b-fin').disabled") is not True, 'step 5: Finish receiving is on')
 
 
 def end(pg, f):
-    f.check(txt(pg, ['t2-n'] + ['t2-%d' % i for i in range(4)]) == '11|' + '|'.join('%d %s' % (a, x[2]) for x, a in zip(N.RCV, N.T2_AFTER)), 'step 5: Truck 2 holds 11 items, 5 ea, 3 ea, 140 ft, 3 bag')
+    t = pgt(pg)
+    f.check(scr(pg) == 'Receiving' and N.NEW_PO in t and 'Closed' in t and 'CT-58114' in t, 'step 6: PO-5119-M Closed with vendor ref CT-58114 in the list')
+    f.check(js(pg, "return r.querySelectorAll('#pg .row:not(.h)')[0].innerText").startswith(N.NEW_PO), 'step 6: the new order is first in the list')
 
 
-PLAN = [('No PO, just the counter ticket', 'CT-58114'), ('Straight onto the truck', 'Truck 2'),
-        ('What lands on the truck', 'No change'), ('Received on the truck', 'Recorded'),
-        ('The truck stock is right', '140 ft')]
-f = run_all(4, PLAN, ['140 ft', 'CT-58114'], extra={'before': {0: start, 1: started, 2: ontruck, 3: review, 4: received}, 'after': end},
-            drag=no_typing(4, 'Eastline Plumbing Supply'), start=start)
+PLAN = [('No PO, just a counter purchase', 'Select a vendor'), ('The counter ticket on the record', 'CT-58114'),
+        ('One line for the PEX tube', N.NEW_PO), ('Choose the truck bin', 'TRK2'), ('On the truck', 'Marked this item as received.'),
+        ('Closed out, nothing to chase', 'Closed')]
+f = run_all(4, PLAN, [N.NEW_PO, 'Closed'], extra={'before': {0: start, 1: blank, 2: vendor, 3: line, 4: accept, 5: received}, 'after': end}, start=start)
 print('\n%d failures' % len(f)); sys.exit(1 if f else 0)
