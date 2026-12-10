@@ -4,8 +4,8 @@ Run: python3 tools/lumber-inventory-software/test_card1.py. The sums are asserte
 expected screen text below is formatted from the same values."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import numbers_check as N  # asserts 832 + 384 = 1,216, six bundles = 1,088, 624 + 256 = 880, 128 open, 1,144 and 352 on hand
-from lumber_tests import run_all, js, readonly_start, no_typing
+import numbers_check as N  # asserts 600 + 240 = 840 pcs, bundles of 150, 150 + 150 = 300 of 600 pcs, 300 pcs open, labels 50211 and 50212
+from lumber_tests import run_all, js
 
 
 def pcs(n):
@@ -20,51 +20,60 @@ def pgt(pg):
     return js(pg, "return r.querySelector('.fwin .mn').innerText")
 
 
+def scr(pg):
+    return js(pg, "return r.querySelector('.fwin').getAttribute('data-scr')")
+
+
+def prog(a, b):
+    return '%s of %s' % ('{:,}'.format(a), pcs(b))
+
+
 def start(pg, f):
-    f.check(js(pg, "return r.querySelector('.fwin').getAttribute('data-scr')") == 'Receiving', 'start: the receiving screen')
+    f.check(scr(pg) == 'Receiving', 'start: Purchasing, the Receiving list')
     t = pgt(pg)
-    f.check(not any(x in t for x in ('OB-71842', 'LB-40211', '1,216', '1,088', 'RT-1193')), 'start: nothing from inside PO-5530 before it is opened')
-    readonly_start(pg, f, 'PO-5530')
+    f.check(all(x in t for x in ('Awaiting shipment', 'Receiving in progress', 'Received', 'RCV-2043', 'PO-6120', 'Northfork Sawmill', 'Shipped', 'Fulfillment status')), 'start: the filters and the ticket row with its PO, vendor and Shipped status')
+    f.check(not any(x in t for x in ('NS-30417', '50211', 'Label', 'In progress')), 'start: nothing from inside the ticket')
 
 
-def opened(pg, f):
-    f.check(txt(pg, ['t-o', 't-r', 't-op', 't-b']) == '%s|0 pcs|%s|0 of 6' % (pcs(N.ORDERED), pcs(N.ORDERED)), 'step 1: 1,216 pcs ordered, 0 received, 0 of 6 bundles')
-    f.check(txt(pg, ['oh-0', 'oh-1']) == '%s|%s' % (pcs(N.PO[0][3]), pcs(N.PO[1][3])), 'step 1: on hand 312 and 96 before the truck')
+def ticket(pg, f):
+    f.check(scr(pg) == 'Receipt' and txt(pg, ['pr-0', 'pr-1']) == '%s|%s' % (prog(0, 600), prog(0, 240)), 'step 1: RCV-2043, 0 of 600 and 0 of 240 pcs')
+    f.check(N.C1_ORDERED == 840 and 'In progress' in pgt(pg) and 'Accept' in pgt(pg), 'step 1: In progress, an Accept on each line (600 + 240 = 840 pcs)')
+
+
+def dlg1(pg, f):
+    b = N.C1_BUNDLES[0]
+    f.check(scr(pg) == 'Receive dialog' and txt(pg, ['d-q', 'd-l', 'd-b', 'd-n']) == '%s|%s|%s|1' % (pcs(b[1]), b[0], b[2]), 'step 2: 150 pcs, lot NS-30417, Bay C2, 1 label')
+    f.check('Expected: 600 pcs' in pgt(pg) and 'Save & print' in pgt(pg), 'step 2: Expected 600 pcs, Save & print')
+
+
+def lab1(pg, f):
     t = pgt(pg)
-    f.check(all(b[0] in t for b in N.BUNDLES) and t.count('On the truck') == 5, 'step 1: six bundle tags as receipt lines')
+    f.check(txt(pg, ['pr-0', 'pr-1']) == '%s|%s' % (prog(N.C1_AFTER1, 600), prog(0, 240)), 'step 3: 150 of 600 pcs, 0 of 240 pcs')
+    f.check('Label #50211' in t and 'Received qty' in t and 'PO-6120' in t and 'RCV-2043' in t and 'Northfork Sawmill' in t, 'step 3: label 50211 with qty, PO#, ticket # and supplier')
+    f.check('50212' not in t, 'step 3: only the first label')
 
 
-def dialog(pg, f):
-    b = N.BUNDLES[0]
-    f.check(txt(pg, ['d-q', 'd-l', 'd-b']) == '%s|%s|%s' % (pcs(b[2]), b[0], b[3]), 'step 2: 208 pcs, lot OB-71842, Bay A3')
+def dlg2(pg, f):
+    b = N.C1_BUNDLES[1]
+    f.check(scr(pg) == 'Receive dialog' and txt(pg, ['d-q', 'd-l', 'd-b']) == '%s|%s|%s' % (pcs(b[1]), b[0], b[2]), 'step 4: 150 pcs, lot NS-30418, Bay C3')
+
+
+def lab2(pg, f):
     t = pgt(pg)
-    f.check('LB-39977' in t and 'LB-39981' in t and t.index('LB-39977') < t.index('LB-39981'), 'step 2: DL-2408 already in the yard, oldest first')
-
-
-def first(pg, f):
-    f.check(txt(pg, ['t-r', 't-b', 'oh-0']) == '%s|1 of 6|%s' % (pcs(N.FIRST), pcs(N.PO[0][3] + N.FIRST)), 'step 3: 208 received, 1 of 6, DL-2408 on hand 520')
-    t = pgt(pg)
-    f.check('LB-40211' in t and 'LB-40212' not in t and '624 pcs open' in t and 'Partially Received' not in t, 'step 3: label LB-40211 only, 624 pcs open on DL-2408, no inferred PO status chip')
+    f.check(txt(pg, ['pr-0', 'pr-1']) == '%s|%s' % (prog(N.C1_AFTER2, 600), prog(0, 240)), 'step 5: 150 + 150 = 300 of 600 pcs, 0 of 240 pcs')
+    f.check('Label #50212' in t and '50211' in t and N.C1_OPEN == 300, 'step 5: label 50212, both bundles listed, 300 pcs still expected')
+    f.check('Partially' not in t, 'step 5: no invented status chip')
 
 
 def end(pg, f):
-    f.check(txt(pg, ['lb-%d' % i for i in range(6)] + ['lb-t']) == '|'.join(pcs(b[2]) for b in N.BUNDLES) + '|' + pcs(N.ON_TRUCK), 'step 5: 208 + 208 + 208 + 208 + 128 + 128 = 1,088 pcs')
-    t = pgt(pg)
-    f.check(all(b[4] in t for b in N.BUNDLES) and all(b[0] in t for b in N.BUNDLES), 'step 5: six labels, each with its own mill tag')
-    f.check(pcs(N.OPEN) in t, 'step 5: 128 pcs still open on the PO')
+    b = N.C1_BUNDLES[1]
+    f.check(scr(pg) == 'Inventory details' and txt(pg, ['v-l', 'v-q', 'v-b']) == '%s|%s|%s' % (b[0], pcs(b[1]), b[2]), 'step 6: inventory 50212, lot NS-30418, 150 pcs, Bay C3')
+    f.check('PO-6120' in pgt(pg) and '50212' in pgt(pg), 'step 6: from PO-6120')
 
 
-def all_in(pg, f):
-    f.check(txt(pg, ['t-r', 't-op', 't-b', 'rv-0', 'rv-1', 'oh-0', 'oh-1']) == '|'.join([pcs(N.ON_TRUCK), pcs(N.OPEN), '6 of 6', pcs(N.RCV['DL-2408']), pcs(N.RCV['DL-2616']), pcs(N.ON_HAND['DL-2408']), pcs(N.ON_HAND['DL-2616'])]),
-            'step 4: 1,088 received, 128 open, 832 and 256, on hand 1,144 and 352')
-    t = pgt(pg)
-    f.check(all(b[4] in t for b in N.BUNDLES) and 'On the truck' not in t, 'step 4: every bundle has its own label')
-    f.check(pcs(N.OPEN) + ' open' in t and 'Partially Received' not in t, 'step 4: DL-2616 shows 128 pcs open, no inferred PO status chip')
-
-
-PLAN = [('A truck from the mill, six bundles', 'OB-71902'), ('Receive the first bundle', 'OB-71842'),
-        ('One bundle, one label', 'LB-40211'), ('Every bundle keeps its own tag', pcs(N.ON_TRUCK)),
-        ('A label for each bundle', 'LB-40216')]
-f = run_all(1, PLAN, [pcs(N.ON_TRUCK), 'LB-40216'], extra={'before': {0: start, 1: opened, 2: dialog, 3: first, 4: all_in}, 'after': end},
-            drag=no_typing(1, 'PO-5530'), start=start)
+PLAN = [('A mill truck, one receiving ticket', 'RCV-2043'), ('Receive the first bundle', 'NS-30417'),
+        ('One bundle, one label', 'Label #50211'), ('The next bundle has its own tag', 'NS-30418'),
+        ('Two bundles in, the rest still expected', 'Label #50212'), ('Trace any bundle by its mill tag', 'Inventory details')]
+f = run_all(1, PLAN, ['NS-30418', 'Bay C3', pcs(150), '50212'],
+            extra={'before': {0: start, 1: ticket, 2: dlg1, 3: lab1, 4: dlg2, 5: lab2}, 'after': end}, start=start)
 print('\n%d failures' % len(f)); sys.exit(1 if f else 0)
