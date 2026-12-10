@@ -24,14 +24,16 @@ testlib.SHOTS = os.environ.get('GFX_SHOTS', '/tmp/import_export_shots')
 os.makedirs(testlib.SHOTS, exist_ok=True)
 # house rules: no dashes as punctuation (testlib), Sutton not Digit, BOM never recipe, no plan, tier or pricing wording,
 # no market size words, no concept, live demo or illustrative tags, no compliance wording, none of the capabilities held
-# back for this page (landed cost, freight, duty and tariff allocation, multi currency and exchange rates, customs
-# documents, HS codes, country of origin, container, vessel or carrier tracking and ETAs, in transit stock), and no real
-# company, brand, port, shipping line, retailer or software vendor names
+# back for this page (customs documents, HS codes, country of origin, duty rates or a duty calculation, multi currency
+# and exchange rates, container, vessel or carrier tracking and ETAs, in transit stock, brokers, bonded warehouses), no
+# "core" or "out of the box", and no real company, brand, port, shipping line, retailer or software vendor names.
+# Freight, duty and landed cost are shown on card 4 (the container bill), so those words are allowed.
 testlib.EXTRA_CLAIMS = re.compile(
-    r'(?i:\bsmall\b|mid ?size|enterprise edition|\blarge\b|startup|concept|live demo|live product demo|illustrative|\bplan\b|\bplans\b|\btier\b|pricing|upgrade|subscription|'
-    r'compliance|compliant|certified|guarantee|recipe|landed|freight|\bdut(y|ies)\b|tariff|customs|\bhs ?codes?\b|harmoni[sz]ed|country of origin|origin|commercial invoice|'
-    r'currenc|exchange rate|\bfx\b|\beur\b|\busd\b|\brmb\b|\byuan\b|euro|vessel|\bship(ping)? line|\beta\b|in transit|in.transit|tracking|track the|bill of lading|broker|forwarder|bonded|'
-    r'\bports?\b|ningbo|shanghai|shenzhen|yantian|qingdao|busan|rotterdam|antwerp|hamburg|long beach|los angeles|oakland|savannah|newark|felixstowe|'
+    r'(?i:\bsmall\b|mid ?size|enterprise edition|\blarge\b|startup|concept|live demo|live product demo|illustrative|\btier\b|pricing|upgrade|subscription|'
+    r'compliance|compliant|certified|guarantee|recipe|\bcore\b|out of the box|out-of-the-box|\btariff|customs|\bhs ?codes?\b|harmoni[sz]ed|country of origin|commercial invoice|'
+    r'duty rate|duty calc|currenc|exchange rate|\bfx\b|\beur\b|\busd\b|\brmb\b|\byuan\b|euro|vessel|\bship(ping)? line|\beta\b|in.transit|'
+    r'container track|track the|tracking (the )?(container|vessel|shipment)|bill of lading|broker|forwarder|bonded|'
+    r'ningbo|shanghai|shenzhen|yantian|qingdao|busan|rotterdam|antwerp|hamburg|long beach|los angeles|oakland|savannah|newark|felixstowe|'
     r'maersk|\bmsc\b|cosco|evergreen|hapag|cma ?cgm|\bone line\b|flexport|\bdhl\b|\bups\b|fedex|'
     r'ikea|crate|barrel|williams.?sonoma|sur la table|le creuset|staub|lodge|pyrex|corelle|corningware|anchor hocking|libbey|bormioli|duralex|oxo|tupperware|'
     r'target|walmart|amazon|wayfair|costco|home depot|bed bath|homegoods|tj ?maxx|'

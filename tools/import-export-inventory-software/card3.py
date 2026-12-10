@@ -1,89 +1,82 @@
-"""Import and export card 3: Reorder around a long supplier lead time. The reorder screen filtered to one overseas vendor
-with a 75 day lead time, the items below their Min Stock Level, one item showing how its min covers the lead time, then
-the critical items selected into one draft PO with its expected date, inside the app shell.
-Start: Reorder, Vendor field prefilled Tessaro Glass Works (read only). Walkthrough: Show Critical Items (On Hand 48 + 35
-+ 26 = 109, Committed 30 + 20 + 12 = 62, Incoming 40, Suggested 122 + 55 + 46 = 223), GJ-1L (50 a month for 75 days =
-125, plus 15 safety = 140; Available 18), Critical Items, Select All (3), Create Draft PO (3) (PO-5141 Draft, 223
-cartons, $10,183.40, Expected Feb 21). Sums in numbers_check.py."""
-SUMMARY = 'Reorder around a long supplier lead time (items below a Min Stock Level that covers a 75 day lead time, how one min was set, and one draft PO to the vendor with its expected date)'
-ARIA = 'Interactive product screen: show the critical items for Tessaro Glass Works, open the 1 liter jar to see how its min covers the 75 day lead time, go back, select all three and create one draft PO expected Feb 21'
-STEPS = 5
-STUDIO = dict(lede='A typical reorder screen, built on your Sutton data with Studio. Want it different? Describe the change.',
-              examples=['Min stock from sales history', 'Lead time by vendor report', 'Order by date column', 'Draft PO by vendor rule'],
-              built_on='Items, item vendors, stock and purchase orders', change='Adds the column, rule or report you describe')
-STORY = [('Reorder', 'pur', 'field button', 'top'), ('Critical items', 'pur', 'link', 'center left'),
-         ('Item', 'inv', 'back link', 'top right'), ('Critical items', 'pur', 'checkbox', 'top left'),
-         ('Critical items', 'pur', 'primary button', 'bottom right')]
+"""Import and export card 3: Reorder around a long supplier lead time. The lead time on the item's vendor (75 days) feeds an
+app built with Studio: days of cover against the lead time, an order by date, and a min stock level set from sales history
+and written to the items. Plan by item then picks the new levels up in Net, inside the app shell.
+Start: Inventory, Items, GJ-1L, Accounts tab (Vendors list, Lead time 75 days) with a Reorder timing button for the app.
+Walkthrough: Reorder timing (270 / 90 = 3.0 a day, 118 / 3 = 39 days of cover, order by Dec 10 + 39 - 75 days = Nov 4, 36
+days late), Apply suggested levels (2) (per day x (75 + 15): GJ-1L 140 to 270, GJ-2L 70 to 135, GC-4S already 90), Update 2
+items, Plan by item (GJ-1L Net (118 + 0) - (64 + 270) = -216, GJ-2L -81, GC-4S 50). Sums in numbers_check.py."""
+SUMMARY = 'Reorder around a long supplier lead time (days of cover against a 75 day lead time, an order by date, and a min stock level set from sales history and written to the items)'
+ARIA = 'Interactive product screen: open the reorder timing app for a vendor with a 75 day lead time, see days of cover and the order by date, apply suggested min stock levels to two items, then see Plan by item flag both for buying'
+STEPS = 4
+STUDIO = dict(lede='Order by dates are built for your process with Studio, on your Sutton items, vendors and sales. Want it different? Describe the change.',
+              examples=['Days of cover column', 'Order by date column', 'Min stock from sales history', 'Lead time by vendor report'],
+              built_on='Items, vendors, sales and purchase orders', change='Adds the column, rule or report you describe')
+STORY = [('Item', 'inv', 'tab bar button', 'top right'), ('Reorder timing', 'app', 'inline button', 'bottom left'),
+         ('Review before update', 'app', 'primary button', 'bottom right'), ('Plan by item', 'ops', 'link', 'center left')]
 
 CSS = (
- '.red{color:#B91C1C}.lk{border:0;background:none;padding:2px 4px;font:inherit;font-size:9.8px;color:#1E3A8A;text-decoration:underline;text-underline-offset:2px;cursor:pointer;border-radius:4px}.lk:hover,.lk.fakehover{background:#E8EEFC}'
+ '.otabs{display:flex;gap:14px;padding:0 11px;height:30px;align-items:flex-end;border-bottom:1px solid #E4E4E7}.otabs span{font-size:10px;color:#52525B;padding-bottom:7px;white-space:nowrap}.otabs span.on{color:#18181B;font-weight:600;box-shadow:inset 0 -2px 0 #18181B}.otabs .grow{flex:1}.otabs .cbn{align-self:center;height:24px;margin-bottom:2px;font-size:9.4px;padding:0 10px}'
+ '.tb .row .bt{padding:3px 9px;font-size:9.6px}.tb .row{min-height:34px}.tb.lf .row>span:nth-child(n){text-align:left}.red{color:#B91C1C}.tb.rt .row>span:nth-child(n+2){text-align:right}.tb.rt .row>span:nth-child(7){text-align:left;display:flex;align-items:center;gap:6px;overflow:visible}'
+ '.lk{border:0;background:none;padding:2px 4px;margin:0 -4px;font:inherit;font-size:9.8px;color:#1E3A8A;text-decoration:underline;text-underline-offset:2px;cursor:pointer;border-radius:4px}.lk:hover,.lk.fakehover{background:#E8EEFC}'
  '.fs{display:flex;gap:18px;font-size:10px;white-space:nowrap}.fs small{display:block;font-size:8.8px;color:#71717A;margin-bottom:1px}'
- '.ck{width:14px;height:14px;border:1px solid #A1A1AA;border-radius:3px;background:#fff;padding:0;display:inline-grid;place-items:center;vertical-align:middle;color:#fff}button.ck{cursor:pointer}button.ck:hover,button.ck.fakehover{border-color:#18181B}.ck.on{background:#18181B;border-color:#18181B}'
- '.otabs{display:flex;gap:14px;padding:0 11px;height:30px;align-items:flex-end;border-bottom:1px solid #E4E4E7}.otabs span{font-size:10px;color:#52525B;padding-bottom:7px;white-space:nowrap}.otabs span.on{color:#18181B;font-weight:600;box-shadow:inset 0 -2px 0 #18181B}.otabs span i{font-style:normal;color:#A1A1AA;margin-left:3px}'
- '.tb .row>span:first-child{overflow:visible}.shot.ph .lk{font-size:10.6px;height:36px}.shot.ph.nar .xw .row{min-height:19px}.shot.ph .ck{width:18px;height:18px}'
- '.vl .vr .lk{margin-left:-4px}.cnt{display:flex;align-items:center;gap:8px;font-size:10px;padding:2px 0}'
+ '.sn{display:inline-flex;align-self:flex-start;align-items:center;gap:7px;background:#18181B;color:#fff;border-radius:7px;font-size:10px;padding:6px 11px;animation:exin .45s cubic-bezier(.22,.9,.28,1) both}.sn svg{flex:none;color:#86EFAC}'
+ '.dlg{border:1px solid #E4E4E7;border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(0,0,0,.14);overflow:hidden}.dlg .ct{height:36px;font-size:11.4px}.dlg .ft{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px;border-top:1px solid #F0F0F1}.dlg .ft .bt{height:28px}.dlg .tb{border:0;border-radius:0}.dlg .tb .ct{display:none}'
+ '.shot.ph .lk{font-size:10.6px;height:36px}.shot.ph .act .bt{height:42px}.shot.ph.nar .xw .row{min-height:19px}.shot.ph.nar .vl .vr{min-height:28px}.shot.ph .dlg .ft .bt{height:40px;flex:1}.shot.ph .sn{font-size:10.4px}.vl .vr .ch{margin-left:6px}.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}'
 )
 
 WIN = ''
 
 JS = r'''
-var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fb>*,.pg .fs,.pg .ct,.pg .tile,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .otabs,.pg .cnt';
-var CR=[['GJ-1L','Glass storage jar, 1 L',48,30,0,140,4320],['GJ-2L','Glass storage jar, 2 L',35,20,40,110,5880],['GC-4S','Glass canister set of 4',26,12,0,60,3650]];
-var CK='<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-var S,WO={0:[['Buyer','M. Ferreira'],['Lead times','10 to 75 days'],['Below Min','9 items'],['Last run','Dec 1'],['Draft POs','0'],['Stock UoM','ctn']],1:[['Vendor','Tessaro Glass Works'],['Lead Time','75 days'],['Open PO','PO-5129, Jan 20'],['Last received','Dec 2'],['Buyer','M. Ferreira'],['Terms','Net 60']],2:[['Vendor SKU','TGW-J1000'],['Per carton','12'],['Bin','R-07-2'],['Category','Storage'],['Last received','Dec 2'],['Buyer','M. Ferreira']],3:[['Vendor','Tessaro Glass Works'],['Lead Time','75 days'],['Open PO','PO-5129, Jan 20'],['Selected','0'],['Buyer','M. Ferreira'],['Terms','Net 60']],4:[['Vendor','Tessaro Glass Works'],['Selected','3 items'],['Lead Time','75 days'],['Cartons','223'],['Buyer','M. Ferreira'],['Terms','Net 60']],5:[['Created','Dec 8'],['Buyer','M. Ferreira'],['Ship To','Main warehouse'],['Terms','Net 60'],['Container','One 40 ft'],['Next step','Send PO']]};
-(function(){var x=[['Warehouse','Main warehouse'],['Today','Dec 8'],['Units','Cartons']];for(var q in WO)WO[q]=WO[q].concat(x);})();
+var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fs,.pg .ct,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .otabs,.pg .sn,.pg .dlg,.pg .cbn';
+var CK='<svg width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var RT=[['GJ-1L','Glass storage jar, 1 L',270,118,140,64],['GJ-2L','Glass storage jar, 2 L',135,84,70,30],['GC-4S','Glass canister set, 4 piece',90,160,90,20]];
+var LEAD=75,SAF=15,MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],VEN='Tessaro Glass Works';
+var S,WO={0:[['Item','GJ-1L'],['Tracking','Serialized'],['Stock UoM','ctn'],['Preferred vendor',VEN]],1:[['Vendor',VEN],['Today','Dec 10'],['Lead time','75 days'],['Safety margin','15 days']],2:[['Vendor',VEN],['Items','3'],['Safety margin','15 days'],['Lead time','75 days']],3:[['Vendor',VEN],['Today','Dec 10'],['Updated','2 items'],['Safety margin','15 days']],4:[['Tab','All'],['Sort','Net ascending'],['Items','3'],['Unit','ctn']]};
+(function(){for(var q in WO)WO[q]=WO[q].concat([['Location','Main warehouse'],['Buyer','M. Ferreira'],['Unit','ctn'],['Updated','Dec 10, 09:20'],['Warehouse','Main'],['Created by','M. Ferreira']]);})();
 function cs(c,t){return '<span class="ch '+c+'">'+t+'</span>';}
-function sug(x){return x[5]-(x[2]-x[3]+x[4]);}
-function sm(i){return CR.reduce(function(a,x){return a+x[i];},0);}
-function tsug(){return CR.reduce(function(a,x){return a+sug(x);},0);}
-function amt(){return CR.reduce(function(a,x){return a+sug(x)*x[6];},0);}
-function ck(on,id){return id?'<button type="button" class="ck'+(on?' on':'')+'" id="'+id+'" aria-label="Select all">'+(on?CK:'')+'</button>':'<span class="ck'+(on?' on':'')+'">'+(on?CK:'')+'</span>';}
-function f1(){return fb({lab:'Vendor',id:'iq',v:'Tessaro Glass Works',b:'b-cr',bt:'Show Critical Items',done:S.k>0?'Shown':''});}
-function fs(r){return '<div class="fs">'+r.map(function(x){return '<span><small>'+x[0]+'</small>'+x[1]+'</span>';}).join('')+'</div>';}
-function critical(P){var sel=S.k>3,k=S.k,tt=[['On Hand','<span id="c-oh">'+sm(2)+'</span>'],['Committed','<span id="c-cm">'+sm(3)+'</span>'],['Incoming','<span id="c-in">'+sm(4)+'</span>'],['Suggested','<span id="c-sg">'+tsug()+'</span>','hl']];
- var btn='<button type="button" class="bt pri" id="b-cd">Create Draft PO ('+CR.length+')</button>',lnk='<button type="button" class="lk" id="l-gj">GJ-1L</button>';
- if(P){var h=(sel?'':g2(tt))+'<div class="cnt">'+ck(sel,k===3?'b-all':'')+'<span>Select All</span></div>'+vl(CR.map(function(x,i){return [(i===0&&k===1?lnk:x[0])+' <span class="mut">min '+x[5]+'</span>','<span id="sg-'+i+'">'+sug(x)+'</span> ctn',sel?'ok':''];}));return h+(sel?act('',btn):'')+xw([]);}
- var h=tl(tt)+'<div class="cd tb l3" style="--g:22px 50px 1fr 44px 50px 46px 40px 50px 52px"><div class="otabs"><span class="on">Critical Items<i>3</i></span><span>Reorder Soon<i>2</i></span><span>In Stock<i>14</i></span></div>'+
-  '<div class="row h"><span>'+ck(sel,k===3?'b-all':'')+'</span><span>SKU</span><span>Item</span><span>On Hand</span><span>Commit.</span><span>Incom.</span><span>Min</span><span>Lead</span><span>Suggest.</span></div>'+
-  CR.map(function(x,i){return '<div class="row'+(sel?' ok':'')+'"><span>'+ck(sel)+'</span><span>'+(i===0&&k===1?lnk:mo(x[0]))+'</span><span>'+x[1]+'</span><span>'+mo(x[2])+'</span><span>'+mo(x[3])+'</span><span>'+mo(x[4])+'</span><span>'+mo(x[5])+'</span><span>'+mo('75 d')+'</span><span class="mono" id="sg-'+i+'">'+sug(x)+'</span></div>';}).join('')+
-  '<div class="row tot"><span></span><span>Total</span><span></span><span class="mono">'+sm(2)+'</span><span class="mono">'+sm(3)+'</span><span class="mono">'+sm(4)+'</span><span></span><span></span><span class="mono">'+tsug()+'</span></div></div>';
- h+=sel?act('3 items selected, '+tsug()+' cartons. One PO to Tessaro Glass Works.',btn,'ok'):act('Tessaro Glass Works needs 75 days from order to dock. These 3 items are below their Min Stock Level.','');
- return h+tbl({t:'Incoming from Tessaro Glass Works',g:'70px 1fr 60px 110px',head:['PO','Lines','Expected','Receiving'],rows:[[mo('PO-5129'),'GJ-2L 40, GB-500 120, GC-6S 60',mo('Jan 20'),cs('c-idle','Awaiting Shipment')]]});}
+function pd(x){return x[2]/90;}
+function cov(x){return Math.floor(x[3]/pd(x));}
+function off(x){return cov(x)-LEAD;}
+function od(x){var d=new Date(Date.UTC(2026,11,10+off(x)));return MN[d.getUTCMonth()]+' '+d.getUTCDate();}
+function sg(x){return Math.round(pd(x)*(LEAD+SAF));}
+function mn(x){return S.k>=3?sg(x):x[4];}
+function net(x){return (x[3]+0)-(x[5]+mn(x));}
+function late(x){return off(x)<0?cs('c-bad',(-off(x))+' days late'):'';}
+function otabs(on){return '<div class="otabs">'+['Details','Inventory','Purchasing','Sales','Accounts','History'].map(function(t){return '<span'+(t===on?' class="on"':'')+'>'+t+'</span>';}).join('')+'<span class="grow"></span><button type="button" class="cbn" id="b-rt">Reorder timing</button></div>';}
+function snk(t){return '<div class="sn">'+CK+'<span>'+t+'</span></div>';}
+function itemH(P){
+ if(P)return vl([['Vendor',VEN],['Lead time','<b>75 days</b>'],['Purchase price','$43.20 per ctn'],['MOQ','100 ctn'],['Preferred','Yes']])+'<button type="button" class="cbn" id="b-rt">Reorder timing</button>'+xw([]);
+ return kvc('GJ-1L, Glass storage jar, 1 L',[['In stock','118 ctn'],['Committed','64 ctn'],['Available','54 ctn'],['Preferred vendor',VEN]])+otabs('Accounts')+tbl({t:'Vendors list',cl:'lf',g:'96px 54px 62px 84px 66px 34px 66px 58px 54px',head:['Vendor','SKU','Purchase price','Vendor purchase UoM','Inventory UoM','MOQ','Default order qty','Lead time','Preferred'],rows:[[VEN,mo('TGW-J1L'),mo('$43.20'),mo('ctn'),mo('ctn'),mo('100'),mo('100'),'<span class="mono" id="lt">75 days</span>',cs('c-ok','Yes'),{c:'new'}]]})+
+  tbl({t:'Customers list',cl:'lf',g:'1fr 70px 70px 1fr 40px',head:['Customer','Customer SKU','Unit price','Address','MOQ'],rows:[['Larkspur Home Goods',mo('LHG-J1L'),mo('$61.50'),'Portland, OR',mo('24')],['Wren and Willow Kitchen',mo('WWK-1L'),mo('$59.00'),'Boise, ID',mo('12')],['Bellweather Supply',mo('BWS-J1'),mo('$62.40'),'Tacoma, WA',mo('48')],['Alder Row Pantry',mo('ARP-J1L'),mo('$60.25'),'Spokane, WA',mo('24')],['Cobble Lane Market',mo('CLM-1L'),mo('$58.80'),'Eugene, OR',mo('12')]]});}
+function appH(P){var u=S.k>=3;
+ var rows=RT.map(function(x,i){return [mo(x[0]),mo(LEAD+' days'),mo(x[2]),mo(pd(x).toFixed(1)),mo(x[3]),'<span class="mono" id="cv-'+i+'">'+cov(x)+'</span>','<span class="mono" id="ob-'+i+'">'+od(x)+'</span>'+late(x),'<span class="mono" id="mn-'+i+'">'+mn(x)+'</span>','<span class="mono" id="sg-'+i+'">'+sg(x)+'</span>'];});
+ if(P)return (u?snk('2 items updated'):'')+vl(RT.map(function(x,i){return [x[0]+' <span class="mut">'+pd(x).toFixed(1)+' a day</span>','<small>Cover</small> <span id="cv-'+i+'">'+cov(x)+'</span> <small>by</small> <span id="ob-'+i+'">'+od(x)+'</span>'+late(x),off(x)<0?'hot':''];}).concat(RT.map(function(x,i){return ['Min '+x[0],'<span id="mn-'+i+'">'+mn(x)+'</span> <small>suggested</small> <span id="sg-'+i+'">'+sg(x)+'</span>'];}).slice(0,u?2:3)))+(u?'<button type="button" class="cbn" id="b-pi">Plan by item</button>':act('','<button type="button" class="bt pri" id="b-ap">Apply suggested levels (2)</button>'))+xw([]);
+ return (u?snk('2 items updated'):'')+'<div class="fs"><span><small>Vendor</small>'+VEN+'</span><span><small>Today</small>Dec 10</span><span><small>Lead time</small>75 days</span><span><small>Safety margin</small>15 days</span></div>'+
+  tbl({t:'Reorder timing',sub:'Sold in the last 90 days',cl:'rt',g:'44px 52px 82px 36px 50px 72px 1fr 70px 76px',head:['Item','Lead time','Sold last 90 days','Per day','On hand','Days of cover','Order by','Min stock now','Suggested min'],rows:rows})+
+  (u?act('Min stock levels are written to the items. Plan by item now uses them in Net.','<button type="button" class="cbn" id="b-pi">Plan by item</button>','ok'):act('GJ-1L and GJ-2L are below their suggested min stock level.','<button type="button" class="bt" id="b-ap">Apply suggested levels (2)</button>'));}
+function revH(P){var ch=RT.filter(function(x){return sg(x)!==x[4];});
+ if(P)return vl(ch.map(function(x){return [x[0],'<span id="rv-'+x[0]+'">'+x[4]+' to '+sg(x)+'</span>'];}).concat([['GC-4S','left out'],['Safety margin','15 days']]))+act('','<button type="button" class="bt pri" id="b-up">Update '+ch.length+' items</button>')+xw([]);
+ return '<div class="dlg"><div class="ct">Review before update<span class="mut">Safety margin 15 days</span></div>'+tbl({t:'x',cl:'lf',g:'1fr 1fr 1fr',head:['Item','Min stock level now','New min stock level'],rows:ch.map(function(x){return [mo(x[0])+' '+x[1],'<span class="mono">'+x[4]+'</span>','<span class="mono" id="rv-'+x[0]+'">'+sg(x)+'</span>'];}).concat([['GC-4S Glass canister set, 4 piece','<span class="mono">90</span>','left out']])})+'<div class="ft"><button type="button" class="bt">Cancel</button><button type="button" class="bt pri" id="b-up">Update '+ch.length+' items</button></div></div>';}
+function planH(P){var s=RT.slice().sort(function(a,b){return net(a)-net(b);});
+ if(P)return vl(s.map(function(x){var n=net(x);return [x[0]+' <span class="mut">'+x[3]+' on hand</span>','<span class="'+(n<0?'red':'')+'" id="nt-'+x[0]+'">Net '+n+'</span>'+(n<0?'<button type="button" class="bt">Buy</button>':'')];}))+xw([]);
+ return tbl({t:'Plan by item',sub:'Tab All, Net ascending',g:'1fr 54px 54px 54px 78px 48px 54px',head:['Item','On hand','Open PO','Open SO','Min stock level','Net','Action'],rows:s.map(function(x,i){var n=net(x);return [mo(x[0])+' '+x[1],mo(x[3]),mo('0'),mo(x[5]),'<span class="mono" id="ms-'+x[0]+'">'+mn(x)+'</span>','<span class="mono'+(n<0?' red':'')+'" id="nt-'+x[0]+'">'+n+'</span>',n<0?'<button type="button" class="bt">Buy</button>':'',{c:i?'':'new'}];})});}
 function render(){var P=ph(),h='',k=S.k;
- if(k===0){setNav({m:'pur',bc:['Purchasing','Reorder'],t:'Reorder',chip:null,scr:'Reorder'});
-  var tt=[['Items','214'],['Below Min','9','bad'],['Open POs','6'],['Draft POs','0']],vd=[['Tessaro Glass Works','75 days','1','Dec 2'],['Pellwood Bamboo Goods','70 days','1','Nov 17'],['Brightfold Ceramics Co.','67 days','1','Dec 8'],['Orvane Enamel Works','60 days','3','Nov 24'],['Harlan Carton Supply','10 days','0','Dec 5']];
-  if(P)h=f1()+g2(tt)+vl(vd.slice(0,2).map(function(v){return [v[0],v[1]];}))+xw([]);
-  else h=f1()+tl(tt)+tbl({t:'Vendors by Lead Time',g:'1fr 70px 70px 90px',head:['Vendor','Lead Time','Open POs','Last Received'],rows:vd.map(function(v){return [v[0],mo(v[1]),mo(v[2]),mo(v[3])];})})+
-   tbl({t:'Recent purchase orders',g:'70px 1fr 64px 110px',head:['PO','Vendor','Expected','Status'],rows:[[mo('PO-5136'),'Pellwood Bamboo Goods',mo('Feb 10'),cs('c-info','Open')],[mo('PO-5133'),'Orvane Enamel Works',mo('Feb 2'),cs('c-info','Open')],[mo('PO-5129'),'Tessaro Glass Works',mo('Jan 20'),cs('c-info','Open')]]})+
-   '<div class="two">'+kvc('Buyer',[['Name','M. Ferreira'],['Last run','Dec 1']])+kvc('Stock',[['Warehouse','Main warehouse'],['Units','Cartons']])+'</div>';}
- else if(k===2){setNav({m:'inv',bc:['Inventory',['Items','cb-it'],'GJ-1L'],t:'GJ-1L',chip:['c-ok','In Stock'],scr:'Item',back:1,pa:P?'':'<button type="button" class="lk" id="l-bk">Back to Critical Items</button>'});
-  var x=CR[0],tt=[['On Hand','48'],['Committed','30'],['Available','<span id="i-av">'+(x[2]-x[3])+'</span>','hl'],['Incoming','0']];
-  var mn=[['Sold, last 90 days','150 ctn'],['A month','50 ctn'],['75 days of sales','125 ctn'],['Safety stock','15 ctn'],['Min Stock Level','<span id="i-min">'+x[5]+'</span> ctn']];
-  if(P)h=vl([['Lead Time','75 days'],['Available','<b id="i-av">18</b>','hot'],['Min Stock Level','<b id="i-min">140</b>']])+act('','<button type="button" class="lk" id="l-bk">Back to Critical Items</button>')+xw([]);
-  else h='<div class="cd"><div class="ct">Glass storage jar, 1 L<span class="mut">12 per carton</span></div></div>'+tl(tt)+
-   '<div class="two">'+kvc('Vendor',[['Vendor','Tessaro Glass Works'],['Vendor SKU','TGW-J1000'],['Lead Time','75 days'],['Purchase Price',cc(x[6])+' a carton']])+kvc('How the min was set',mn)+'</div>'+
-   act('The buyer set the min to cover 75 days of sales plus safety stock. 18 cartons free now is well below it.','');}
- else if(k===5){setNav({m:'pur',bc:['Purchasing',['Purchase orders','cb-po'],'PO-5141'],t:'PO-5141',chip:['c-idle','Draft'],scr:'Draft PO',back:1});
-  if(P)h=vl([['Vendor','Tessaro Glass Works'],['Cartons','<b id="d-tot">'+tsug()+'</b>'],['Total','<b id="d-amt">'+cc(amt())+'</b>'],['Expected','<b id="d-exp">Feb 21</b>','ok']])+xw([]);
-  else h=fs([['Vendor','Tessaro Glass Works'],['Ordered','Dec 8'],['Buyer','M. Ferreira'],['Expected','<span id="d-exp">Feb 21</span>']])+
-   tbl({t:'Lines',sub:'From Critical Items',g:'58px 1fr 54px 64px 80px 56px',head:['SKU','Item','Qty','Cost','Amount','Expected'],rows:CR.map(function(x){return [mo(x[0]),x[1],mo(sug(x)),mo(cc(x[6])),mo(cc(sug(x)*x[6])),mo('Feb 21'),{c:'new'}];}).concat([['Total','','<span class="mono" id="d-tot">'+tsug()+'</span>','','<span class="mono" id="d-amt">'+cc(amt())+'</span>','',{c:'tot'}]])})+
-   act('Draft for review before it is sent. Expected Feb 21.','<button type="button" class="cbn">Send PO</button>')+
-   '<div class="two">'+kvc('Vendor',[['Vendor SKUs','From item vendors'],['Terms','Net 60']])+kvc('Ship to',[['Site','Main warehouse'],['Receiving','Awaiting Shipment']])+'</div>';}
- else{setNav({m:'pur',bc:['Purchasing',['Reorder','cb-ro'],'Critical Items'],t:'Critical Items',chip:['c-warn','Tessaro Glass Works'],scr:'Critical items',back:1});h=critical(P);}
+ if(k===0){setNav({m:'inv',bc:['Inventory','Items','GJ-1L'],t:'GJ-1L',chip:null,scr:'Item'});h=itemH(P);}
+ else if(k===1||k===3){setNav({m:'app',bc:['Apps','Reorder timing'],t:'Reorder timing',chip:['c-info','Built in Studio'],scr:'Reorder timing',back:1});h=appH(P);}
+ else if(k===2){setNav({m:'app',bc:['Apps',['Reorder timing','cb-rt'],'Review'],t:'Review before update',chip:['c-info','Built in Studio'],scr:'Review before update',back:1});h=revH(P);}
+ else{setNav({m:'ops',bc:['Operations','Planning'],t:'Planning',chip:null,scr:'Plan by item',back:1});h=planH(P);}
  if(P&&h.indexOf('class="xw')<0)h+=xw([]);
  $('pg').innerHTML=h;fitx();}
 function resetState(){S={k:0};render();}
 var CAPAT=function(hh){return ph()?{l:winEl.querySelector('.phd.hb')?36:8,t:6}:{l:14,t:visH()-hh-40};};
 var ST=[
-{id:'cr',target:function(){return $('b-cr');},prompt:'Show the critical items',where:'below',run:function(){S.k=1;render();},
- after:['Below min, 75 days away','3 items from Tessaro Glass Works are below their Min Stock Level. 223 cartons suggested.'],pc:'3 items, 223 cartons'},
-{id:'gj',target:function(){return $('l-gj');},prompt:'Open the 1 liter jar',where:function(){return ph()?'above':'below';},run:function(){S.k=2;render();},
- after:['The min covers the lead time','50 cartons a month for 75 days is 125, plus 15 safety: 140. Only 18 are free.'],pc:'Min 140, only 18 free'},
-{id:'bk',target:function(){return $('l-bk');},prompt:'Go back to the list',where:function(){return ph()?'above':'below';},run:function(){S.k=3;render();},
- after:['Three items to buy','GJ-1L 122, GJ-2L 55 and GC-4S 46 cartons bring each back to its min.'],pc:'122 + 55 + 46 cartons'},
-{id:'all',target:function(){return $('b-all');},prompt:'Select all three',where:'below',run:function(){S.k=4;render();},
- after:['One PO to one vendor','3 items selected, 122 + 55 + 46 = 223 cartons for Tessaro Glass Works.'],pc:'3 selected, 223 cartons'},
-{id:'cd',target:function(){return $('b-cd');},prompt:'Create the draft PO',where:'above',run:function(){S.k=5;render();},
- after:['Ordered today, expected Feb 21','PO-5141 is a Draft: 223 cartons, $10,183.40, expected Feb 21.'],pc:'Draft PO, expected Feb 21'}];
+{id:'rt',target:function(){return $('b-rt');},prompt:'Open Reorder timing',where:function(){return ph()?'above':'end';},run:function(){S.k=1;render();},
+ after:['Order by date from the lead time','GJ-1L: 3.0 a day, 39 days of cover against 75 days. Order by Nov 4, 36 days late.'],pc:'GJ-1L: order by Nov 4'},
+{id:'ap',target:function(){return $('b-ap');},prompt:'Apply the suggested levels',where:function(){return ph()?'above':'end';},run:function(){S.k=2;render();},
+ after:['Cover the lead time plus a safety margin','Per day x (75 + 15): GJ-1L 140 to 270, GJ-2L 70 to 135. GC-4S is already at 90.'],pc:'Min 270 and 135, 15 day margin'},
+{id:'up',target:function(){return $('b-up');},prompt:'Update the items',where:'above',run:function(){S.k=3;render();},
+ after:['Min stock level written to the items','2 items updated: GJ-1L 270, GJ-2L 135, GC-4S 90.'],pc:'2 items updated'},
+{id:'pi',target:function(){return $('b-pi');},prompt:'Open Plan by item',where:function(){return ph()?'above':'end';},run:function(){S.k=4;render();},
+ after:['Plan by item now flags both for buying','GJ-1L Net -216 and GJ-2L Net -81 show Buy. GC-4S is at 50.'],pc:'Net -216 and -81, Buy'}];
 ST.forEach(function(s){['prompt','where'].forEach(function(k){if(typeof s[k]==='function'){var f=s[k];Object.defineProperty(s,k,{get:f});}});});
 '''

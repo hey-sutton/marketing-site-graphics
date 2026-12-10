@@ -1,95 +1,78 @@
-"""Import and export card 2: Stock on the water. One item's open purchase orders by expected date against the sales
-orders already committed, a short day found before the next container lands, the PO it waits on, the order that ships
-first, and its Ship By moved to the day after the arrival, inside the app shell.
-Start: Incoming, field prefilled CP-24E (read only). Walkthrough: Show Incoming (On Hand 62, Committed 40 + 60 + 60 =
-160, Incoming 120 + 100 + 80 = 300; running balance 22, 38 short on Dec 16, then 82, 182, 122, 202), Open PO-5114 (Shipped,
-expected Dec 18, 120 + 80 + 60 = 260 cartons), SO-2236 (60 cartons, Ship By Dec 16, 22 free), Edit Ship By (Dec 16 to
-Dec 19), Save (22, 142, 82, 182, 122, 202: never below zero). Sums in numbers_check.py."""
-SUMMARY = 'Stock on the water (open purchase orders by expected date against committed sales orders, a short day before the next container lands, and a Ship By moved past the arrival)'
-ARIA = 'Interactive product screen: show the stockpot CP-24E by expected date, open PO-5114 that lands Dec 18, open SO-2236 that ships Dec 16, and move its Ship By to Dec 19 so no order ships before its stock'
+"""Import and export card 2: Stock on the water. Open purchase orders by ship by week against open sales orders: the weekly
+grid in Planning shows the week a line runs short, a planned purchase can be tried on the grid (it is a plan, not an
+order), and Buy opens a purchase order with the vendor and price filled in, inside the app shell.
+Start: Operations, Planning, Plan by time (CP-24E and CS-3E, six weeks, quantities in ctn). Walkthrough: the planned PO
+cell of CS-3E in the week of 1/3 (60 ctn, ending -20 becomes 40), Plan by item (CS-3E Open PO still 0, Net -35), Buy
+(New purchase order, quantity 1), the Quantity field (60 ctn at $86.40 = $5,184.00), Save (PO5150, Open).
+Sums in numbers_check.py."""
+SUMMARY = 'Stock on the water (open purchase orders by ship by week against open sales orders, the week a line runs short, a planned purchase tried on the grid, and one purchase order bought for what is not coming)'
+ARIA = 'Interactive product screen: try a planned purchase of 60 cartons on the weekly planning grid, see that Plan by item still shows no open purchase order, then buy 60 cartons of the stockpot on a new purchase order'
 STEPS = 5
-STUDIO = dict(lede='A typical incoming stock screen, built on your Sutton data with Studio. Want it different? Describe the change.',
-              examples=['Arrival calendar view', 'Short before arrival alert', 'Ship By change note to the customer', 'Incoming by vendor report'],
-              built_on='Items, purchase orders and sales orders', change='Adds the view, alert or report you describe')
-STORY = [('Incoming', 'pur', 'field button', 'top'), ('Incoming', 'pur', 'row button', 'center'),
-         ('Purchase order', 'pur', 'link', 'center left'), ('Sales order', 'sal', 'inline button', 'top right'),
-         ('Edit Ship By', 'sal', 'primary button', 'bottom right')]
+STUDIO = dict(lede='A typical arrivals and shortages view, built on your Sutton data with Studio. Want it different? Describe the change.',
+              examples=['Arrival week alert', 'Ship by change note to the customer', 'Incoming by vendor report', 'Weekly planning export'],
+              built_on='Purchase orders, sales orders and items', change='Adds the alert, note or report you describe')
+STORY = [('Plan by time', 'ops', 'field button', 'center right'), ('Plan by item', 'ops', 'tab', 'top left'),
+         ('New purchase order', 'ops', 'row button', 'center right'), ('New purchase order', 'ops', 'field button', 'center'),
+         ('Purchase order', 'ops', 'primary button', 'bottom right')]
 
 CSS = (
- '.tb .row .bt{padding:3px 9px;font-size:9.6px}.red{color:#B91C1C}.lk{border:0;background:none;padding:2px 4px;font:inherit;font-size:9.8px;color:#1E3A8A;text-decoration:underline;text-underline-offset:2px;cursor:pointer;border-radius:4px}.lk:hover,.lk.fakehover{background:#E8EEFC}'
- '.fs{display:flex;gap:18px;font-size:10px;white-space:nowrap}.fs small{display:block;font-size:8.8px;color:#71717A;margin-bottom:1px}'
- '.dlg{border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding-bottom:10px}.dlg .ft{display:flex;justify-content:flex-end;gap:8px;padding:8px 11px 0}.dlg .ft .bt{height:30px;font-size:10.2px}'
- '.dlg .nv{display:flex;align-items:center;gap:8px;padding:4px 11px}.dlg .nv small{font-size:9px;color:#71717A;width:64px}.dlg .nv span{font-family:var(--mn);font-size:11px;height:30px;line-height:30px;padding:0 10px;border:1px solid #E4E4E7;border-radius:7px;background:#F4F4F5;color:#52525B;width:120px}'
- '.dlg .hp{font-size:9.6px;color:#52525B;padding:2px 11px}.dim{opacity:.45}'
- '.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}.shot.ph .lk{font-size:10.6px;height:36px}.shot.ph.nar .xw .row{min-height:19px}.shot.ph .dlg .ft .bt{height:40px;flex:1}'
+ '.otabs{display:flex;gap:14px;padding:0 11px;height:30px;align-items:flex-end;border-bottom:1px solid #E4E4E7}.otabs span,.otabs button{font-size:10px;color:#52525B;padding-bottom:7px;white-space:nowrap;border:0;background:none;font-family:inherit;padding-top:0;padding-left:0;padding-right:0;margin:0}.otabs .on{color:#18181B;font-weight:600;box-shadow:inset 0 -2px 0 #18181B}.otabs button{cursor:pointer}.otabs button:hover,.otabs button.fakehover{color:#18181B}'
+ '.tb .row .bt{padding:3px 9px;font-size:9.6px}.red{color:#B91C1C}.tb .row{min-height:30px}.tb.pt .row{min-height:36px}.tb.pt .row>span:nth-child(2){text-align:left}.tb.pt .row.s1{border-top:2px solid #E4E4E7}.tb.pt .row>span:nth-child(n+3){padding-right:6px}'
+ '.pcl{display:inline-block;min-width:34px;height:20px;line-height:19px;border:1px solid #D4D4D8;border-radius:5px;background:#F4F4F5;color:#52525B;font-family:var(--mn);font-size:9.6px;text-align:right;padding:0 7px;cursor:pointer}.pcl:hover,.pcl.fakehover{border-color:#18181B}.shot.ph .pcl{height:30px;line-height:29px;min-width:48px}'
+ '.qf{display:inline-block;min-width:52px;height:22px;line-height:21px;border:1px solid #D4D4D8;border-radius:6px;background:#F4F4F5;color:#52525B;font-family:var(--mn);font-size:10px;text-align:right;padding:0 8px;cursor:pointer}.qf:hover,.qf.fakehover{border-color:#18181B}.qf.on{background:#fff;color:#18181B}.shot.ph .qf{height:32px;line-height:31px;min-width:60px}'
+ '.up{background:#FFF4D6;border-radius:3px;padding:0 3px}.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}.shot.ph.nar .xw .row{min-height:19px}.shot.ph.nar .vl .vr{min-height:28px}.shot.ph .act .bt{height:42px}'
 )
 
 WIN = ''
 
 JS = r'''
-var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fb>*,.pg .fs,.pg .ct,.pg .tile,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .dlg .ft>*,.pg .nv,.pg .hp';
-var OH=62;
-var EV=[['Dec 10','SO-2231','Linden Gate Kitchen Supply',-40],['Dec 16','SO-2236','Wrenfield Home Stores',-60],['Dec 18','PO-5114','Orvane Enamel Works, Shipped',120],['Jan 6','PO-5127','Orvane Enamel Works, Shipped',100],['Jan 12','SO-2240','Ashgrove Cookshop',-60],['Feb 2','PO-5133','Orvane Enamel Works, Awaiting Shipment',80]];
-var S,WO={0:[['Buyer','M. Ferreira'],['Vendors','4'],['Next expected','PO-5114, Dec 18'],['Receiving In Progress','PO-5120'],['Lead times','60 to 75 days'],['Units','Cartons']],1:[['Item','Enamel stockpot, 24 cm'],['Per carton','4'],['Vendor','Orvane Enamel Works'],['Lead time','60 days'],['Bin','R-06-1'],['Min Stock Level','80']],2:[['Vendor Ref','OEW-5531'],['Container','40 ft, one PO'],['Lead time','60 days'],['Buyer','M. Ferreira'],['Terms','Net 60'],['Ship To','Main warehouse']],3:[['Customer PO #','WHS-40712'],['Rep','A. Brandt'],['Ship To','Wrenfield, Store 12'],['Entered','Dec 1'],['Carrier','Customer pick up'],['Terms','Net 30']],4:[['Customer PO #','WHS-40712'],['Was','Dec 16'],['PO-5114','Dec 18'],['Rep','A. Brandt'],['Entered','Dec 1'],['Terms','Net 30']],5:[['Ship By','Dec 19'],['Waits on','PO-5114'],['Lowest balance','22'],['Rep','A. Brandt'],['Customer PO #','WHS-40712'],['Terms','Net 30']]};
-(function(){var x=[['Warehouse','Main warehouse'],['Today','Dec 8'],['Stock UoM','ctn']];for(var q in WO)WO[q]=WO[q].concat(x);})();
+var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .ct,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .otabs,.pg .seg';
+var WK=['Current','12/13','12/20','12/27','1/3','1/10'],MS=['Starting inventory','Firm SOs','Firm POs','Planned POs','Ending inventory'];
+var IT=[{k:'CP-24E',n:'Enamel casserole pan, 24 cm',st:62,so:[40,60,0,0,60,0],po:[0,0,120,0,100,0]},{k:'CS-3E',n:'Enamel stockpot, 3 qt',st:20,so:[0,0,40,0,0,0],po:[0,0,0,0,0,0]}];
+var PI=[['CS-3E','Enamel stockpot, 3 qt',20,0,40,15],['EB-9B','Enamel baking dish, 9 in',48,0,24,24],['MG-12S','Mug, stoneware, slate, 12 oz',134,24,100,20],['FP-28E','Enamel frying pan, 28 cm',90,80,70,30],['CP-24E','Enamel casserole pan, 24 cm',62,220,160,40]];
+var PR=8640,VEN='Orvane Enamel Works';
+var S,WO={0:[['Weeks','6'],['Unit','ctn'],['Items','2'],['Week starts','Sunday']],1:[['Planned PO','60 ctn'],['Week of','1/3'],['Items','2'],['Unit','ctn']],2:[['Tab','All'],['Sort','Net ascending'],['Items','5'],['Unit','ctn']],3:[['Vendor',VEN],['Item','CS-3E'],['Vendor SKU','OEW-CS3E'],['Unit','ctn']],4:[['Vendor',VEN],['Item','CS-3E'],['Vendor SKU','OEW-CS3E'],['Unit','ctn']],5:[['Vendor',VEN],['Item','CS-3E'],['Vendor SKU','OEW-CS3E'],['Unit','ctn']]};
+(function(){for(var q in WO)WO[q]=WO[q].concat([['Location','Main warehouse'],['Buyer','M. Ferreira'],['Updated','Dec 10, 09:20'],['Warehouse','Main'],['Created by','M. Ferreira']]);})();
 function cs(c,t){return '<span class="ch '+c+'">'+t+'</span>';}
-function moved(){return S.k>4;}
-function evs(){if(!moved())return EV;var e=EV.slice();var so=e.splice(1,1)[0];e.splice(2,0,['Dec 19',so[1],so[2],so[3]]);return e;}
-function bals(){var b=OH;return evs().map(function(e){b+=e[3];return b;});}
-function cm(){return -EV.reduce(function(a,e){return a+(e[3]<0?e[3]:0);},0);}
-function inc(){return EV.reduce(function(a,e){return a+(e[3]>0?e[3]:0);},0);}
-function low(){return Math.min.apply(null,bals());}
-function sg(n){return n>0?n+' in':(-n)+' out';}
-function bv(n){return n<0?(-n)+' short':n;}
-function f1(){return fb({lab:'Item',id:'iq',v:'CP-24E',b:'b-sh',bt:'Show Incoming',done:S.k>0?'Shown':'',ctx:'Enamel stockpot, 24 cm, 4 per carton'});}
-function fs(r){return '<div class="fs">'+r.map(function(x){return '<span><small>'+x[0]+'</small>'+x[1]+'</span>';}).join('')+'</div>';}
-function balTbl(t,sub,btn){var b=bals();return tbl({t:t,sub:sub,cl:'l3',g:'52px 66px 1fr 52px 58px 56px',head:['Date','Document','From or to','In or Out','Balance',''],rows:[[mo('Today'),'On Hand','Main warehouse','',mo(OH),'']].concat(evs().map(function(e,i){var po=e[1]==='PO-5114';return [mo(e[0]),mo(e[1]),e[2],mo(sg(e[3])),'<span class="mono" id="bal-'+i+'">'+bv(b[i])+'</span>',b[i]<0?cs('c-bad','Short'):btn&&po?'<button type="button" class="bt" id="b-po">Open</button>':'',{c:b[i]<0?'hot':(moved()&&e[1]==='SO-2236'?'new':'')}];}))});}
+function pln(it,i){return it.k==='CS-3E'&&i===4&&S.k>=1?60:0;}
+function gr(it){var s=[],e=[],c=it.st,i;for(i=0;i<6;i++){s.push(c);c=c-it.so[i]+Math.max(it.po[i],pln(it,i));e.push(c);}return [s,e];}
+function nm(v,id){return '<span class="mono'+(v<0?' red':'')+'"'+(id?' id="'+id+'"':'')+'>'+v+'</span>';}
+function net(x){return (x[2]+x[3])-(x[4]+x[5]);}
+function qty(){return S.k>=4?60:1;}
+function stabs(on){return '<div class="otabs">'+[['Plan by item','t-pi'],['Plan by time','']].map(function(t){var i=t[0]===on;return '<button type="button"'+(t[1]?' id="'+t[1]+'"':'')+(i?' class="on" aria-current="page"':'')+'>'+t[0]+'</button>';}).join('')+'</div>';}
+function timeH(P){var h='';
+ if(P){var it=IT[1],g=gr(it);return seg([['Plan by item','t-pi'],['Plan by time']],1)+vl(WK.map(function(w,i){var pc=i===4;return [(i?'Week of '+w:w),(pc?(S.k>=1?'<span class="mono up">Plan 60</span>':'<button type="button" class="pcl" id="c-pl">60</button>')+' ':'')+'<small>End</small> '+nm(g[1][i],'en-1-'+i)];}))+xw([]);}
+ var rows=[];IT.forEach(function(it,j){var g=gr(it);MS.forEach(function(m,r){var c=[r?'':mo(it.k),m];for(var i=0;i<6;i++){var v=r===0?g[0][i]:r===1?it.so[i]:r===2?it.po[i]:r===3?(pln(it,i)||''):g[1][i],id=r===0?'st-'+j+'-'+i:r===4?'en-'+j+'-'+i:'';
+  if(r===3){c.push(it.k==='CS-3E'&&i===4?(S.k>=1?'<span class="mono up" id="pl-4">60</span>':'<button type="button" class="pcl" id="c-pl">60</button>'):'');}else c.push(r===1||r===2?mo(v):nm(v,id));}
+  c.push({c:r===0?'s1':''});rows.push(c);});});
+ return stabs('Plan by time')+tbl({t:'Plan by time',sub:'Week of 12/6 and the next five, ctn',cl:'pt',g:'48px 106px repeat(6,1fr)',head:['Item','Measurement','Current','Week of 12/13','Week of 12/20','Week of 12/27','Week of 1/3','Week of 1/10'],rows:rows})+act('Weeks start on Sunday. A red number is a negative ending inventory.','');}
+function itemH(P){var sorted=PI.slice().sort(function(a,b){return net(a)-net(b);});
+ if(P)return seg([['Plan by item'],['Plan by time']],0)+vl(sorted.map(function(x){var n=net(x);return [x[0]+' <span class="mut">'+x[2]+' on hand</span>','<span class="'+(n<0?'red':'')+'">Net '+n+'</span>'+(x[0]==='CS-3E'?'<button type="button" class="bt" id="b-buy">Buy</button>':'')];}))+xw([]);
+ return stabs('Plan by item')+tbl({t:'Plan by item',sub:'Tab All, Net ascending',g:'1fr 54px 54px 54px 78px 48px 54px',head:['Item','On hand','Open PO','Open SO','Min stock level','Net','Action'],rows:sorted.map(function(x,i){var n=net(x);return [mo(x[0])+' '+x[1],mo(x[2]),'<span class="mono" id="op-'+i+'">'+x[3]+'</span>',mo(x[4]),mo(x[5]),'<span class="mono'+(n<0?' red':'')+'" id="nt-'+i+'">'+n+'</span>',x[0]==='CS-3E'?'<button type="button" class="bt" id="b-buy">Buy</button>':'',{c:i?'':'new'}];})});}
+function poH(P){var q=qty(),sub=q*PR,sv=S.k>=5;
+ var cost=[['Subtotal','<span id="p-s">'+m2(sub/100)+'</span>'],['Shipping & delivery',m2(0)],['Est. tax',m2(0)],['Total','<b id="p-t">'+m2(sub/100)+'</b>']];
+ if(P)return vl([['Vendor',VEN],['CS-3E',(sv?'<span id="p-q">':'<button type="button" class="qf'+(q>1?' on':'')+'" id="p-q">')+q+' ctn'+(sv?'</span>':'</button>')+' <small>'+m2(PR/100)+'</small>'],['Total','<b id="p-t">'+m2(sub/100)+'</b>','tot']])+(sv?act('PO5150 is Open.','','ok'):act('','<button type="button" class="bt pri" id="b-save">Save</button>'))+xw([]);
+ return '<div class="two">'+kvc('Vendor',[['Vendor',VEN],['Status',sv?'Open':'New']])+kvc('Bill & ship to',[['Ship to','Fennick Row Imports, Main warehouse'],['Bill to','Same as ship to']])+'</div>'+
+  tbl({t:'Items',sub:'Vendor prices',g:'1fr 74px 84px 74px 84px',head:['Item','Vendor SKU','Quantity','Price per ctn','Total'],rows:[[mo('CS-3E')+' Enamel stockpot, 3 qt',mo('OEW-CS3E'),(sv?'<span class="mono" id="p-q">':'<button type="button" class="qf'+(q>1?' on':'')+'" id="p-q">')+q+' ctn'+(sv?'</span>':'</button>'),mo(m2(PR/100)),mo(m2(sub/100)),{c:'new'}]]})+
+  kvc('Cost',cost)+(sv?act('Saved as PO5150. Status Open, total '+m2(sub/100)+'.','','ok'):act('','<button type="button" class="bt pri" id="b-save">Save</button>'));}
 function render(){var P=ph(),h='',k=S.k;
- if(k===0){setNav({m:'pur',bc:['Purchasing','Incoming'],t:'Incoming',chip:null,scr:'Incoming'});
-  var po=[['PO-5114','Orvane Enamel Works','Dec 18',260,'Shipped'],['PO-5127','Orvane Enamel Works','Jan 6',230,'Shipped'],['PO-5129','Tessaro Glass Works','Jan 20',220,'Awaiting Shipment'],['PO-5133','Orvane Enamel Works','Feb 2',150,'Awaiting Shipment'],['PO-5136','Pellwood Bamboo Goods','Feb 10',300,'Awaiting Shipment']];
-  var tt=[['Open POs','6'],['Shipped','2'],['Awaiting Shipment','3'],['Receiving In Progress','1']];
-  if(P)h=f1()+g2(tt)+vl(po.slice(0,2).map(function(p){return [p[0]+' <span class="mut">'+p[2]+'</span>',p[4]];}))+xw([]);
-  else h=f1()+tl(tt)+tbl({t:'Open POs by Expected',g:'70px 1fr 56px 56px 110px',head:['PO','Vendor','Expected','Cartons','Receiving'],rows:po.map(function(p){return [mo(p[0]),p[1],mo(p[2]),mo(p[3]),cs(p[4]==='Shipped'?'c-info':'c-idle',p[4])];}).concat([[mo('PO-5120'),'Brightfold Ceramics Co.',mo('Dec 8'),mo(164),cs('c-warn','Receiving In Progress')]])})+
-   tbl({t:'Committed orders by Ship By',g:'70px 1fr 56px 60px',head:['Order','Customer','Ship By','Lines'],rows:[[mo('SO-2231'),'Linden Gate Kitchen Supply',mo('Dec 10'),mo(4)],[mo('SO-2238'),'Ashgrove Cookshop',mo('Dec 12'),mo(2)]]})+
-   '<div class="two">'+kvc('Buyer',[['Name','M. Ferreira'],['Vendors','4']])+kvc('Receiving',[['Dock','Door 2'],['Next expected','Dec 18']])+'</div>';}
- else if(k===1){setNav({m:'pur',bc:['Purchasing',['Incoming','cb-ic'],'CP-24E'],t:'CP-24E by expected date',chip:['c-warn','Short'],scr:'Incoming',back:1});
-  var tt=[['On Hand','<span id="t-oh">'+OH+'</span>'],['Committed','<span id="t-cm">'+cm()+'</span>'],['Incoming','<span id="t-in">'+inc()+'</span>'],['Short Dec 16','<span id="t-sh">'+(-low())+'</span>','bad']];
-  if(P){var b=bals();h=g2(tt)+vl(evs().slice(0,3).map(function(e,i){return [e[0]+' '+e[1],sg(e[3])+', <span id="bal-'+i+'">'+bv(b[i])+'</span>'+(b[i]<0?' '+cs('c-bad','Short'):'')+(e[1]==='PO-5114'?'<button type="button" class="bt" id="b-po">Open</button>':''),b[i]<0?'hot':''];}))+xw([]);}
-  else h=tl(tt)+balTbl('By expected date','Open POs and committed orders',1)+
-   act('SO-2236 ships Dec 16, but PO-5114 is expected Dec 18. CP-24E is 38 cartons short for two days.','','bad');}
- else if(k===2){setNav({m:'pur',bc:['Purchasing',['Purchase orders','cb-po'],'PO-5114'],t:'PO-5114',chip:['c-info','Open'],scr:'Purchase order',back:1});
-  var ln='<button type="button" class="lk" id="l-so">SO-2236</button>',li=[['CP-24E','Enamel stockpot, 24 cm',120],['FP-28E','Enamel frying pan, 28 cm',80],['CS-3E','Enamel casserole, 3 qt',60]];
-  if(P)h=vl([['Receiving','Shipped'],['Expected','Dec 18'],['Cartons','<b id="p-tot">260</b>'],['Waiting',ln+' Dec 16','hot']])+xw([]);
-  else h=fs([['Vendor','Orvane Enamel Works'],['Vendor Ref','OEW-5531'],['Ordered','Oct 19'],['Expected','Dec 18']])+tl([['Receiving','Shipped'],['Lines','3'],['Cartons','<span id="p-tot">260</span>'],['Lead time','60 days']])+
-   tbl({t:'Lines',g:'64px 1fr 60px 70px',head:['SKU','Item','Qty','Expected'],rows:li.map(function(x){return [mo(x[0]),x[1],mo(x[2]),mo('Dec 18')];}).concat([['Total','',mo(260),'',{c:'tot'}]])})+
-   tbl({t:'Waiting on this PO',g:'70px 1fr 64px 60px',head:['Order','Customer','CP-24E','Ship By'],rows:[[ln,'Wrenfield Home Stores',mo('60 ctn'),mo('Dec 16','red'),{c:'hot'}],[mo('SO-2240'),'Ashgrove Cookshop',mo('60 ctn'),mo('Jan 12')]]});}
- else{var mv=moved(),sb=mv?'Dec 19':'Dec 16';setNav({m:'sal',bc:['Sales',['Orders','cb-or'],'SO-2236'].concat(k===4?['Ship By']:[]),t:k===4?'Edit Ship By':'SO-2236',chip:['c-warn','Unfulfilled'],scr:k===4?'Edit Ship By':'Sales order',back:1,pa:k===3&&!P?'<button type="button" class="bt" id="b-ed">Edit Ship By</button>':''});
-  var li=[['CP-24E','Enamel stockpot, 24 cm',60,'Short'],['FP-28E','Enamel frying pan, 28 cm',30,'In Stock'],['KT-2E','Enamel kettle, 2 qt',24,'In Stock']];
-  var dlg='<div class="cd dlg"><div class="ct">Edit Ship By<span class="mut">SO-2236</span></div><div class="nv"><small>Ship By</small><span>Dec 16</span></div><div class="nv"><small>New Ship By</small><span id="d-new">Dec 19</span></div><div class="hp">PO-5114 is expected Dec 18 with 120 cartons of CP-24E.</div><div class="ft"><button type="button" class="bt">Cancel</button><button type="button" class="bt pri" id="b-sv">Save</button></div></div>';
-  if(k===4)h=dlg+(P?'':'<div class="dim">'+fs([['Customer','Wrenfield Home Stores'],['Ship By','Dec 16'],['Customer PO #','WHS-40712']])+tbl({t:'Lines',g:'64px 1fr 60px 76px',head:['SKU','Item','Qty','Stock'],rows:li.map(function(x){return [mo(x[0]),x[1],mo(x[2]+' ctn'),cs(x[3]==='Short'?'c-warn':'c-ok',x[3])];})})+'</div>');
-  else if(P){if(mv){var b=bals();h=vl([['Ship By','<b id="t-sb">'+sb+'</b>','ok'],['Lowest balance','<b id="t-low">'+low()+'</b>','ok']].concat(evs().slice(1,3).map(function(e,i){return [e[0]+' '+e[1],sg(e[3])+', <span id="bal-'+(i+1)+'">'+b[i+1]+'</span>'];})))+xw([]);}
-   else h=vl(li.map(function(x){return [x[0],x[2]+' ctn '+cs(x[3]==='Short'?'c-warn':'c-ok',x[3]),x[3]==='Short'?'hot':''];}).concat([['Ship By','Dec 16','hot']]))+act('','<button type="button" class="bt" id="b-ed">Edit Ship By</button>')+xw([]);}
-  else{h=fs([['Customer','Wrenfield Home Stores'],['Ship To','Store 12'],['Ship By','<span id="t-sb"'+(mv?'':' class="red"')+'>'+sb+'</span>'],['Customer PO #','WHS-40712']]);
-   if(mv)h+=tl([['Ship By',sb,'ok'],['Lowest balance','<span id="t-low">'+low()+'</span>','ok'],['Short','0','ok'],['PO-5114','Dec 18']])+balTbl('CP-24E by expected date','Ship By moved to Dec 19',0)+
-    tbl({t:'History',g:'70px 1fr 90px',rows:[[mo('Dec 8'),'Ship By moved from Dec 16 to Dec 19, waits on PO-5114',mo('M. Ferreira','mut'),{c:'new'}]]});
-   else h+=tl([['Lines','3'],['Units','114'],['CP-24E free','22','hl'],['PO-5114','Dec 18']])+
-    tbl({t:'Lines',g:'64px 1fr 60px 76px',head:['SKU','Item','Qty','Stock'],rows:li.map(function(x){return [mo(x[0]),x[1],mo(x[2]+' ctn'),cs(x[3]==='Short'?'c-warn':'c-ok',x[3]),{c:x[3]==='Short'?'hot':''}];})})+
-    act('CP-24E has 22 cartons free after SO-2231. PO-5114 brings 120 more on Dec 18.','')+
-    tbl({t:'History',g:'70px 1fr 90px',rows:[[mo('Dec 1'),'Order entered, Ship By Dec 16',mo('A. Brandt','mut')],[mo('Dec 2'),'Customer PO # WHS-40712 added',mo('A. Brandt','mut')]]});}}
+ if(k<2){setNav({m:'ops',bc:['Operations','Planning','Plan by time'],t:'Planning',chip:null,scr:'Plan by time'});h=timeH(P);}
+ else if(k===2){setNav({m:'ops',bc:['Operations','Planning','Plan by item'],t:'Planning',chip:null,scr:'Plan by item'});h=itemH(P);}
+ else{var sv=k>=5;setNav({m:'ops',bc:['Operations',['Planning','cb-pl'],sv?'PO5150':'New purchase order'],t:sv?'Purchase order PO5150':'New purchase order',chip:sv?['c-info','Open']:null,scr:sv?'Purchase order':'New purchase order',back:1});h=poH(P);}
  if(P&&h.indexOf('class="xw')<0)h+=xw([]);
  $('pg').innerHTML=h;fitx();}
 function resetState(){S={k:0};render();}
 var CAPAT=function(hh){return ph()?{l:winEl.querySelector('.phd.hb')?36:8,t:6}:{l:14,t:visH()-hh-40};};
 var ST=[
-{id:'sh',target:function(){return $('b-sh');},prompt:'Show what is on the water',where:'below',run:function(){S.k=1;render();},
- after:['What lands against what is sold','62 on hand, 160 committed, 300 incoming. On Dec 16 it is 38 cartons short.'],pc:'Short 38 cartons on Dec 16'},
-{id:'po',target:function(){return $('b-po');},prompt:'Open the next container PO',where:function(){return ph()?'above':'below';},run:function(){S.k=2;render();},
- after:['Expected Dec 18','PO-5114 is Shipped, 260 cartons, expected Dec 18. SO-2236 waits on it.'],pc:'Shipped, expected Dec 18'},
-{id:'so',target:function(){return $('l-so');},prompt:'Open the order that ships first',where:function(){return ph()?'above':'below';},run:function(){S.k=3;render();},
- after:['The order that ships first','SO-2236 needs 60 cartons on Dec 16. Only 22 are free until PO-5114 lands.'],pc:'Needs 60, 22 free'},
-{id:'ed',target:function(){return $('b-ed');},prompt:'Edit the Ship By date',where:function(){return ph()?'above':'below';},run:function(){S.k=4;render();},
- after:['Move the date past the arrival','Ship By Dec 16 becomes Dec 19, the day after PO-5114 is expected.'],pc:'Dec 16 to Dec 19'},
-{id:'sv',target:function(){return $('b-sv');},prompt:'Save the new date',where:'above',run:function(){S.k=5;render();},
- after:['No order ships before its stock','The balance stays at 22 or more: 22, 142, 82, 182, 122, 202.'],pc:'Never below 22 cartons'}];
+{id:'pl',target:function(){return $('c-pl');},prompt:'Try a planned purchase',where:function(){return ph()?'above':'below';},run:function(){S.k=1;render();},
+ after:['Try a planned purchase on the weekly grid','CS-3E: 60 ctn planned for the week of 1/3, ending inventory goes from -20 to 40.'],pc:'Planned 60 ctn, week of 1/3'},
+{id:'pi',target:function(){return $('t-pi');},prompt:'Open Plan by item',where:'below',run:function(){S.k=2;render();},
+ after:['A plan is not an order','CS-3E still shows Open PO 0 and Net -35. The grid plan created nothing.'],pc:'CS-3E: Open PO 0, Net -35'},
+{id:'buy',target:function(){return $('b-buy');},prompt:'Buy CS-3E',where:function(){return ph()?'above':'end';},run:function(){S.k=3;render();},
+ after:['Buy opens the order with the vendor and price filled in','Orvane Enamel Works, OEW-CS3E at $86.40 per ctn, quantity 1.'],pc:'Vendor and price filled in'},
+{id:'q',target:function(){return $('p-q');},prompt:'Set the quantity',where:function(){return ph()?'above':'below';},run:function(){S.k=4;render();},
+ after:['Order what the weeks call for','60 ctn at $86.40 is $5,184.00.'],pc:'60 ctn, $5,184.00'},
+{id:'sv',target:function(){return $('b-save');},prompt:'Save the purchase order',where:'above',run:function(){S.k=5;render();},
+ after:['On the water as soon as it is sent','PO5150 is Open for $5,184.00.'],pc:'PO5150 Open, $5,184.00'}];
 ST.forEach(function(s){['prompt','where'].forEach(function(k){if(typeof s[k]==='function'){var f=s[k];Object.defineProperty(s,k,{get:f});}});});
 '''
