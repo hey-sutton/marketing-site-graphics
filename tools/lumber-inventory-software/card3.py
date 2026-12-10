@@ -1,97 +1,87 @@
-"""Lumber distributors card 3: Buy in board feet, receive as pieces. A mill PO priced and ordered in board feet (the
-vendor item's purchase unit), the vendor item that holds the conversion to the stock unit, the receipt where each bundle
-shows its board feet and the pieces it adds, and the item's stock in pieces, inside the app shell. Purchase side only.
-Start: Purchasing, Receiving, the PO field prefilled with PO-5541 (read only). Walkthrough: Open PO (4,096 + 3,072 =
-7,168 bf, 3,604.48 + 2,887.68 = $6,492.16), open the DL-2616 vendor item (purchase UoM bf, 16 bf = 1 pcs), Receive
-PO-5541 (2,048 bf = 128 pcs per DL-2616 bundle, 1,536 bf = 96 pcs per DL-2812 bundle), Receive All (4) (448 pcs, cost per
-pcs $0.88 x 16 = $14.08 and $0.94 x 16 = $15.04), Open Item DL-2616 (352 + 256 = 608 pcs). Sums in numbers_check.py."""
-SUMMARY = 'Buy in board feet, receive as pieces (a mill PO in board feet, the vendor item that converts its purchase unit to the stock unit, and the receipt that adds pieces to stock)'
-ARIA = 'Interactive product screen: open purchase order PO-5541 in board feet, see the vendor item conversion of 16 board feet to one piece, receive the four bundles as pieces, then open the item stock in pieces'
-STEPS = 5
-STUDIO = dict(lede='A typical purchase unit setup and receipt, built on your Sutton data with Studio. Want it different? Describe the change.',
+"""Lumber distributors card 3: Buy in board feet, receive as pieces (purchase side only). A mill purchase order written in
+board feet (bf); on the receiving ticket the dialog takes the quantity in board feet and shows the stock quantity in
+pieces, each save prints a label in pieces, and the Serialized list shows stock in pieces with a cost per piece, inside
+the app shell. Nothing on a sales screen is shown or converted.
+Start: Purchasing, Receiving list (RCV-2051 shipped). Walkthrough: Open RCV-2051 (PO-6144, 6,000 bf and 6,400 bf expected),
+Accept on SP-2X10-12 (2,000 bf, 20 bf = 1 pcs, 100 pcs, lot HC-5521, Bay D1), Save & print (label 50231, 100 pcs),
+Accept on SP-2X12-16 (1,600 bf, 32 bf = 1 pcs, 50 pcs, lot HC-5522, Bay D2), Save & print (label 50232, 50 pcs),
+Inventory (100 pcs at $14.40 and 50 pcs at $25.92 a piece). Sums in numbers_check.py."""
+SUMMARY = 'Buy in board feet, receive as pieces (the purchase order and the vendor item are in board feet, the receiving dialog shows the stock quantity in pieces, and labels and cost are per piece)'
+ARIA = 'Interactive product screen: open receiving ticket RCV-2051 for a purchase order written in board feet, receive two lines in board feet and see the quantity in pieces on each label, then open Inventory to see stock in pieces with a cost per piece'
+STEPS = 6
+STUDIO = dict(lede='A typical receiving screen for board foot purchases, built on your Sutton data with Studio. Want it different? Describe the change.',
               examples=['Conversion check on new vendor items', 'PO summary in both units', 'Mill price history', 'Receipt variance alert'],
-              built_on='Vendor items, purchase orders and receiving', change='Adds the check, summary or alert you describe')
-STORY = [('Receiving', 'pur', 'field button', 'top'), ('Purchase order', 'pur', 'link', 'center'),
-         ('Vendor item', 'inv', 'link', 'top right'), ('Receipt', 'pur', 'primary button', 'bottom right'),
-         ('Receipt', 'pur', 'row button', 'center left')]
+              built_on='Vendor items, purchase orders, receiving and labels', change='Adds the check, summary or alert you describe')
+STORY = [('Receiving', 'pur', 'row button', 'center right'), ('Receipt', 'pur', 'row button', 'center right'),
+         ('Receive dialog', 'pur', 'dialog button', 'bottom right'), ('Receipt', 'pur', 'row button', 'center right'),
+         ('Receive dialog', 'pur', 'dialog button', 'bottom right'), ('Receipt', 'pur', 'top tab', 'top left')]
 
 CSS = (
- '.red{color:#B91C1C}.tb .row .bt{padding:3px 9px;font-size:9.6px}.lk{border:0;background:none;padding:2px 4px;font:inherit;font-size:10px;color:#1E3A8A;text-decoration:underline;text-underline-offset:2px;cursor:pointer;border-radius:4px}.lk:hover,.lk.fakehover{background:#E8EEFC}'
+ '.tb .row>span:nth-child(n+3){text-align:left}.bgd{opacity:.5;pointer-events:none;display:flex;flex-direction:column;gap:inherit}'
+ '.otabs{display:flex;gap:14px;padding:0 11px;height:30px;align-items:flex-end;border-bottom:1px solid #E4E4E7}.otabs span,.otabs button{font:inherit;font-size:10px;color:#52525B;padding:0 0 7px;white-space:nowrap;background:none;border:0;cursor:default;box-sizing:border-box}.otabs .on{color:#18181B;font-weight:600;box-shadow:inset 0 -2px 0 #18181B}.otabs button{cursor:pointer}.otabs button:hover,.otabs button.fakehover{color:#18181B}.shot.ph .otabs{height:36px}.shot.ph .otabs>*{height:36px;display:flex;align-items:flex-end;padding-bottom:7px}'
+ '.red{color:#B91C1C}.tb .row .bt{padding:3px 9px;font-size:9.6px}.tb .row{min-height:35px}.lk{border:0;background:none;padding:2px 4px;margin:0 -4px;font:inherit;font-size:10px;color:#1E3A8A;text-decoration:underline;text-underline-offset:2px;cursor:pointer;border-radius:4px}.lk:hover,.lk.fakehover{background:#E8EEFC}'
  '.fs{display:flex;gap:18px;font-size:10px;white-space:nowrap}.fs small{display:block;font-size:8.8px;color:#71717A;margin-bottom:1px}'
- '.cv{display:flex;align-items:center;justify-content:center;gap:14px;padding:12px;font-family:var(--mn);font-size:15px;font-weight:600}.cv i{font-style:normal;color:#A1A1AA;font-size:12px}.cv small{display:block;font-family:Inter,sans-serif;font-size:9px;font-weight:400;color:#71717A;text-align:center}'
- '.shot.ph.nar .xw .row{min-height:19px}.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}.vl .vr .lk{font-size:10.4px}.shot.ph .lk{font-size:10.6px;height:36px}.shot.ph .cv{font-size:13px;padding:8px}'
+ '.dlg{max-width:400px;width:100%;align-self:center;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.12)}.dlg .ct{font-size:11.4px}.dlg .hl2{font-size:9.4px;color:#71717A;padding:0 11px 4px}.dlg .ft{display:flex;justify-content:flex-end;gap:8px;padding:9px 11px;border-top:1px solid #F0F0F1}.dlg .ft .bt{height:30px;font-size:10.2px}'
+ '.lbb{display:flex;gap:12px;align-items:center;padding:2px 0 6px}.lbb .lf{flex:1;min-width:0}.lbb .two{gap:0}.lbb .kvl{padding:0 11px}.qr{width:62px;height:62px;margin-right:11px;border:1px solid #18181B;border-radius:3px;background:repeating-linear-gradient(90deg,#18181B 0 3px,#fff 3px 5px,#18181B 5px 6px,#fff 6px 9px),#fff;background-blend-mode:multiply;flex:none}'
+ '.shot.ph.nar .xw .row{min-height:19px}.shot.ph.nar .vl .vr{min-height:29px}.shot.ph.nar .vl button.vr{min-height:36px}.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}.shot.ph .lk{font-size:10.6px;height:36px}.shot.ph .dlg{max-width:none;box-shadow:none;border-radius:8px}.hint2{font-size:9px;color:#71717A;margin-left:6px}.shot.ph .qr{width:44px;height:44px;margin-right:8px}'
 )
 
 WIN = ''
 
 JS = r'''
-var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fb>*,.pg .fs,.pg .ct,.pg .tile,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .cv';
-var BFP=16;
-var L=[['DL-2616','2x6 x 16 ft',4096,88,352],['DL-2812','2x8 x 12 ft',3072,94,64]];
-var B=[['OB-72210','DL-2616',2048,128,'Bay C1','LB-40231'],['OB-72211','DL-2616',2048,128,'Bay C1','LB-40232'],['OB-72230','DL-2812',1536,96,'Bay C2','LB-40233'],['OB-72231','DL-2812',1536,96,'Bay C2','LB-40234']];
-var LB=[['LB-39990','OB-70620',96,'Bay C1','Nov 24',0],['LB-40215','OB-71901',128,'Bay C1','Dec 8',0],['LB-40216','OB-71902',128,'Bay C1','Dec 8',0],['LB-40231','OB-72210',128,'Bay C1','Dec 10',1],['LB-40232','OB-72211',128,'Bay C1','Dec 10',1]];
-var S,WO={0:[['Mill POs open','2'],['Next truck','PO-5541, Dec 10'],['Purchase UoM','From the vendor item'],['Stock UoM','pcs'],['Yard','Main yard'],['Receiving dock','Gate 2'],['Buyer','J. Okafor'],['Labels','One per bundle']],
-1:[['Vendor','Osprey Bend Mill'],['Expected','Dec 10'],['Ordered in','bf'],['Stocked in','pcs'],['Buyer','J. Okafor'],['Terms','Net 30'],['Carrier','Mill truck'],['Yard','Main yard']],
-2:[['Vendor SKU','OBM-2616'],['Lead time','9 days'],['Preferred','Yes'],['On hand','352 pcs'],['Min stock','300 pcs'],['Category','Dimensional lumber'],['Buyer','J. Okafor'],['Yard','Main yard']],
-3:[['Bundles','4'],['Ticket','RT-1201'],['Vendor','Osprey Bend Mill'],['Received by','D. Brandt'],['Stock UoM','pcs'],['Purchase UoM','bf'],['Yard','Main yard'],['Buyer','J. Okafor']],
-4:[['DL-2616 on hand','608 pcs'],['DL-2812 on hand','256 pcs'],['Cost per pcs','From the PO'],['Ticket','RT-1201'],['Received by','D. Brandt'],['Received','Dec 10, 09:15'],['Vendor','Osprey Bend Mill'],['Buyer','J. Okafor']],
-5:[['Stock UoM','pcs'],['Labels','5'],['Oldest','LB-39990, Nov 24'],['Min stock','300 pcs'],['Vendor','Osprey Bend Mill'],['Purchase UoM','bf'],['Category','Dimensional lumber'],['Yard','Main yard']]};
-(function(){var x=[['Company','Tamarack Flats Lumber'],['Updated','Dec 10, 09:15']];for(var q in WO)WO[q]=WO[q].concat(x);})();
+var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fs,.pg .ct,.pg .tile,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .otabs,.pg .otabs>*,.pg .lbb,.pg .hl2,.pg .ft,.pg .lk';
+var CL=[['SP-2X10-12','2x10 x 12 ft','HC-2102',6000,20,2000,'HC-5521','Bay D1',50231,72],['SP-2X12-16','2x12 x 16 ft','HC-2124',6400,32,1600,'HC-5522','Bay D2',50232,81]];
+var OLD=[[49872,'SP-2X10-12',60,1440,'Bay D1','HC-5498'],[49910,'SP-2X12-16',40,2592,'Bay D2','HC-5503']];
+var LST=[['RCV-2051','PO-6144','Harlan Creek Mill',2,'Shipped'],['RCV-2052','PO-6147','Northfork Sawmill',2,'Awaiting shipment'],['RCV-2053','PO-6150','Timber Bend Supply',1,'Awaiting shipment'],['RCV-2054','PO-6152','Harlan Creek Mill',2,'Awaiting shipment'],['RCV-2055','PO-6155','Alder Gate Millwork',3,'Awaiting shipment'],['RCV-2056','PO-6158','Northfork Sawmill',2,'Awaiting shipment'],['RCV-2057','PO-6160','Timber Bend Supply',4,'Awaiting shipment'],['RCV-2058','PO-6163','Harlan Creek Mill',1,'Awaiting shipment'],['RCV-2059','PO-6166','Alder Gate Millwork',2,'Awaiting shipment'],['RCV-2060','PO-6168','Northfork Sawmill',3,'Awaiting shipment'],['RCV-2061','PO-6171','Timber Bend Supply',2,'Awaiting shipment'],['RCV-2062','PO-6174','Harlan Creek Mill',2,'Awaiting shipment']];
+var S,WO={},NOD=0;
+(function(){var b=[['Vendor','Harlan Creek Mill'],['Ticket','RCV-2051'],['Ship to','Main yard'],['Received by','D. Brandt'],['PO','PO-6144'],['Buyer','J. Okafor'],['Terms','Net 30'],['Yard','Main yard'],['Currency','USD'],['Created by','M. Ortiz'],['Carrier','Mill truck'],['Tracking number','HC-88201'],['Receiving dock','Gate 2'],['Updated','Dec 8, 10:42']];for(var q=0;q<7;q++)WO[q]=b.slice();})();
 function cs(c,t){return '<span class="ch '+c+'">'+t+'</span>';}
 function bf(n){return n0(n)+' bf';}
 function pcs(n){return n0(n)+' pcs';}
-function rcvd(){return S.k>=4;}
-function amt(x){return x[2]*x[3];}
-function tot(){return L.reduce(function(a,x){return a+amt(x);},0);}
-function tbf(){return L.reduce(function(a,x){return a+x[2];},0);}
-function tpc(){return L.reduce(function(a,x){return a+x[2]/BFP;},0);}
-function f1(){return fb({lab:'Purchase order',id:'iq',v:'PO-5541',b:'b-op',bt:'Open PO',done:S.k>0?'Opened':''});}
+function rcv(i){return (i===0&&S.k>=3)||(i===1&&S.k>=5)?CL[i][5]:0;}
+function tabs(on){return '<div class="otabs">'+[['Receiving',''],['Inventory','t-inv']].map(function(t){return t[0]===on?'<span class="on">'+t[0]+'</span>':'<button type="button"'+(t[1]?' id="'+t[1]+'"':'')+'>'+t[0]+'</button>';}).join('')+'</div>';}
+function dlg(i){var c=CL[i],P=ph(),fd=[['Item',c[0]+', '+c[1]],['Quantity (Purchase UOM)','<span id="d-q">'+bf(c[5])+'</span> <span class="mut">(Expected: '+bf(c[3])+')</span>'],['Stock UOM','<span id="d-s">'+pcs(c[5]/c[4])+'</span> <span class="mut" id="d-h">'+c[4]+' bf = 1 pcs</span>'],['Lot number','<span id="d-l">'+c[6]+'</span>'],['Bin','<span id="d-b">'+c[7]+'</span>'],['Labels','<span id="d-n">1</span>']];
+ if(P)return vl(fd.map(function(x){return [x[0],x[1]];}))+act('','<button type="button" class="bt pri" id="b-sp">Save & print</button>')+xw([]);
+ return '<div class="cd dlg"><div class="ct">Receive items<span class="mut">Receive RCV-2051</span></div><div class="hl2">Receive an item to accept it into inventory, ready to use.</div>'+kv(fd)+'<div class="ft"><button type="button" class="bt">Cancel</button><button type="button" class="bt pri" id="b-sp">Save & print</button></div></div>';}
+function lab(i){var c=CL[i],rows=[['Item',c[0]],['Received qty',pcs(c[5]/c[4])],['PO#','PO-6144'],['Ticket #','RCV-2051'],['Supplier','Harlan Creek Mill']];
+ if(ph())return vl([['Label #'+c[8]+' <span class="mut">'+c[0]+'</span>','<span id="lb-q">'+pcs(c[5]/c[4])+'</span>','ok']]);
+ return '<div class="cd"><div class="ct">Label preview<span class="mut">Label #'+c[8]+'</span></div><div class="lbb"><div class="lf two"><div>'+kv(rows.slice(0,3))+'</div><div>'+kv(rows.slice(3))+'</div></div><div class="qr"></div></div></div>';}
+function ticket(k){var P=ph(),h='',acc=function(i){return '<button type="button" class="bt pri" id="b-ac'+(i+1)+'">Accept</button>';};
+ if(k>=3)h+=lab(k===5?1:0);
+ if(P){h=tabs('Receiving')+h+vl(CL.map(function(c,i){return [c[0]+' <span class="mut">'+c[2]+'</span>','<span id="pr-'+i+'">'+n0(rcv(i))+' of '+bf(c[3])+'</span>'+((i===0&&k<3)||(i===1&&k>=3&&k<5)?acc(i):''),rcv(i)?'ok':''];}));return h+xw([]);}
+ h=tabs('Receiving')+h;
+ if(k<3&&!NOD)h+='<div class="fs">'+[['PO','PO-6144'],['Vendor','Harlan Creek Mill'],['Items','2'],['Ship to','Main yard']].map(function(x){return '<span><small>'+x[0]+'</small>'+x[1]+'</span>';}).join('')+'</div>';
+ h+=tbl({t:'Items',g:'1fr 62px 74px 130px 112px',head:['Item','Vendor SKU','Expected','Progress on PO',''],rows:CL.map(function(c,i){var a=(i===0&&k<3)||(i===1&&k>=3&&k<5);return [mo(c[0])+' '+c[1],mo(c[2]),mo(bf(c[3])),'<span class="mono" id="pr-'+i+'">'+n0(rcv(i))+' of '+bf(c[3])+'</span>',(a?acc(i):'<button type="button" class="bt pri">Accept</button>')+' <button type="button" class="bt">Reject</button>'];})});
+ if(k<3&&!NOD)h+='<div class="two">'+kvc('Receiving details',[['Assignee','D. Brandt'],['Carrier','Mill truck'],['Tracking number','HC-88201']])+kvc('Bill & ship to',[['Ship to','Main yard'],['Bill to','Same as ship to'],['Vendor','Harlan Creek Mill']])+'</div>';
+ return h;}
 function render(){var P=ph(),h='',k=S.k;
  if(k===0){setNav({m:'pur',bc:['Purchasing','Receiving'],t:'Receiving',chip:null,scr:'Receiving'});
-  if(P)h=f1()+vl([['PO-5547 <span class="mut">Kestrel Panel</span>','Dec 12'],['PO-5549 <span class="mut">Harlan Fastener</span>','Dec 15']])+xw([]);
-  else h=f1()+tl([['Expected today','1'],['Expected this week','3'],['Lines still open','0'],['Received this week','1']])+
-   tbl({t:'Other open POs',g:'70px 1fr 60px 60px 110px',head:['PO','Vendor','Expected','Lines','Received'],rows:[[mo('PO-5547'),'Kestrel Panel Works',mo('Dec 12'),mo('4'),mo('0 of 4 lines','mut')],[mo('PO-5549'),'Harlan Fastener Supply',mo('Dec 15'),mo('6'),mo('0 of 6 lines','mut')]]})+
-   tbl({t:'Recent receipts',g:'70px 70px 1fr 90px',head:['Ticket','PO','Received','By'],rows:[[mo('RT-1193'),mo('PO-5530'),'Dec 8, 6 bundles, 6 labels',mo('D. Brandt','mut')],[mo('RT-1188'),mo('PO-5519'),'Dec 5, 4 bundles, 4 labels',mo('D. Brandt','mut')],[mo('RT-1184'),mo('PO-5516'),'Dec 3, 2 lines, 7 labels',mo('D. Brandt','mut')],[mo('RT-1179'),mo('PO-5511'),'Nov 28, 3 bundles, 3 labels',mo('D. Brandt','mut')]]})+
-   kvc('Units on mill POs',[['Ordered and priced in','The vendor item purchase UoM'],['Received into stock in','The item stock UoM'],['Converted by','The rate on the vendor item']]);}
- else if(k===1){setNav({m:'pur',bc:['Purchasing',['Purchase orders','cb-po'],'PO-5541'],t:'PO-5541',chip:null,scr:'Purchase order',back:1});
-  if(P)h=vl(L.map(function(x,i){return [x[0],bf(x[2])+' at '+cc(x[3])];}).concat([['Total','<b id="p-t">'+cc(tot())+'</b>','tot'],['DL-2616 vendor item','<button type="button" class="lk" id="l-vi">16 bf = 1 pcs</button>']]))+xw([]);
-  else h='<div class="fs">'+[['Vendor','Osprey Bend Mill'],['Expected','Dec 10'],['Ship To','Main yard'],['Terms','Net 30']].map(function(x){return '<span><small>'+x[0]+'</small>'+x[1]+'</span>';}).join('')+'</div>'+
-   tl([['Lines','2'],['Ordered','<span id="p-bf">'+bf(tbf())+'</span>'],['Total','<span id="p-t">'+cc(tot())+'</span>','hl'],['Received','0 of 2 lines']])+
-   tbl({t:'Lines',sub:'In the vendor’s purchase unit',g:'62px 1fr 70px 70px 80px 96px',head:['SKU','Item','Qty','Price','Amount','Vendor Item'],rows:L.map(function(x,i){return [mo(x[0]),x[1],'<span class="mono" id="p-q'+i+'">'+bf(x[2])+'</span>',mo(cc(x[3])+' / bf'),'<span class="mono" id="p-a'+i+'">'+cc(amt(x))+'</span>',i?mo('16 bf = 1 pcs','mut'):'<button type="button" class="lk" id="l-vi">16 bf = 1 pcs</button>'];}).concat([['Total','','<span class="mono">'+bf(tbf())+'</span>','','<span class="mono">'+cc(tot())+'</span>','',{c:'tot'}]])})+
-   act('Osprey Bend Mill prices lumber in board feet, so the PO is in bf. Stock stays in pcs.','')+
-   tbl({t:'History',g:'70px 1fr 90px',rows:[[mo('Dec 1'),'PO created from the mill price sheet',mo('J. Okafor','mut')],[mo('Dec 2'),'Sent to Osprey Bend Mill',mo('J. Okafor','mut')]]});}
- else if(k===2){setNav({m:'inv',bc:['Inventory',['Items','cb-it'],'DL-2616','Vendors'],t:'DL-2616 vendors',chip:null,scr:'Vendor item',back:1,pa:P?'':'<button type="button" class="lk" id="l-rc">Receive PO-5541</button>'});
-  var cvh='<div class="cd cv"><span><small>Purchase UoM</small>16 bf</span><i>=</i><span><small>Stock UoM</small>1 pcs</span></div>';
-  if(P)h=cvh+vl([['Vendor','Osprey Bend Mill'],['Purchase price','$0.88 / bf'],['Stock UoM','pcs']])+act('','<button type="button" class="lk" id="l-rc">Receive PO-5541</button>')+xw([]);
-  else h=cvh+'<div class="two">'+kvc('Osprey Bend Mill',[['Vendor SKU','OBM-2616'],['Purchase UoM','bf'],['Purchase price','$0.88 / bf'],['Conversion','<span id="v-cv">16 bf = 1 pcs</span>'],['Lead time','9 days']])+kvc('DL-2616, 2x6 x 16 ft',[['Stock UoM','pcs'],['On hand','<span id="v-oh">352 pcs</span>'],['Min stock','300 pcs'],['Tracking','Label per bundle'],['Preferred vendor','Osprey Bend Mill']])+'</div>'+
-   act('Set once on the vendor item. POs to this mill are in bf; receiving puts pcs into stock.','')+
-   tbl({t:'Other vendors for DL-2616',g:'1fr 80px 110px 80px',head:['Vendor','Purchase UoM','Conversion','Price'],rows:[['Halden Valley Timber',mo('pcs'),mo('1 pcs = 1 pcs'),mo('$15.20 / pcs')]]});}
- else{var r=rcvd();setNav({m:r&&k>4?'inv':'pur',bc:k>4?['Inventory',['Items','cb-it'],'DL-2616']:['Purchasing',['Receiving','cb-rc'],'PO-5541'],t:k>4?'DL-2616':'Receive PO-5541',chip:null,scr:k>4?'Item':'Receipt',back:1});
-  if(k>4){var oh=LB.reduce(function(a,x){return a+x[2];},0);
-   if(P)h=vl(LB.map(function(x,i){return [x[0]+' <span class="mut">'+x[4]+'</span>','<span id="i-'+i+'">'+pcs(x[2])+'</span>',x[5]?'ok':''];}).concat([['On hand','<b id="i-oh">'+pcs(oh)+'</b>','tot']]))+xw([]);
-   else h=tl([['On hand','<span id="i-oh">'+pcs(oh)+'</span>','ok'],['Stock UoM','pcs'],['Labels','5'],['Last cost','<span id="i-c">$14.08 / pcs</span>']])+
-    tbl({t:'Labels',sub:'Oldest first',g:'72px 72px 58px 64px 1fr 80px',head:['Label #','Lot','Bin','Received','Qty','Cost'],rows:LB.map(function(x,i){return [mo(x[0]),mo(x[1]),x[3],mo(x[4]),'<span class="mono" id="i-'+i+'">'+pcs(x[2])+'</span>',mo(x[5]?'$14.08 / pcs':'','mut'),{c:x[5]?'new':''}];})})+
-    act('352 + 256 = 608 pcs. Bought in bf, counted, picked and costed in pcs.','','ok');}
-  else{var sub=r?'Received':'Lot is the mill bundle tag';
-   if(P){h=vl(B.map(function(b,i){return [b[0]+' <span class="mut">'+bf(b[2])+'</span>','<span id="r-'+i+'">'+pcs(b[3])+'</span>'+(r?'':''),r?'ok':''];}).concat([['Total','<b id="r-t">'+pcs(tpc())+'</b>','tot']]))+act('Rate on the vendor item: 16 bf = 1 pcs','')+(r?act('','<button type="button" class="bt" id="b-it">Open Item DL-2616</button>'):act('','<button type="button" class="bt pri" id="b-all">Receive All (4)</button>'))+xw([]);}
-   else{h=tl([['Ordered','<span id="r-bf">'+bf(tbf())+'</span>'],['Into stock','<span id="r-t">'+pcs(tpc())+'</span>','hl'],['Bundles','<span id="r-n">'+(r?4:0)+' of 4</span>',r?'ok':''],['Rate','16 bf = 1 pcs']])+
-    tbl({t:'Bundles on this truck',sub:sub,g:'68px 60px 64px 58px 50px 1fr',head:['Lot','SKU','Purchase','Into Stock','Bin',r?'Label #, cost':''],rows:B.map(function(b,i){var x=b[1]==='DL-2616'?L[0]:L[1];return [mo(b[0]),mo(b[1]),mo(bf(b[2])),'<span class="mono" id="r-'+i+'">'+pcs(b[3])+'</span>',b[4],r?mo(b[5]+', '+cc(x[3]*BFP)+' / pcs'):'<span class="mut">On the truck</span>',{c:r?'new':''}];})})+
-    tbl({t:'PO lines',g:'62px 1fr 74px 70px 74px 96px',head:['SKU','Item','Ordered','Received','On Hand',''],rows:L.map(function(x,i){return [mo(x[0]),x[1],mo(bf(x[2])),'<span class="mono" id="r-l'+i+'">'+pcs(r?x[2]/BFP:0)+'</span>','<span class="mono" id="r-oh'+i+'">'+pcs(x[4]+(r?x[2]/BFP:0))+'</span>',r&&i===0?'<button type="button" class="bt" id="b-it">Open Item</button>':(r?cs('c-ok','Received'):'')];})})+
-    (r?act('7,168 bf in, 448 pcs into stock. Cost per pcs is the PO price x 16.','','ok'):act('Each bundle shows the bf on the PO and the pcs it adds to stock.','<button type="button" class="bt pri" id="b-all">Receive All (4)</button>'));}}}
+  if(P)h=vl(LST.slice(0,6).map(function(r,i){return [r[0]+' <span class="mut">'+r[2].split(' ')[0]+'</span>',cs(r[4]==='Shipped'?'c-info':'c-idle',r[4])+'<button type="button" class="bt"'+(i?'':' id="o-op"')+'>Open</button>'];}))+xw([]);
+  else h=tabs('Receiving')+'<div class="cd tb" style="--g:70px 62px 1fr 38px 62px 62px 112px 52px"><div class="row h"><span>Receiving #</span><span>PO #</span><span>Vendor</span><span>Items</span><span>Received %</span><span>PO status</span><span>Fulfillment status</span><span></span></div>'+
+   LST.map(function(r,i){return '<div class="row"><span>'+mo(r[0])+'</span><span>'+mo(r[1])+'</span><span>'+r[2]+'</span><span>'+mo(r[3])+'</span><span>'+mo('0%')+'</span><span>'+cs('c-ok','Open')+'</span><span>'+cs(r[4]==='Shipped'?'c-info':'c-idle',r[4])+'</span><span><button type="button" class="bt"'+(i?'':' id="o-op"')+'>Open</button></span></div>';}).join('')+'<div class="row" style="min-height:24px"><span class="mut" style="grid-column:1/-1;font-size:9px">1 to '+LST.length+' of '+LST.length+'</span></div></div>';}
+ else if(k===2||k===4){var i=k===2?0:1;setNav({m:'pur',bc:['Purchasing',['Receiving','cb-rc'],'RCV-2051','Receive items'],t:'Receive items',chip:null,scr:'Receive dialog',back:1});h=dlg(i);
+  if(!P){S.k=k-1;NOD=1;var bg=ticket(S.k<3?S.k:2);NOD=0;S.k=k;h+='<div class="bgd" aria-hidden="true">'+bg.replace(/ id="/g,' data-x="')+'</div>';}}
+ else if(k===6){setNav({m:'inv',bc:['Inventory','Serialized'],t:'Inventory',chip:null,scr:'Inventory labels',back:0});
+  var rows=CL.map(function(c,i){return [c[8],c[0],c[5]/c[4],c[4]*c[9],c[7],c[6]];}).concat(OLD.map(function(o){return [o[0],o[1],o[2],o[3],o[4],o[5]];}));
+  if(P)h=tabs('Inventory')+vl(rows.slice(0,2).map(function(r,i){return [r[0]+' <span class="mut">'+r[1]+'</span>','<span id="il-q'+i+'">'+pcs(r[2])+'</span> <small id="il-c'+i+'">'+cc(r[3])+'</small>','ok'];}).concat(rows.slice(2).map(function(r){return [r[0]+' <span class="mut">'+r[1]+'</span>',pcs(r[2])+' <small>'+cc(r[3])+'</small>'];})))+xw([]);
+  else h=tabs('Inventory')+tl([['Labels','4'],['New today','2'],['Stock UoM','pcs'],['Bins','Bay D1, D2']])+tbl({t:'Serialized',sub:'Inventory labels in stock',g:'72px 1fr 76px 80px 60px 1fr',head:['Inventory #','Item SKU','Qty in stock','Cost per UoM','Bin','Lot number'],rows:rows.map(function(r,i){return [mo(r[0]),mo(r[1]),'<span class="mono" id="il-q'+i+'">'+pcs(r[2])+'</span>','<span class="mono" id="il-c'+i+'">'+cc(r[3])+'</span>',r[4],mo(r[5]),{c:i<2?'new':''}];})});}
+ else{setNav({m:'pur',bc:['Purchasing',['Receiving','cb-rc'],'RCV-2051'],t:'Receive RCV-2051',chip:['c-info','In progress'],scr:'Receipt',back:1});h=ticket(k);}
  if(P&&h.indexOf('class="xw')<0)h+=xw([]);
  $('pg').innerHTML=h;fitx();}
 function resetState(){S={k:0};render();}
 var CAPAT=function(hh){return ph()?{l:winEl.querySelector('.phd.hb')?36:8,t:6}:{l:14,t:visH()-hh-40};};
 var ST=[
-{id:'op',target:function(){return $('b-op');},prompt:'Open the mill PO',where:'below',run:function(){S.k=1;render();},
- after:['Bought in board feet','PO-5541: 4,096 + 3,072 = 7,168 bf at the mill price per bf, $6,492.16.'],pc:'7,168 bf, $6,492.16'},
-{id:'vi',target:function(){return $('l-vi');},prompt:'Open the vendor item',where:function(){return ph()?'above':'below';},run:function(){S.k=2;render();},
- after:['The vendor item holds the conversion','Osprey Bend Mill supplies DL-2616 in bf. Stock is in pcs: 16 bf = 1 pcs.'],pc:'16 bf = 1 pcs'},
-{id:'rc',target:function(){return $('l-rc');},prompt:'Receive the PO',where:function(){return ph()?'above':'below';},run:function(){S.k=3;render();},
- after:['Received as pieces','Each bundle shows its bf and the pcs it adds: 2,048 bf = 128 pcs, 1,536 bf = 96 pcs.'],pc:'2,048 bf in, 128 pcs'},
-{id:'all',target:function(){return $('b-all');},prompt:'Receive all four bundles',where:'above',run:function(){S.k=4;render();},
- after:['Stock in pcs, cost per piece','448 pcs received. Cost per pcs is the PO price x 16: $0.88 x 16 = $14.08.'],pc:'448 pcs, $14.08 per pcs'},
-{id:'it',target:function(){return $('b-it');},prompt:'Open the item',where:function(){return ph()?'above':'below';},run:function(){S.k=5;render();},
- after:['On hand in one unit','DL-2616: 352 + 256 = 608 pcs on hand, oldest label first.'],pc:'608 pcs on hand'}];
+{id:'op',target:function(){return $('o-op');},prompt:'Open the receiving ticket',where:function(){return ph()?'above':'left';},run:function(){S.k=1;render();},
+ after:['Ordered in board feet','PO-6144 is in board feet: 6,000 bf of 2x10 and 6,400 bf of 2x12 expected.'],pc:'12,400 bf expected'},
+{id:'a1',target:function(){return $('b-ac1');},prompt:'Accept the 2x10 line',where:function(){return ph()?'above':'left';},run:function(){S.k=2;render();},
+ after:['Type board feet, stock shows pieces','2,000 bf at 20 bf = 1 pcs is 100 pcs in stock.'],pc:'2,000 bf is 100 pcs'},
+{id:'s1',target:function(){return $('b-sp');},prompt:'Save and print',where:'above',run:function(){S.k=3;render();},
+ after:['The label counts pieces','Label 50231 says 100 pcs. The ticket shows 2,000 of 6,000 bf.'],pc:'Label 50231, 100 pcs'},
+{id:'a2',target:function(){return $('b-ac2');},prompt:'Accept the 2x12 line',where:function(){return ph()?'above':'left';},run:function(){S.k=4;render();},
+ after:['Another size, another conversion','1,600 bf at 32 bf = 1 pcs is 50 pcs in stock.'],pc:'1,600 bf is 50 pcs'},
+{id:'s2',target:function(){return $('b-sp');},prompt:'Save and print',where:'above',run:function(){S.k=5;render();},
+ after:['Both lines received in pieces','Label 50232 says 50 pcs. The ticket shows 1,600 of 6,400 bf.'],pc:'Label 50232, 50 pcs'},
+{id:'iv',target:function(){return $('t-inv');},prompt:'Open Inventory',where:'below',run:function(){S.k=6;render();},
+ after:['Stock in pieces, cost per piece','100 pcs at $14.40 and 50 pcs at $25.92 a piece.'],pc:'$14.40 and $25.92 a piece'}];
 ST.forEach(function(s){['prompt','where'].forEach(function(k){if(typeof s[k]==='function'){var f=s[k];Object.defineProperty(s,k,{get:f});}});});
 '''
