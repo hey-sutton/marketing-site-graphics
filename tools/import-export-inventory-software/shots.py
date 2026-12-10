@@ -18,7 +18,9 @@ with sync_playwright() as p:
         for i in range(NS):
             pg.wait_for_timeout(1500)
             testlib.shot(pg, 'q%d_%d_%dp.png' % (n, cw, i + 1))
-            pg.locator('#cv .hint').first.click(); pg.wait_for_timeout(900)
+            pg.locator('#cv .hint').first.click(); pg.wait_for_timeout(500)
+            testlib.shot(pg, 'q%d_%d_%dm.png' % (n, cw, i + 1))
+            pg.wait_for_timeout(1300)
             testlib.shot(pg, 'q%d_%d_%d.png' % (n, cw, i + 1))
         print(cw, 'pill', testlib.pill(pg), 'errors', errs)
         pg.close()

@@ -1,5 +1,5 @@
 {
-  "version": "1.61.2",
+  "version": "1.61.3",
   "graphics": {
     "food-beverage": [
       1,
@@ -253,7 +253,8 @@
     "import-export-inventory-software": [
       1,
       2,
-      3
+      3,
+      4
     ],
     "cold-storage-inventory-management-software": [
       1,

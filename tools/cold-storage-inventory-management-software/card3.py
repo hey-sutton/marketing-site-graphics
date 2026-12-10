@@ -1,84 +1,76 @@
-"""Cold storage card 3: Hold and release a lot. One lot found by its number with its three labels in three bins, a review
-before the hold, the lot and every label set to Quarantined with the quantity unchanged, the list of held lots, and an
-older held lot released off the Quarantined list, inside the app shell.
-Start: Inventory, Lots, the lot field prefilled with OP-1108 (read only). Walkthrough: Search (3 labels, 56 + 56 + 40 =
-152 cs, Received), Quarantine (review: 3 labels, status only), Quarantine (3) (lot and labels Quarantined, 152 cs on
-hand), Quarantined Lots (2 lots, 152 + 36 = 188 cs), Release CV-1117 (off the Quarantined list; 1 lot, 152 cs left on hold).
-Sums in numbers_check.py."""
-SUMMARY = 'Hold and release a lot (a lot found by number with its labels in three bins, a review before the hold, the lot and labels set to Quarantined, the list of held lots, and an older lot released)'
-ARIA = 'Interactive product screen: find lot OP-1108, review and place it on hold so the lot and its three labels show Quarantined, open the list of quarantined lots, then release lot CV-1117'
-STEPS = 5
-STUDIO = dict(lede='A typical lot hold and release, built on your Sutton data with Studio. Want it different? Describe the change.',
-              examples=['Hold reason list', 'QA sign off field', 'Held lots report', 'Hold notice email'],
-              built_on='Lots, labels and bins', change='Adds the field, list or notice you describe')
-STORY = [('Lots', 'inv', 'field button', 'top'), ('Lot', 'inv', 'inline button', 'top right'),
-         ('Review', 'inv', 'primary button', 'bottom'), ('Lot', 'inv', 'link', 'center right'),
-         ('Lots', 'inv', 'row button', 'center')]
+"""Cold storage card 3: Hold a damaged pallet label and release it after inspection. The item window for CK-22 on its
+Inventory tab (In stock, Expected, Committed, Available above a table of labels), one label opened from the table, its Status set to
+Quarantined and saved with Update, then set back to Active after the inspection, inside the app shell.
+Start: Inventory, Items, CK-22 Inventory tab, Active tab: 380 cs in stock, 0 expected, 100 committed, 280 available; 6 labels.
+Walkthrough: open label 71204 (24 cs, bin F1-04, Notes about crushed cartons, Update disabled), Quarantined (Update enabled),
+Update (Available 380 - (24 + 100) = 256 cs, the Active tab holds 5 labels, 356 cs), Active (notes add the inspection),
+Update (Available 280 cs again), Close (all 6 labels back, 380 cs). Labels follow the product: Status Active or
+Quarantined, Update, Available = In stock - (Quarantined + Committed). Sums in numbers_check.py."""
+SUMMARY = 'Hold a damaged pallet label and release it after inspection (set one label to Quarantined and watch Available drop, then set it back to Active)'
+ARIA = 'Interactive product screen: open one pallet label of chicken tenders, set its status to Quarantined and see Available drop from 280 to 256 cases, then set it back to Active after the inspection and see Available return to 280'
+STEPS = 6
+STUDIO = dict(lede='A typical hold and release, built on your Sutton data with Studio. Want it different? Describe the change.',
+              examples=['Hold reason list', 'QA sign off field', 'Hold a whole lot at once', 'Hold notice email'],
+              built_on='Labels, items and statuses', change='Adds the reason, field or action you describe')
+STORY = [('Label detail', 'inv', 'link', 'center left'), ('Label detail', 'inv', 'segmented option', 'top right'),
+         ('Label held', 'inv', 'dialog button', 'bottom right'), ('Label held', 'inv', 'segmented option', 'top right'),
+         ('Label released', 'inv', 'primary button', 'bottom right'), ('Item inventory', 'inv', 'close icon', 'top right')]
 
 CSS = (
- '.otabs{display:flex;gap:14px;padding:0 11px;height:30px;align-items:flex-end;border-bottom:1px solid #E4E4E7}.otabs span{font-size:10px;color:#52525B;padding-bottom:7px;white-space:nowrap}.otabs span.on{color:#18181B;font-weight:600;box-shadow:inset 0 -2px 0 #18181B}.otabs span i{font-style:normal;color:#A1A1AA;margin-left:3px}'
- '.tb .row .bt{padding:3px 9px;font-size:9.6px}.fs{display:flex;gap:18px;font-size:10px;white-space:nowrap}.fs small{display:block;font-size:8.8px;color:#71717A;margin-bottom:1px}'
- '.pa .bt{height:26px;padding:0 11px;font-size:9.8px}.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}'
+ '.tb .row .bt{padding:3px 9px;font-size:9.6px}.tb .row{min-height:30px}.dlg .tb .row:not(.h){min-height:41px}.lk{border:0;background:none;padding:2px 4px;margin:0 -4px;font:inherit;font-size:9.8px;color:#1E3A8A;text-decoration:underline;text-underline-offset:2px;cursor:pointer;border-radius:4px}.lk:hover,.lk.fakehover{background:#E8EEFC}'
+ '.stk{position:relative}.ov{position:absolute;left:8%;right:8%;top:150px;z-index:3}.vb{position:absolute;inset:0;background:rgba(24,24,27,.38);border-radius:10px;z-index:2}.ov .dlg{box-shadow:0 14px 40px rgba(0,0,0,.28)}'
+ '.ff{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px}.ff>div{display:flex;flex-direction:column;gap:3px;min-width:0}.ff small{font-size:8.8px;color:#71717A}.ff .v{min-height:26px;display:flex;align-items:center;padding:0 9px;border:1px solid #E4E4E7;border-radius:7px;background:#F4F4F5;font-size:10px;color:#27272A;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ff .w{grid-column:1/-1}.ff .v.m{font-family:var(--mn)}'
+ '.ok2{font-size:9.6px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px}'
+ '.shot.ph .ff{grid-template-columns:1fr 1fr;gap:5px 6px}.shot.ph .ff .v{min-height:24px;font-size:9.4px}.shot.ph .act .bt{height:42px}.shot.ph.nar .xw .row{min-height:19px}.shot.ph .vl .vr{min-height:30px}.shot.ph .vl button.vr{min-height:34px}.shot.ph .lk{font-size:10.6px;height:30px}'
 )
 
 WIN = ''
 
 JS = r'''
-var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fb>*,.pg .fs,.pg .ct,.pg .tile,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .otabs';
-var LB=[['LB-69402','F3-06',56],['LB-69403','F3-07',56],['LB-69404','F4-01',40]];
-var OT=['CV-1117','SH-12','Shrimp, raw, 12 x 2 lb',36,'Dec 3','F2-05'];
-var RECENT=[['TR-2611A','BB-10','Dec 8','Nov 9, 2028',160],['TR-2611F','GP-20','Dec 8','Nov 2, 2028',180],['CV-1131','SH-12','Dec 5','Apr 4, 2027',72],['HM-1102','FF-30','Dec 4','Nov 2, 2027',90],['OP-1104','CT-40','Dec 4','May 28, 2027',112]];
-var S,WO={0:[['Quarantined lots','1'],['Received this week','9 lots'],['Oldest hold','CV-1117, Dec 3'],['QA','M. Ruiz'],['Units','cs']],1:[['Lot','OP-1108'],['Item','CT-40'],['Vendor','Oakmere Poultry'],['Received','Dec 1, RT-2188'],['Expires','Jun 1, 2027'],['On hand','152 cs'],['QA','M. Ruiz']],2:[['Lot','OP-1108'],['Status after','Quarantined'],['Quantity','No change'],['Bins','No change'],['Labels','3'],['QA','M. Ruiz']],3:[['Lot','OP-1108'],['On hand','152 cs'],['Held by','M. Ruiz'],['Held on','Dec 8, 11:20'],['Expires','Jun 1, 2027'],['Vendor','Oakmere Poultry']],4:[['Held lots','2'],['Cases','188'],['Oldest','CV-1117, Dec 3'],['CV-1117 bin','F2-05'],['OP-1108 bins','F3-06, F3-07, F4-01'],['QA checked','CV-1117, Dec 7'],['QA','M. Ruiz'],['Units','cs']],5:[['CV-1117','Released'],['Released by','M. Ruiz'],['Released','Dec 8, 11:24'],['Still held','OP-1108'],['QA','M. Ruiz'],['Units','cs']]};
-(function(){var x=[['Warehouse','Main warehouse'],['Site','Pellow Creek'],['Updated','Dec 8, 11:24']];for(var q in WO)WO[q]=WO[q].concat(x);})();
-function cs(c,t){return '<span class="ch '+c+'">'+t+'</span>';}
-function st(q){return q?cs('c-warn','Quarantined'):cs('c-info','Received');}
-function lot(){return LB.reduce(function(a,x){return a+x[2];},0);}
-function held(){return S.k>4?[]:[OT];}
-function hcs(){return lot()+held().reduce(function(a,x){return a+x[3];},0);}
-function f1(){return fb({lab:'Lot',id:'iq',v:'OP-1108',b:'b-sr',bt:'Search',done:S.k>0?'Found':'',ctx:'Lot number from the case label'});}
-function lbRows(P,q){return LB.map(function(x,i){return P?[mo(x[0])+' <span class="mono">'+x[1]+'</span>',x[2]+' cs '+st(q),S.k===3?'new':'']:[mo(x[0]),'CT-40',mo('OP-1108'),mo(x[1]),'<span class="mono" id="q-'+i+'">'+x[2]+'</span>',st(q),{c:S.k===3?'new':''}];});}
+var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .ct,.pg .tile,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .otabs,.pg .seg,.pg .ff>div,.pg .ok2,.pg .dh>*,.pg .df>*';
+var CK=[['71190','CT-2609','Sep 14, 2027','F1-02',60],['71204','CT-2611','Nov 3, 2027','F1-04',24],['71213','CT-2611','Nov 3, 2027','F1-04',96],['71220','CT-2612','Dec 1, 2027','F1-06',72],['71236','CT-2612','Dec 1, 2027','F1-06',48],['71249','CT-2701','Jan 12, 2028','F1-07',80]];
+var COM=100,EXPD=0,N1='Crushed cartons found at put away',N2='Crushed cartons found at put away. Inspected Dec 10, product sound.';
+var S,WO={0:[],1:[],2:[],3:[],4:[],5:[],6:[]};
+wx([['Item','CK-22, chicken tenders'],['Tracking','Serialized'],['Unit','cs'],['Location','Freezer 1'],['Site','Pellow Creek'],['Label','71204'],['Lot','CT-2611'],['Time zone','Central'],['Currency','USD'],['Counted by','D. Okafor']]);
+function held(){return S.k===3||S.k===4;}
+function inStock(){return CK.reduce(function(a,l){return a+l[4];},0);}
+function qn(){return held()?CK[1][4]:0;}
+function avail(){return inStock()-(qn()+COM);}
+function lbs(){return CK.filter(function(l){return !(held()&&l[0]==='71204');});}
+function pend(){return S.k===2||S.k===3?'Quarantined':'Active';}
+function notes(){return S.k>=4?N2:N1;}
+function tiles(){return [['In stock',inStock()+' cs','', 'h-is'],['Expected',EXPD+' cs','','h-ex'],['Committed',COM+' cs','','h-co'],['Available',avail()+' cs','','h-av']];}
+function stChip(l){return cs('c-ok','Active');}
+function lblTbl(){var a=lbs();return tbl({t:'Labels',sub:'Active',g:'52px 70px 82px 52px 56px 56px',head:['Label #','Lot number','Expiration date','Bin','Qty in stock','Status'],
+  rows:a.map(function(l){return [l[0]==='71204'?'<button type="button" class="lk" id="l-204">71204</button>':mo(l[0]),mo(l[1]),l[2],mo(l[3]),mo(l[4]+' cs'),stChip(l),{c:S.k===5&&l[0]==='71204'?'new':''}];}).concat([['Active','<span id="ac-l">'+a.length+'</span> labels','','','<span class="mono" id="ac-c">'+a.reduce(function(s,l){return s+l[4];},0)+' cs</span>','',{c:'tot'}]])});}
+function lbl2(){var q=pend()==='Quarantined';var dirty=(S.k===2)||(S.k===4);
+  var body=(S.k===3||S.k===5?'<div class="ok2" id="u-ok">This inventory has been updated successfully.</div>':'')+'<div class="ff"><div><small>Status</small>'+seg([['Active','t-a'],['Quarantined','t-q']],q?1:0)+'</div><div><small>Lot number</small><span class="v m" id="d-lot">'+CK[1][1]+'</span></div><div><small>Expiration date</small><span class="v" id="d-exp">'+CK[1][2]+'</span></div><div><small>Bin</small><span class="v m" id="d-bin">'+CK[1][3]+'</span></div><div><small>Qty in stock</small><span class="v m" id="d-q">'+CK[1][4]+' cs</span></div><div class="w"><small>Notes</small><span class="v" id="d-nt">'+notes()+'</span></div></div>';
+  return {t:'Label #71204',x:'x-lb',body:body,foot:'<button type="button" class="bt pri'+(dirty?'':' off')+'" id="b-up">Update</button>',dirty:dirty,q:q};}
 function render(){var P=ph(),h='',k=S.k;
- if(k===0){setNav({m:'inv',bc:['Inventory','Lots'],t:'Lots',chip:null,scr:'Lots'});
-  if(P)h=f1()+vl(RECENT.slice(0,3).map(function(r){return [r[0]+' <span class="mut">'+r[1]+'</span>',r[4]+' cs'];}))+xw([]);
-  else h=f1()+tl([['Lots in stock','214'],['Received this week','9'],['Quarantined','1','hl'],['Labels','486']])+tbl({t:'Recently received',g:'72px 50px 60px 1fr 56px 70px',head:['Lot','SKU','Received','Expires','Qty','Status'],rows:RECENT.map(function(r){return [mo(r[0]),mo(r[1]),mo(r[2]),mo(r[3]),mo(r[4]),st(0)];})})+
-   '<div class="two">'+kvc('Lot statuses',[['Received','In stock'],['Quarantined','On hold for review']])+kvc('Quality',[['QA','M. Ruiz'],['Held now','CV-1117']])+'</div>'+tbl({t:'Hold history',g:'60px 72px 1fr 80px',rows:[[mo('Dec 3'),mo('CV-1117'),'Status set to Quarantined',mo('M. Ruiz','mut')],[mo('Nov 19'),mo('HM-1022'),'Released from Quarantined',mo('M. Ruiz','mut')],[mo('Nov 18'),mo('HM-1022'),'Status set to Quarantined',mo('M. Ruiz','mut')]]});}
- else if(k===1||k===3){var q=k===3;setNav({m:'inv',bc:['Inventory',['Lots','cb-lt'],'OP-1108'],t:'Lot OP-1108',chip:q?['c-warn','Quarantined']:['c-info','Received'],scr:'Lot',back:1,pa:!q&&!P?'<button type="button" class="bt" id="b-q">Quarantine</button>':''});
-  var tt=[['Labels','3'],['On Hand','<span id="oh">'+lot()+'</span>'],['Bins','3'],['Status','<span id="ls">'+(q?'Quarantined':'Received')+'</span>',q?'hl':'']];
-  var ln='<button type="button" class="lnk" id="l-q">Quarantined Lots (2)</button>';
-  if(P){h=vl(lbRows(true,q));h+=q?act('',ln):act('','<button type="button" class="cbn" id="b-q">Quarantine</button>');h+=xw([]);}
-  else{h='<div class="fs">'+[['Item','CT-40, Chicken thighs, 40 lb case'],['Vendor','Oakmere Poultry'],['Received','Dec 1'],['Expires','Jun 1, 2027']].map(function(x){return '<span><small>'+x[0]+'</small>'+x[1]+'</span>';}).join('')+'</div>'+tl(tt)+
-   tbl({t:'Labels',g:'70px 46px 66px 50px 1fr 90px',head:['Label #','SKU','Lot','Bin','Qty','Status'],rows:lbRows(false,q).concat([['Total','','','','<span class="mono" id="lt">'+lot()+'</span>','',{c:'tot'}]])});
-   h+=q?act('OP-1108 and its 3 labels are Quarantined. 152 cases on hand, in the same bins.',ln,'ok'):act('Crushed cartons were found on LB-69404 at put away. Hold the whole lot while QA checks the other pallets.','','bad');
-   h+=tbl({t:'History',g:'60px 1fr 80px',rows:[[mo('Dec 1'),'Received on RT-2188, PO-4398',mo('T. Okafor','mut')],[mo('Dec 1'),'Put away to F3-06, F3-07 and F4-01',mo('T. Okafor','mut')]].concat(q?[[mo('Dec 8'),'Status set to Quarantined',mo('M. Ruiz','mut'),{c:'new'}]]:[])});}}
- else if(k===2){setNav({m:'inv',bc:['Inventory',['Lots','cb-lt'],'OP-1108','Quarantine'],t:'Quarantine lot OP-1108',chip:['c-warn','Needs Review'],scr:'Review',back:1});
-  var bq='<button type="button" class="bt pri" id="b-qq">Quarantine (3)</button>';
-  if(P)h=vl(LB.map(function(x){return [mo(x[0])+' <span class="mono">'+x[1]+'</span>',st(0)+' to '+st(1)];}))+act('',bq)+xw([]);
-  else h=tbl({t:'Labels to quarantine',sub:'<span id="rq">3</span> labels',g:'70px 50px 50px 1fr 90px',head:['Label #','Bin','Qty','Now','After'],rows:LB.map(function(x){return [mo(x[0]),mo(x[1]),mo(x[2]),st(0),st(1)];}).concat([['Total','',mo(lot()),'','',{c:'tot'}]])})+
-   kvc('What changes',[['Lot status','Received to Quarantined'],['Label status','3 labels, Quarantined'],['Quantity','152 cs, no change'],['Bins','No change']])+act('Status only. Quantities and bins stay as they are, and the lot can be released later.',bq);}
- else{var rel=k===5;setNav({m:'inv',bc:['Inventory',['Lots','cb-lt'],'Quarantined'],t:'Lots',chip:null,scr:'Lots',back:1});
-  var rows=[['OP-1108','CT-40','Chicken thighs, 40 lb case',lot(),'Dec 8',0]].concat(held().map(function(x){return [x[0],x[1],x[2],x[3],x[4],1];}));
-  var tt=[['Quarantined lots','<span id="q-n">'+rows.length+'</span>'],['Cases on hold','<span id="q-c">'+hcs()+'</span>'],['Oldest hold',rel?'Dec 8':'Dec 3'],['Released today','<span id="q-r">'+(rel?1:0)+'</span>',rel?'ok':'']];
-  if(P)h=g2(tt.slice(0,2))+vl(rows.map(function(r){return [r[0]+' <span class="mut">'+r[1]+'</span>',r[3]+' cs'+(r[5]?'<button type="button" class="bt" id="b-rl">Release</button>':'')];}).concat(rel?[['CV-1117 <span class="mut">SH-12</span>','36 cs, released','ok']]:[]))+xw([]);
-  else{h=tl(tt)+'<div class="cd tb" style="--g:70px 46px 1fr 50px 56px 90px"><div class="otabs"><span>Received<i>214</i></span><span class="on">Quarantined<i>'+rows.length+'</i></span></div>'+
-    '<div class="row h"><span>Lot</span><span>SKU</span><span>Item</span><span>Qty</span><span>Since</span><span></span></div>'+
-    rows.map(function(r){return '<div class="row'+(r[5]?'':' new')+'"><span>'+mo(r[0])+'</span><span>'+mo(r[1])+'</span><span>'+r[2]+'</span><span>'+mo(r[3])+'</span><span>'+mo(r[4])+'</span><span>'+(r[5]?'<button type="button" class="bt" id="b-rl">Release</button>':st(1))+'</span></div>';}).join('')+
-    '<div class="row tot"><span>Total</span><span></span><span></span><span class="mono" id="q-t">'+hcs()+'</span><span></span><span></span></div></div>';
-   h+=rel?act('CV-1117 is released and off the Quarantined list: 36 cases in bin F2-05. OP-1108 stays Quarantined until QA is done.','','ok'):act('CV-1117 has been on hold since Dec 3. QA checked it on Dec 7.','');
-   h+=tbl({t:'Hold history',g:'60px 72px 1fr 80px',rows:[[mo('Dec 3'),mo('CV-1117'),'Status set to Quarantined',mo('M. Ruiz','mut')],[mo('Dec 8'),mo('OP-1108'),'Status set to Quarantined',mo('M. Ruiz','mut')]].concat(rel?[[mo('Dec 8'),mo('CV-1117'),'Released from Quarantined',mo('M. Ruiz','mut'),{c:'new ok'}]]:[])});}}
+ var bcb=['Inventory',['Items','cb-it'],'CK-22'];
+ if(k===0||k===6){setNav({m:'inv',bc:bcb,t:P?'CK-22':'CK-22 Chicken tenders',chip:null,scr:'Item inventory'});
+  if(P)h=g2(tiles())+vl(CK.slice(0,3).map(function(l){return [(l[0]==='71204'?'<button type="button" class="lk" id="l-204">71204</button>':l[0])+' <span class="mut">'+l[1]+'</span>',l[4]+' cs '+stChip(l)];}))+xw([]);
+  else h='<div class="bdp">'+dlg({t:'CK-22',sub:'Chicken tenders',x:'x-it',body:otabs(['Details','Inventory','Sales','Purchasing','History'],1)+tl(tiles())+lblTbl()})+'</div>';}
+ else{var d=lbl2(),bc2=bcb.concat(['Label #71204'+(k>=3?', '+(k===5?'Active':'Quarantined'):'')]);
+  setNav({m:'inv',bc:bc2,t:P?'Label #71204':'Label #71204',chip:k>=3&&k<5?['c-warn','Quarantined']:['c-ok','Active'],scr:k<=2?'Label detail':k<=4?'Label held':'Label released',back:1});
+  if(P)h=(k===3||k===5?'<div class="ok2" id="u-ok">This inventory has been updated successfully.</div>':'')+seg([['Active','t-a'],['Quarantined','t-q']],d.q?1:0)+vl([['Available, CK-22','<b id="h-av">'+avail()+' cs</b>','tot'],['Lot, bin, qty','<span id="d-lot">'+CK[1][1]+'</span>, <span id="d-bin">'+CK[1][3]+'</span>, <span id="d-q">'+CK[1][4]+' cs</span>'],['Notes','<small id="d-nt">'+(S.k>=4?'Inspected Dec 10':'Crushed cartons')+'</small>']])+act('','<button type="button" class="bt pri'+(d.dirty?'':' off')+'" id="b-up">Update</button><button type="button" class="bt" id="x-lb" style="margin-left:8px">Close</button>')+xw([]);
+  else h='<div class="stk"><div class="bdp">'+dlg({t:'CK-22',sub:'Chicken tenders',body:otabs(['Details','Inventory','Sales','Purchasing','History'],1)+tl(tiles())+lblTbl()})+'<div class="vb"></div></div><div class="ov">'+dlg({t:d.t,x:d.x,body:d.body,foot:d.foot})+'</div></div>';}
  if(P&&h.indexOf('class="xw')<0)h+=xw([]);
  $('pg').innerHTML=h;fitx();}
 function resetState(){S={k:0};render();}
 var CAPAT=function(hh){return ph()?{l:winEl.querySelector('.phd.hb')?36:8,t:6}:{l:14,t:visH()-hh-40};};
 var ST=[
-{id:'sr',target:function(){return $('b-sr');},prompt:'Find the lot',where:'below',run:function(){S.k=1;render();},
- after:['One lot in three bins, 152 cases','OP-1108 is Received: 56 + 56 + 40 = 152 cases on 3 labels.'],pc:'3 labels, 152 cases'},
-{id:'q',target:function(){return $('b-q');},prompt:'Put the lot on hold',where:function(){return ph()?'above':'below';},run:function(){S.k=2;render();},
- after:['Review the hold before it applies','3 labels go from Received to Quarantined. Quantities and bins do not change.'],pc:'3 labels to Quarantined'},
-{id:'qq',target:function(){return $('b-qq');},prompt:'Quarantine the lot',where:'above',run:function(){S.k=3;render();},
- after:['The whole lot is on hold','OP-1108 and all 3 labels show Quarantined. Still 152 cases on hand.'],pc:'Lot and labels Quarantined'},
-{id:'lq',target:function(){return $('l-q');},prompt:'See every held lot',where:'above',run:function(){S.k=4;render();},
- after:['Every held lot in one list','2 lots on the Quarantined tab: 152 + 36 = 188 cases.'],pc:'2 lots, 188 cases'},
-{id:'rl',target:function(){return $('b-rl');},prompt:'Release the checked lot',where:function(){return ph()?'above':'below';},run:function(){S.k=5;render();},
- after:['Released when it checks out','CV-1117 leaves the Quarantined list. 1 lot, 152 cases, stays on hold.'],pc:'CV-1117 released'}];
+{id:'lb',target:function(){return $('l-204');},prompt:'Open the damaged pallet',where:function(){return ph()?'above':'right';},run:function(){S.k=1;render();},
+ after:['One pallet with crushed cartons','Label 71204: 24 cases in bin F1-04, lot CT-2611. The notes say what was found.'],pc:'Label 71204, 24 cs'},
+{id:'q',target:function(){return $('t-q');},prompt:'Set the status to Quarantined',where:function(){return ph()?'above':'below';},run:function(){S.k=2;render();},
+ after:['Put it on hold','Status is Quarantined. Nothing is saved until you click Update.'],pc:'Quarantined, not saved yet'},
+{id:'up',target:function(){return $('b-up');},prompt:'Update',where:'above',run:function(){S.k=3;render();},
+ after:['Held stock leaves Available','Available is 380 - (24 + 100) = 256 cases. The Active tab holds 5 labels.'],pc:'Available 256 cs'},
+{id:'a',target:function(){return $('t-a');},prompt:'Set the status back to Active',where:function(){return ph()?'above':'below';},run:function(){S.k=4;render();},
+ after:['Inspected, so set it back','The notes now say the pallet was inspected on Dec 10 and the product is sound.'],pc:'Active, not saved yet'},
+{id:'up2',target:function(){return $('b-up');},prompt:'Update',where:'above',run:function(){S.k=5;render();},
+ after:['Released, available again','Available is back to 380 - (0 + 100) = 280 cases.'],pc:'Available 280 cs'},
+{id:'x',target:function(){return $('x-lb');},prompt:'Close the label',where:function(){return ph()?'above':'left';},run:function(){S.k=6;render();},
+ after:['All six pallets are back','60 + 24 + 96 + 72 + 48 + 80 = 380 cases in stock, 280 available.'],pc:'6 labels, 380 cs'}];
 ST.forEach(function(s){['prompt','where'].forEach(function(k){if(typeof s[k]==='function'){var f=s[k];Object.defineProperty(s,k,{get:f});}});});
 '''

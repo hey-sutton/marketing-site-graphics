@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Card 2 click through (both modes), numbers, layout, variety, timing, navigation and phone checks.
-Run: python3 tools/industrial-distributor-inventory-software/test_card2.py. The sums are asserted in numbers_check.py
-first, and the expected screen text below is formatted from the same values."""
+Run: python3 tools/industrial-distributor-inventory-software/test_card2.py. The sums are asserted in numbers_check.py first,
+and the expected screen text below is formatted from the same values."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import numbers_check as N  # asserts 12.30 + 7.70 + 2.30 = 22.30, 147.60 + 92.40 + 27.60 = 267.60, 22 + 14 = 36 ft, 214, 156, 40
+import numbers_check as N  # asserts 2 x 8 = 16 each, 57.60 + 66.40 + 16.80 = $140.80 = 8 x 17.60, 11 + 5 = 16 ft, 164 ft left
 from ids_tests import run_all, js
 
 
@@ -20,44 +20,52 @@ def pgt(pg):
     return js(pg, "return r.querySelector('.fwin .mn').innerText")
 
 
+def scr(pg):
+    return js(pg, "return r.querySelector('.fwin').getAttribute('data-scr')")
+
+
 def start(pg, f):
-    f.check(js(pg, "return r.querySelector('.fwin').getAttribute('data-scr')") == 'Sales order', 'start: sales order SO-20631')
+    f.check(scr(pg) == 'Line items', 'start: Sales, Line items')
     t = pgt(pg)
-    f.check('No Stock' in t and not any(x in t for x in ('MO-1187', money(N.ROLLED), 'LB-60412', 'RL-2207')), 'start: the assembly line is No Stock, nothing from the MO yet')
-    f.check(txt(pg, ['s-u', 's-t']) == '18|' + money(sum(q * p for _, q, p in N.SO2)), 'start: 12 + 6 = 18 units, $668.40')
+    f.check('HA-06-24' in t and 'Unavailable' in t and 'Make' in t and 'Buy' in t and 'SO-30377' in t, 'start: HA-06-24 Unavailable with Make and Buy')
+    f.check(not any(x in t for x in ('MO-2241', money(N.ASSY_QTY * N.UNIT_COST), 'Not Started', 'Completed')), 'start: no manufacturing order yet')
 
 
-def made(pg, f):
-    f.check(txt(pg, ['n-0', 'n-1', 'n-2']) == '%d ft|%d ea|%d ea' % tuple(N.NEED), 'step 1: needs 36 ft, 24 ea, 24 ea for 12')
-    f.check('Not Started' in pgt(pg) and 'In Stock' in pgt(pg), 'step 1: MO-1187 Not Started, components In Stock')
-
-
-def bom(pg, f):
-    f.check(txt(pg, ['b-x0', 'b-x1', 'b-x2', 'b-per', 'b-12']) == '|'.join(money(x) for x in N.PER + [N.ROLLED, sum(N.MAT)]),
-            'step 2: 12.30 + 7.70 + 2.30 = $22.30, $267.60 for 12')
-    f.check('v2' in pgt(pg) and 'Default' in pgt(pg), 'step 2: BOM v2, Default')
-
-
-def work(pg, f):
-    f.check(txt(pg, ['w-0', 'w-1', 'w-h']) == '%d ft|%d ft|%d ft' % (N.TAKE[0], N.TAKE[1], N.NEED[0]), 'step 3: reels 22 + 14 = 36 ft, oldest first')
+def form(pg, f):
+    f.check(scr(pg) == 'New manufacturing order' and txt(pg, ['n-t', 'av-0', 'av-1', 'av-2']) == '%d|%d of %d ft|%d of %d ea|%d of %d ea' % (
+        N.ASSY_QTY, N.BOM[0][5], N.NEED[0], N.BOM[1][5], N.NEED[1], N.BOM[2][5], N.NEED[2]), 'step 1: 8 ea, hose 180 of 16 ft, fittings 96 of 16 ea, crimp sleeves 52 of 16 ea')
     t = pgt(pg)
-    f.check(t.index('RL-2207') < t.index('RL-2241') and 'In Progress' in t, 'step 3: RL-2207 (Oct 14) before RL-2241 (Nov 3), In Progress')
+    f.check('SO-30377' in t and 'Dec 18' in t and 'Materials that will need to be selected' in t and 'Work orders that will be created' in t and 'Cut and crimp' in t, 'step 1: order, ship by, materials and the work order to be created')
 
 
-def review(pg, f):
-    f.check(txt(pg, ['r-0', 'r-1', 'r-2', 'r-3', 'r-tt', 'r-e', 'r-o']) == '|'.join([money(N.TAKE[0] * N.BOM[0][3]), money(N.TAKE[1] * N.BOM[0][3]), money(N.MAT[1]), money(N.MAT[2]), money(sum(N.MAT)), money(N.ROLLED), '12 ea']),
-            'step 4: 90.20 + 57.40 + 92.40 + 27.60 = $267.60 consumed, $22.30 each, 12 ea created')
-    f.check('LB-60412' in pgt(pg) and 'S-04' in pgt(pg), 'step 4: label LB-60412 in S-04')
+def mo(pg, f):
+    t = pgt(pg)
+    f.check(scr(pg) == 'Manufacturing order' and 'MO-2241' in t and 'Not Started' in t and 'Successfully created manufacturing order for HA-06-24' in t, 'step 2: MO-2241 Not Started with the success message')
+    f.check('Start job' in t and 'Cut and crimp' in t, 'step 2: the Cut and crimp work order with Start job')
+
+
+def started(pg, f):
+    t = pgt(pg)
+    f.check(scr(pg) == 'Work order' and 'In Progress' in t and 'Make batch' in t and txt(pg, ['mk-q']) == str(N.ASSY_QTY) and 'S-04' in t, 'step 3: work order In Progress, Make batch prefilled with 8 and bin S-04')
+
+
+def batch(pg, f):
+    t = pgt(pg)
+    f.check(txt(pg, ['mk-q', 'mk-m', 'pk-0', 'pk-1', 'pk-2', 'pk-3', 'pk-h']) == '%d ea|%d ea|%d ft|%d ft|%d ea|%d ea|%d ft' % (N.ASSY_QTY, N.ASSY_QTY, N.PICK_HOSE[0][1], N.PICK_HOSE[1][1], N.NEED[1], N.NEED[2], sum(p[1] for p in N.PICK_HOSE)),
+            'step 4: batch of 8, hose 11 + 5 = 16 ft, fittings 16, crimp sleeves 16')
+    f.check('10441' in t and '10518' in t and 'S-04' in t and 'Oldest label first' in t, 'step 4: labels 10441 and 10518, bin S-04')
 
 
 def end(pg, f):
-    f.check(txt(pg, ['d-q', 'd-0', 'd-1', 'd-2']) == '12|%d ft|%d ea|%d ea' % tuple(N.AFTER), 'step 5: 12 made; hose 214 ft, fittings 156, ferrules 40')
-    f.check('Completed' in pgt(pg), 'step 5: MO-1187 Completed')
+    f.check(txt(pg, ['co-m', 'co-u', 'mc-0', 'mc-1', 'mc-2', 'mc-t']) == '%s|%s|%s|%s|%s|%s' % (money(sum(N.MATL)), money(N.UNIT_COST), money(N.MATL[0]), money(N.MATL[1]), money(N.MATL[2]), money(sum(N.MATL))),
+            'step 5: material $140.80, $17.60 each (57.60 + 66.40 + 16.80)')
+    f.check(txt(pg, ['oh-0', 'oh-1', 'oh-2']) == '%d ft|%d ea|%d ea' % tuple(N.ON_AFTER), 'step 5: hose 164 ft, fittings 80, crimp sleeves 36 on hand')
+    t = pgt(pg)
+    f.check('Completed' in t and 'Fully available' in t and 'MO-2241' in t, 'step 5: MO-2241 Completed, the order line Fully available with MO-2241')
 
 
-assert N.TAKE[0] * N.BOM[0][3] + N.TAKE[1] * N.BOM[0][3] == N.MAT[0]   # 90.20 + 57.40 = 147.60
-PLAN = [('The order line becomes an MO', 'MO-1187'), ('Built from a versioned BOM', money(N.ROLLED)),
-        ('Components picked oldest first', 'RL-2207'), ('Review before it posts', money(sum(N.MAT))),
-        ('Built, labeled, ready to ship', 'Completed')]
-f = run_all(2, PLAN, ['Completed', 'S-04'], extra={'before': {0: start, 1: made, 2: bom, 3: work, 4: review}, 'after': end}, start=start)
+PLAN = [('The order line opens the MO', 'Materials that will need to be selected'), ('One order, one work order', 'MO-2241'),
+        ('The job starts', 'In Progress'), ('Parts come off the oldest label first', '10518'),
+        ('Built, costed, ready to ship', money(sum(N.MATL)))]
+f = run_all(2, PLAN, [money(sum(N.MATL)), money(N.UNIT_COST), 'MO-2241'], extra={'before': {0: start, 1: form, 2: mo, 3: started, 4: batch}, 'after': end}, start=start)
 print('\n%d failures' % len(f)); sys.exit(1 if f else 0)

@@ -27,7 +27,7 @@ import common  # noqa: E402
 
 frame.KEY = 'lumber-inventory-software'
 frame.LABEL = 'Lumber and building material distributors'
-COMPANY, SUB = 'Tamarack Flats Lumber', 'Lumber and building materials'
+COMPANY, SUB = 'Cedar Ridge Building Supply', 'Lumber and building materials'
 GET_HELP = 'From the Sutton team'
 
 # the app shell's modules for a lumber distributor (id, label, icon). The side nav and the bottom bar are hidden at every

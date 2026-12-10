@@ -27,12 +27,12 @@ import common  # noqa: E402
 
 frame.KEY = 'project-based-inventory-software'
 frame.LABEL = 'Field service and project materials'
-COMPANY, SUB = 'Halden Creek Mechanical', 'HVAC and plumbing service'
+COMPANY, SUB = 'Tamsen Valley Heating and Plumbing', 'HVAC and plumbing service'
 GET_HELP = 'From the Sutton team'
 
 # the app shell's modules for a field service company (id, label, icon). The side nav and the bottom bar are hidden at every
 # width (no module nav), so they carry no icon paths; they stay in the markup because setNav() marks the active module.
-frame.MODS = [('sal', 'Sales', ''), ('pur', 'Purchasing', ''), ('inv', 'Inventory', ''), ('rcv', 'Receiving', ''),
+frame.MODS = [('inv', 'Inventory', ''), ('pln', 'Planning', ''), ('pur', 'Purchasing', ''), ('rcv', 'Receiving', ''),
               ('rep', 'Reports', ''), ('set', 'Settings', '')]
 
 # no step arrows and no status pill at any width (November 24, 2026); the phone stage keeps a 10 px strip of photo
@@ -116,8 +116,9 @@ def main(nums):
             assert frame.ENGINE_JS.count(old) == 1
             frame.ENGINE_JS = frame.ENGINE_JS.replace(old, new)
         try:
-            css = ':host{--mn:"JetBrains Mono",ui-monospace,monospace}' + (PHONE_CSS + FIELD_CSS + common.CSS + m.CSS).replace('"JetBrains Mono",ui-monospace,monospace', 'var(--mn)')
-            size = frame.build(n, m.SUMMARY, m.ARIA, win, css, XW_JS + FB_JS + common.JS + m.JS, m.STEPS, st, shell=True, phone=True)
+            css = ':host{--mn:"JetBrains Mono",ui-monospace,monospace}' + (PHONE_CSS + common.CSS + m.CSS).replace('"JetBrains Mono",ui-monospace,monospace', 'var(--mn)')
+            js = re.sub(r'\n[ \t]+', '\n', XW_JS + common.JS + m.JS)   # no indentation in the shipped script
+            size = frame.build(n, m.SUMMARY, m.ARIA, win, css, js, m.STEPS, st, shell=True, phone=True)
         finally:
             frame.ENGINE_JS = eng
         size = prune(n)

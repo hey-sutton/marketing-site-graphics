@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Card 4 click through (both modes), numbers, layout, variety, timing, navigation and phone checks.
-Run: python3 tools/industrial-distributor-inventory-software/test_card4.py. The sums are asserted in numbers_check.py
-first, and the expected screen text below is formatted from the same values."""
+Run: python3 tools/industrial-distributor-inventory-software/test_card4.py. The sums are asserted in numbers_check.py first,
+and the expected screen text below is formatted from the same values."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import numbers_check as N  # asserts 921.60 + 174.00 = 1,095.60, 24 + 8 = 32, 24 + 16 + 20 = 60, 60 - 24 = 36
+import numbers_check as N  # asserts 86.00 + 25.60 + 19.50 + 12.30 + 29.80 = 173.20, 19 units, PO 56.80 + 14.80 + 11.20 + 7.20 + 18.20 = 108.20
 from ids_tests import run_all, js
 
 
@@ -20,36 +20,43 @@ def pgt(pg):
     return js(pg, "return r.querySelector('.fwin .mn').innerText")
 
 
+def scr(pg):
+    return js(pg, "return r.querySelector('.fwin').getAttribute('data-scr')")
+
+
 def start(pg, f):
-    f.check(js(pg, "return r.querySelector('.fwin').getAttribute('data-scr')") == 'Orders', 'start: the orders list, Unfulfilled tab')
+    f.check(scr(pg) == 'Sales order', 'start: the saved draft order SO-30452')
     t = pgt(pg)
-    f.check('Unfulfilled' in t and 'All' not in t.split() and not any(x in t for x in ('LB-51102', 'Reserved')), 'start: Unfulfilled tab, nothing reserved shown')
+    f.check('Bulk add items' in t and 'No items yet' in t and 'Draft' in t, 'start: Draft order, no lines, Bulk add items')
+    f.check(not any(x in t for x in (money(N.TOTAL4), 'PO-1043', 'BRG-6309-2RS', 'Gearbox')), 'start: nothing from the list yet')
 
 
-def opened(pg, f):
-    f.check(txt(pg, ['s-u', 's-t', 's-r']) == '%d|%s|0' % (sum(q for _, q, _ in N.SO4), money(sum(q * p for _, q, p in N.SO4))), 'step 1: 32 units, $1,095.60, 0 reserved')
-
-
-def labels(pg, f):
-    f.check(txt(pg, ['r-q', 'r-oh']) == '0 of 24|%d' % N.PB_ON_HAND, 'step 2: 0 of 24 reserved, 60 on hand')
+def pasted(pg, f):
     t = pgt(pg)
-    f.check(all(l[0] in t for l in N.PB_LABELS), 'step 2: the three labels')
+    f.check(scr(pg) == 'Bulk add items' and 'Bulk add items from CSV' in t and 'Paste CSV' in t and 'Choose CSV file' in t and 'Add to order' in t, 'step 1: the Bulk add items from CSV window')
+    f.check(all(x[0] + ' %d' % x[1] in t for x in N.R4) and 'Gearbox oil 80W90 5 gal' in t, 'step 1: the six pasted rows')
 
 
 def added(pg, f):
-    f.check(txt(pg, ['r-q']) == '%d of 24' % N.RESERVED, 'step 3: 24 of 24 from LB-51102')
+    f.check(txt(pg, ['t-l', 't-un', 't-tt', 'q-0', 'q-1', 'q-2', 'q-3', 'q-4', 'a-0', 'a-1', 'a-2', 'a-3', 'a-4', 't-u', 't-tot']) == '|'.join(
+        ['5', str(N.UNITS4), money(N.TOTAL4)] + [str(x[1]) for x in N.R4] + [money(a) for a in N.SELL] + [str(N.UNITS4), money(N.TOTAL4)]), 'step 2: 5 lines, 19 units, $173.20 (86.00 + 25.60 + 19.50 + 12.30 + 29.80)')
+    t = pgt(pg)
+    f.check('Import complete: 5 line(s) added, 1 row(s) could not be matched to items.' in t and 'Gearbox oil 80W90 5 gal' in t, 'step 2: import message and the unmatched row flagged')
 
 
-def reserved(pg, f):
-    f.check(txt(pg, ['s-r']) == str(N.RESERVED) and '24, LB-51102' in pgt(pg), 'step 4: the line shows 24 reserved on LB-51102')
+def saved(pg, f):
+    t = pgt(pg)
+    f.check(txt(pg, ['t-l', 't-u', 't-tot']) == '5|%d|%s' % (N.UNITS4, money(N.TOTAL4)) and 'Convert to purchase order' in t and 'could not be matched' not in t, 'step 3: saved, 5 lines, 19 units, $173.20, the menu has Convert to purchase order')
 
 
 def end(pg, f):
-    f.check(txt(pg, ['i-oh', 'i-rs', 'i-av', 'i-lt']) == '%d|%d|%d|%d' % (N.PB_ON_HAND, N.RESERVED, N.PB_ON_HAND - N.RESERVED, N.PB_ON_HAND), 'step 5: 60 on hand, 24 reserved, 36 available')
+    f.check(txt(pg, ['pq-0', 'pq-1', 'pq-2', 'pq-3', 'pq-4', 'pa-0', 'pa-1', 'pa-2', 'pa-3', 'pa-4', 'po-u', 'po-t']) == '|'.join(
+        [str(x[1]) for x in N.R4] + [money(a) for a in N.BUY] + [str(N.UNITS4), money(N.PO_TOTAL)]), 'step 4: PO-1043, 56.80 + 14.80 + 11.20 + 7.20 + 18.20 = $108.20, 19 units')
+    t = pgt(pg)
+    f.check('Draft' in t and 'Keystone Drive Supply' in t and 'Successfully converted to purchase order' in t and 'Halvern Industrial Supply' in t, 'step 4: a Draft for the vendor, shipping to the default address')
 
 
-PLAN = [('A job that ships in two weeks', money(sum(q * p for _, q, p in N.SO4))), ('Choose the stock to set aside', 'LB-51240'),
-        ('One label covers the line', '24 of 24'), ('Set aside for the job', 'LB-51102'),
-        ('The rest stays free to sell', '36')]
-f = run_all(4, PLAN, ['36', 'SO-20655'], extra={'before': {0: start, 1: opened, 2: labels, 3: added, 4: reserved}, 'after': end}, start=start)
+PLAN = [('Paste the repair list', 'Add to order'), ('Matched lines in, the rest flagged', money(N.TOTAL4)),
+        ('Review, then save', 'Convert to purchase order'), ('Buy the job from its vendor', money(N.PO_TOTAL))]
+f = run_all(4, PLAN, ['PO-1043', money(N.PO_TOTAL), 'Keystone Drive Supply'], extra={'before': {0: start, 1: pasted, 2: added, 3: saved}, 'after': end}, start=start)
 print('\n%d failures' % len(f)); sys.exit(1 if f else 0)

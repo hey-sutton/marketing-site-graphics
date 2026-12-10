@@ -30,7 +30,7 @@ os.makedirs(testlib.SHOTS, exist_ok=True)
 testlib.EXTRA_CLAIMS = re.compile(
     r'(?i:\bsmall\b|mid ?size|enterprise edition|\blarge\b|startup|concept|live demo|live product demo|illustrative|\bplan\b|\bplans\b|\btier\b|pricing|upgrade|subscription|'
     r'compliance|compliant|certified|guarantee|recipe|board ?f(oo|ee)t|\bbd\.? ?ft\b|\bmbf\b|\bbf\b|linear f(oo|ee)t|\blf\b|unit conversion|convert(s|ed)? (from |to )?(board|feet|pieces)|'
-    r'cut to length|offcut|off.cut|remnant|\byield|\bgrade|species|\bspf\b|\bkiln|\bkd\b|douglas|\bfir\b|\bpine\b|\bcedar|\boak\b|hem.fir|treated|attribute|'
+    r'cut to length|offcut|off.cut|remnant|\byield|\bgrade|species|\bspf\b|\bkiln|\bkd\b|douglas|\bfir\b|\bpine\b|\boak\b|hem.fir|treated|attribute|'
     r'per job|job pric|project pric|offline|point of sale|quickbooks|xero|shopify|integration|'
     r'\beci\b|dmsi|agility|epicor|lumbertrack|woodpro|acumatica|netsuite|katana|mrpeasy|fishbowl|cin7|inflow|\bsage\b|\bsap\b|odoo|'
     r'home depot|lowe.?s|menards|84 lumber|builders firstsource|bluelinx|boise|weyerhaeuser|georgia.?pacific|louisiana.?pacific|\blp\b|canfor|west fraser|interfor|'

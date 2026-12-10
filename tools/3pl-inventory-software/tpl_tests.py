@@ -1,5 +1,5 @@
 """3PL and fulfillment providers test setup (copied from tools/chemicals/chem_tests.py, itself from tools/medical-devices,
-tools/jewelry and tools/distilleries). Only cards 2 and 3 exist for this key.
+tools/jewelry and tools/distilleries).
 
 Points the shared harness (tools/electronics/testlib.py) at graphics/3pl-inventory-software, adds the banned words for
 this page, and keeps the checks from the chemicals build:
@@ -23,14 +23,15 @@ testlib.KEY = '3pl-inventory-software'
 testlib.SHOTS = os.environ.get('GFX_SHOTS', '/tmp/3pl_shots')
 os.makedirs(testlib.SHOTS, exist_ok=True)
 # house rules: no dashes as punctuation (testlib), Sutton not Digit, BOM never recipe, no plan, tier or pricing wording,
-# no market size words, no concept, live demo or illustrative tags, no compliance wording, no money on these cards,
-# none of the capabilities held back for this page (owner of stock, client billing and fees, receiving with no PO or at
-# zero cost, batch or wave picking, client portal, store or shipping software hand offs, cold stock), and no real
-# fulfillment, carrier, marketplace or software vendor names
+# no market size words, no concept, live demo or illustrative tags, no compliance wording, none of the capabilities
+# held back for this page (owner of stock, stock by client reports, invoices and fees, receiving with no PO or at zero
+# cost, batch or wave picking, client portal, store or shipping software hand offs, cold stock), and no real
+# fulfillment, carrier, marketplace or software vendor names. Money and billing words are allowed: card 4 bills
+# storage, receiving and handling on a draft sales order and stops there.
 BANNED = (
     r'(?i:\bsmall\b|mid ?size|enterprise|\blarge\b|startup|concept|live demo|live product demo|illustrative|\bplan\b|\bplans\b|\btier\b|pricing|upgrade|subscription|'
-    r'compliance|compliant|certified|guarantee|recipe|\$|\bowner|owned by|ownership|consign|billing|\bbill\b|invoice|storage fee|handling fee|\bfees?\b|zero cost|without a po|'
-    r'by client|client report|stock by client|belongs to|batch pick|wave pick|cluster pick|portal|refrigerat|frozen|freezer|cold|chilled|'
+    r'compliance|compliant|certified|guarantee|recipe|\bowner|owned by|ownership|consign|invoice|storage fee|handling fee|\bfees?\b|zero cost|without a po|payment|'
+    r'client report|stock by client|batch pick|wave pick|cluster pick|portal|refrigerat|frozen|freezer|cold|chilled|out of the box|\bcore\b|'
     r'shipstation|shopify|amazon|\bebay\b|etsy|woocommerce|bigcommerce|shipbob|shipmonk|shiphero|extensiv|logiwa|cin7|deliverr|flexport|red stag|ware2go|easypost|'
     r'\bups\b|fedex|\busps\b|\bdhl\b|ontrac|northwind|chewy|petco|petsmart)'
     r'|Digit')

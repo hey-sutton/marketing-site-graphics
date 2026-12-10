@@ -1,96 +1,94 @@
-"""Field service card 1: Restock a truck from the warehouse. A transfer order from the warehouse bins to the bin Truck 4:
-the first bin is scanned and its line picked, the rest are picked in bin order, the stock change is reviewed before it
-posts, the order is received at the truck, then the truck's own stock list shows the new counts, inside the app shell.
-Every truck is a bin under the one warehouse address, Main shop.
-Start: Inventory, Transfer orders, Draft tab. Walkthrough: Open TO-1182, Scan bin A-07 (CAP-4545, 6 ea, 1 of 5 lines),
-Pick All (4) (5 of 5 lines, 6 + 4 + 3 + 12 = 25 ea and 50 ft), Review tab (warehouse down, Truck 4 up per line), Transfer
-5 Lines (Received at Truck 4), Truck 4 (8 items, the 5 restocked rows at 7, 4, 4, 16 and 75 ft). Sums in numbers_check.py."""
-SUMMARY = 'Restock a truck from the warehouse (a transfer order from the warehouse bins to the bin Truck 4, scanned bin by bin, reviewed before it posts, received at the truck, then the truck stock list)'
-ARIA = 'Interactive product screen: open the transfer order for Truck 4, scan the first bin, pick the other four lines, review what leaves the warehouse and lands on the truck, transfer it, then open the Truck 4 stock list'
+"""Field service card 1: Restock a truck from the shop. One Auto-receive transfer order from Main shop to Truck 4: the type
+dialog, a blank order, To set to Truck 4, Pick to populate order (five scanned rows from the shop bins), Add items, Save,
+and the order is Completed, inside the app shell. Every truck is its own location (an address with one bin).
+Start: Inventory, Transfer orders (the only tab is All). Walkthrough: New transfer order (Transfer order type, Auto-receive
+is the type used last), Next (blank order, From Main shop, Pick to populate order is off until To is set), To Truck 4,
+Pick to populate order (5 items scanned), Add items (5 lines, 6 + 4 + 3 + 12 = 25 ea and 50 ft of copper), Save (TO-0412
+Completed). Sums in numbers_check.py."""
+import numbers_check as N  # noqa: F401
+
+SUMMARY = 'Restock a truck from the shop (an Auto-receive transfer order from Main shop to Truck 4, five scanned lines, saved and Completed)'
+ARIA = 'Interactive product screen: start an Auto-receive transfer order, send it to Truck 4, scan five items from the shop bins into it, add them and save the order'
 STEPS = 6
 STUDIO = dict(lede='A typical truck restock, built on your Sutton data with Studio. Want it different? Describe the change.',
-              examples=['Restock list by truck', 'Photo of the loaded bin', 'Tech sign off on transfer', 'Restock report by week'],
-              built_on='Transfer orders, bins and items', change='Adds the list, field or report you describe')
-STORY = [('Transfer orders', 'inv', 'row button', 'center'), ('Transfer order', 'inv', 'field button', 'top'),
-         ('Transfer order', 'inv', 'table button', 'center right'), ('Transfer order', 'inv', 'tab', 'top left'),
-         ('Review', 'inv', 'primary button', 'bottom right'), ('Received', 'inv', 'link', 'top right')]
+              examples=['Restock list by truck', 'Photo of the loaded truck', 'Tech sign off on a transfer', 'Weekly restock report'],
+              built_on='Transfer orders, locations and items', change='Adds the list, field or report you describe')
+STORY = [('Transfer orders', 'inv', 'toolbar button', 'top right'), ('Transfer order type', 'inv', 'dialog button', 'bottom right'),
+         ('New transfer order', 'inv', 'option', 'center left'), ('New transfer order', 'inv', 'inline button', 'top right'),
+         ('Pick inventory', 'inv', 'dialog button', 'bottom right'), ('New transfer order', 'inv', 'primary button', 'bottom right')]
 
 CSS = (
- '.otabs{display:flex;gap:14px;padding:0 11px;height:30px;align-items:flex-end;border-bottom:1px solid #E4E4E7}.otabs span{font-size:10px;color:#52525B;padding-bottom:7px;white-space:nowrap}.otabs span.on{color:#18181B;font-weight:600;box-shadow:inset 0 -2px 0 #18181B}.otabs span i{font-style:normal;color:#A1A1AA;margin-left:3px}'
- '.tb .row .bt{padding:3px 9px;font-size:9.6px}.ct .bt{padding:3px 9px;font-size:9.6px}.lk{border:0;background:none;padding:2px 4px;font:inherit;font-size:10px;color:#1E3A8A;text-decoration:underline;text-underline-offset:2px;cursor:pointer;border-radius:4px}.lk:hover,.lk.fakehover{background:#E8EEFC}'
- '.fs{display:flex;gap:18px;font-size:10px;white-space:nowrap}.fs small{display:block;font-size:8.8px;color:#71717A;margin-bottom:1px}.arw{color:#A1A1AA;margin:0 3px}.dn{color:#B91C1C}.upn{color:#166534}'
- '.shot.ph.nar .xw .row{min-height:19px}.shot.ph.nar .vl div.vr{min-height:30px}.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}.shot.ph .lk{font-size:10.6px;height:36px}'
+ '.otabs{display:flex;gap:14px;padding:0 11px;height:30px;align-items:flex-end;border-bottom:1px solid #E4E4E7}.otabs span{font-size:10px;color:#52525B;padding-bottom:7px;white-space:nowrap}.otabs span.on{color:#18181B;font-weight:600;box-shadow:inset 0 -2px 0 #18181B}'
+ '.tb .row .bt,.ct .bt{padding:3px 9px;font-size:9.6px}.bt:disabled{opacity:.4;cursor:default}.pa .bt{height:28px;padding:0 12px}'
+ '.empt1{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 0;font-size:10.4px;color:#52525B}.empt1 span{font-size:9.2px;color:#A1A1AA}'
+ '.sc{display:flex;gap:10px;align-items:flex-end}.sc .fl:first-child{flex:1}.sc .fl:last-child{width:150px}'
+ '.shot.ph .sc{flex-direction:column;align-items:stretch}.shot.ph .sc .fl:last-child{width:auto}.shot.ph .act .bt{height:42px}'
+ '.shot.ph.nar .xw .row{min-height:19px}.shot.ph.nar .vl div.vr{min-height:30px}.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}'
 )
 
 WIN = ''
 
 JS = r'''
-var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fb>*,.pg .fs,.pg .ct,.pg .tile,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .seg';
-var L=[['CAP-4545','Run capacitor, 45/5 MFD','A-07',6,'ea',38,1],['CON-30','Contactor, 30 A, 1 pole','A-09',4,'ea',22,0],['IGN-HS','Hot surface igniter','B-02',3,'ea',15,1],['FLT-162','Pleated filter, 16x25x1','C-11',12,'ea',140,4],['CU-38','Copper tube, 3/8 in','D-04',50,'ft',600,25]];
-var OTH=[['TSP-7','Thermostat, 7 day programmable',2,'ea'],['WN-B','Wire connectors, box of 100',5,'box'],['FC-18','Water heater connector, 18 in',2,'ea']];
-var TOS=[['TO-1182','Main shop','Truck 4',5,'Dec 9'],['TO-1183','Main shop','Truck 2',3,'Dec 9'],['TO-1185','Main shop','Truck 6',4,'Dec 10']];
-var S,WO={0:[['Trucks','Truck 2, 4, 6, 7'],['Warehouse','Main shop'],['Truck bins','Type Bin'],['Received today','2 orders'],['Oldest draft','TO-1182'],['Created by','L. Brandt'],['Transfer type','Auto-receive'],['Next route','Dec 9, 07:00']],1:[['Type','Auto-receive'],['From','Main shop bins'],['To','Truck 4'],['Lines','5'],['Created by','L. Brandt'],['Driver','D. Vance'],['Loads','Dec 9, 07:00'],['Picker','L. Brandt']],2:[['Scanned bin','A-07'],['Line','CAP-4545, 6 ea'],['Next bin','A-09'],['Lines left','4'],['To','Truck 4'],['Type','Auto-receive'],['Picker','L. Brandt'],['Driver','D. Vance']],3:[['Picked','25 ea, 50 ft'],['Bins visited','A-07 to D-04'],['To','Truck 4'],['Type','Auto-receive'],['Picker','L. Brandt'],['Driver','D. Vance'],['Loads','Dec 9, 07:00'],['Copper','50 ft from D-04']],4:[['Lines','5'],['Leaves Main shop','25 ea, 50 ft'],['Lands on Truck 4','25 ea, 50 ft'],['Type','Auto-receive'],['Posts by','L. Brandt'],['Driver','D. Vance'],['Truck 4 items','8 after'],['Copper','600 to 550 ft']],5:[['Received at','Truck 4'],['Moved','25 ea, 50 ft'],['Lines','5 of 5'],['Posted by','L. Brandt'],['Posted','Dec 8, 16:42'],['Driver','D. Vance'],['Type','Auto-receive'],['Warehouse','Main shop']],6:[['Site','Main shop'],['Type','Bin'],['Items','8'],['Last transfer','TO-1182'],['Driver','D. Vance'],['Last count','Dec 1'],['Copper','75 ft'],['Filters','16 ea']]};
-(function(){var x=[['Company','Halden Creek Mechanical'],['Site','Main shop'],['Units','ea, ft, box'],['Updated','Dec 8, 16:42']];for(var q in WO)WO[q]=WO[q].concat(x);})();
+var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .ct,.pg .tile,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .rc,.pg .fl,.pg .dlg .db>*,.pg .dlg .ft>*,.pg .opts button,.pg .two>*,.pa .bt';
+var L=[['CAP-455','Run capacitor, 45/5 MFD','A-07',6,'ea',38],['CON-30A','Contactor, 30 A, 1 pole','A-12',4,'ea',22],['IGN-HS2','Hot surface igniter','B-03',3,'ea',15],['FLT-1625','Pleated filter, 16x25x1','C-09',12,'ea',140],['CU-38','Copper tube, 3/8 in','D-04',50,'ft',600]];
+var OLD=[],DD=['Dec 2','Dec 1','Nov 30','Nov 29','Nov 28','Nov 26','Nov 25','Nov 24','Nov 22','Nov 21','Nov 19','Nov 18','Nov 17','Nov 14','Nov 13'];DD.forEach(function(d,i){OLD.push(['TO-0'+(408-i),'Completed',['Truck 2','Truck 6','Truck 4'][i%3],d]);});
+var EARL=[['TO-0411','Open','Truck 4','Dec 9'],['TO-0410','Completed','Truck 6','Dec 8'],['TO-0409','Completed','Truck 2','Dec 3']];
+var S,WO={0:[['Locations','Main shop, Truck 2, 4, 6'],['Open orders','1'],['Completed this week','2']],
+ 1:[['Auto-pick','Picked, shipped by hand'],['Manual','Picked, packed and shipped'],['Type last used','Auto-receive']],
+ 2:[['Type','Auto-receive'],['Created by','D. Reyes'],['Created on','Dec 10']],
+ 3:[['Type','Auto-receive'],['Pick to populate order','Ready'],['Created by','D. Reyes']],
+ 4:[['From','Main shop'],['To','Truck 4'],['Type','Auto-receive']],
+ 5:[['Type','Auto-receive'],['Lines','5'],['Created by','D. Reyes']],
+ 6:[['Created on','Dec 10'],['Created by','D. Reyes'],['Lines','5']]};
 function cs(c,t){return '<span class="ch '+c+'">'+t+'</span>';}
-function ea(){return L.reduce(function(a,x){return a+(x[4]==='ea'?x[3]:0);},0);}
-function ft(){return L.reduce(function(a,x){return a+(x[4]==='ft'?x[3]:0);},0);}
-function npk(){return S.k<2?0:S.k===2?1:5;}
-function f1(){return fb({lab:'Scan bin',id:'iq',v:'A-07',b:'b-sc',bt:'Scan',done:S.k>2?'Scanned':''});}
-function lines(){var n=npk();return tbl({t:'Lines, in bin order',sub:'<span id="pk-n">'+n+' of 5</span> picked'+(S.k===2?' <button type="button" class="bt" id="b-pa">Pick All (4)</button>':''),g:'72px 1fr 44px 58px 70px',head:['SKU','Item','Bin','Qty','Status'],rows:L.map(function(x,i){var pk=i<n;return [mo(x[0]),x[1],mo(x[2]),mo(x[3]+' '+x[4]),pk?cs('c-ok','Picked'):cs('c-idle','Open'),{c:pk&&(i===0&&S.k===2||i>0&&S.k===3)?'new ok':''}];})});}
+function stt(s){return cs(s==='Completed'?'c-ok':'c-info',s);}
+function newbtn(){return '<button type="button" class="bt pri" id="b-new">New transfer order</button>';}
+function fromto(to){if(ph())return fl('From Main shop, to',to?'Truck 4':'Select an address',to?'on':'ph');return '<div class="fg c2">'+fl('From','Main shop','dis')+fl('To',to?'Truck 4':'Select an address',to?'on':'ph')+'</div>';}
+function items(n,P){var b='<button type="button" class="bt" id="b-pick"'+(S.k===3||S.k===5?'':' disabled')+'>Pick to populate order</button>';
+ if(!n)return '<div class="cd tb"><div class="ct">Items'+b+'</div>'+(P?'':'<div class="empt1"><b>No items yet</b><span>Pick inventory to add the first line.</span></div>')+'</div>';
+ if(P)return '<div class="cd"><div class="ct">Items<span class="mut">Main shop to Truck 4</span></div></div>'+vl(L.map(function(x,i){return [mo(x[0])+' <span class="mut">'+x[2]+'</span>','<span id="f-q'+i+'">'+x[3]+' '+x[4]+'</span> <small>picked <b id="f-p'+i+'">'+x[3]+'</b></small>'];}));
+ return tbl({t:'Items '+b,g:'1fr 84px 70px 70px',head:['Item','Quantity available','To transfer','Picked'],rows:L.map(function(x,i){return [mo(x[0])+' '+x[1],mo(x[5]+' '+x[4]),'<span class="mono" id="f-q'+i+'">'+x[3]+' '+x[4]+'</span>','<span class="mono" id="f-p'+i+'">'+x[3]+' '+x[4]+'</span>',{c:'new'}];})});}
 function render(){var P=ph(),h='',k=S.k;
- if(k===0){setNav({m:'inv',bc:['Inventory','Transfer orders'],t:'Transfer orders',chip:null,scr:'Transfer orders'});
-  if(P)h=vl(TOS.map(function(o){return [o[0]+' <span class="mut">'+o[2]+'</span>',o[3]+' lines'+(o[0]==='TO-1182'?'<button type="button" class="bt" id="o-82">Open</button>':''),''];}))+xw([['Received','2 today']]);
-  else{h=tl([['Draft','3'],['Received today','2'],['Trucks','4'],['Lines to pick','12']]);
-   h+='<div class="cd tb" style="--g:70px 1fr 1fr 44px 54px 56px"><div class="otabs"><span class="on">Draft<i>3</i></span><span>Received<i>41</i></span></div>'+
-    '<div class="row h"><span>Order</span><span>From</span><span>To</span><span>Lines</span><span>Loads</span><span></span></div>'+
-    TOS.map(function(o){return '<div class="row"><span>'+mo(o[0])+'</span><span>'+o[1]+'</span><span>'+o[2]+'</span><span>'+mo(o[3])+'</span><span>'+mo(o[4])+'</span><span><button type="button" class="bt"'+(o[0]==='TO-1182'?' id="o-82"':'')+'>Open</button></span></div>';}).join('')+
-    '<div class="row" style="min-height:24px"><span class="mut" style="grid-column:1/-1;font-size:9px">1 to 3 of 3</span></div></div>';
-   h+=tbl({t:'Received today',g:'70px 1fr 1fr 70px',head:['Order','From','To','Status'],rows:[[mo('TO-1179'),'Main shop','Truck 7',cs('c-ok','Received')],[mo('TO-1180'),'Main shop','Truck 2',cs('c-ok','Received')]]})+
-    tbl({t:'Truck bins',sub:'Main shop',g:'1fr 60px 80px',head:['Bin','Items','Last count'],rows:[['Truck 2',mo('11'),mo('Dec 3')],['Truck 4',mo('8'),mo('Dec 1')],['Truck 6',mo('8'),mo('Dec 2')]]});}}
- else if(k<4){setNav({m:'inv',bc:['Inventory',['Transfer orders','cb-to'],'TO-1182'],t:'TO-1182',chip:k===3?['c-ok','Ready']:['c-idle','Draft'],scr:'Transfer order',back:1});
-  if(P){if(k===1)h=f1()+vl(L.slice(0,3).map(function(x){return [x[0]+' <span class="mut">'+x[2]+'</span>',x[3]+' '+x[4]+' '+cs('c-idle','Open')];}));
-   else if(k===2)h=vl([[L[0][0]+' <span class="mut">A-07</span>','6 ea '+cs('c-ok','Picked'),'ok'],['Next bin','A-09'],['Picked','<span id="pk-n">1 of 5</span><button type="button" class="bt" id="b-pa">Pick All (4)</button>']]);
-   else h=seg([['Lines'],['Review','t-rv']],0)+vl([['Picked','<b id="pk-n">5 of 5</b>','ok'],['Units','<b id="pk-u">'+ea()+' ea, '+ft()+' ft</b>','tot'],['Bins','A-07 to D-04']]);
-   h+=xw([]);}
-  else{h='<div class="fs">'+[['From','Main shop, bins A-07 to D-04'],['To','Truck 4 (bin)'],['Type','Auto-receive'],['Loads','Dec 9, 07:00']].map(function(x){return '<span><small>'+x[0]+'</small>'+x[1]+'</span>';}).join('')+'</div>'+
-   (k===3?seg([['Lines'],['Review','t-rv']],0):f1())+lines();
-   if(k===1)h+=act('Scan each bin as you pick. The line for that bin is marked Picked.','');
-   else if(k===2)h+=act('A-07 matched CAP-4545: 6 ea picked. Next bin A-09.','','ok');
-   else h+=act('All 5 lines are picked: <span id="pk-u">'+ea()+' ea, '+ft()+' ft</span>. Review before it posts.','','ok');
-   h+=tbl({t:'History',g:'70px 1fr 90px',rows:[[mo('Dec 8'),'Created for the Dec 9 route',mo('L. Brandt','mut')]].concat(k>1?[[mo('Dec 8'),'Bin A-07 scanned, CAP-4545 picked',mo('L. Brandt','mut'),{c:k===2?'new':''}]]:[]).concat(k>2?[[mo('Dec 8'),'4 lines picked, bins A-09 to D-04',mo('L. Brandt','mut'),{c:'new'}]]:[])});}}
- else if(k===4){setNav({m:'inv',bc:['Inventory',['Transfer orders','cb-to'],'TO-1182','Review'],t:'Review TO-1182',chip:['c-ok','Ready'],scr:'Review',back:1});
-  function ar(a,b,c){return mo(a)+'<span class="arw">›</span>'+mo(b,c);}
-  if(P)h=vl(L.map(function(x,i){return [x[0],x[5]+' › '+(x[5]-x[3])+' / '+x[6]+' › <b id="r-t'+i+'">'+(x[6]+x[3])+'</b>'];}))+act('','<button type="button" class="bt pri" id="b-tr">Transfer 5 Lines</button>')+xw([]);
-  else h=tl([['Lines','5'],['Leaves Main shop','<span id="rv-e">'+ea()+' ea</span>'],['Copper tube','<span id="rv-f">'+ft()+' ft</span>'],['Lands on','Truck 4','ok']])+
-   tbl({t:'What moves',sub:'Warehouse on hand and Truck 4 on hand',g:'72px 1fr 50px 100px 92px',head:['SKU','Item','Qty','Main shop','Truck 4'],rows:L.map(function(x,i){return [mo(x[0]),x[1],mo(x[3]+' '+x[4]),ar(x[5],x[5]-x[3],'dn'),'<span id="r-t'+i+'">'+ar(x[6],x[6]+x[3],'upn')+'</span>'];})})+
-   act('Auto-receive: the lines are shipped and received at bin Truck 4 in one post.','<button type="button" class="bt pri" id="b-tr">Transfer 5 Lines</button>')+
-   kvc('Posted as',[['Transfer order','TO-1182'],['From','Main shop bins'],['To','Truck 4']]);}
- else if(k===5){setNav({m:'inv',bc:['Inventory',['Transfer orders','cb-to'],'TO-1182'],t:'TO-1182',chip:['c-ok','Received'],scr:'Received',back:1,pa:P?'':'<button type="button" class="lk" id="l-t4">Truck 4</button>'});
-  if(P)h=vl([['Status',cs('c-ok','Received')],['Moved','<b id="rc-u">'+ea()+' ea, '+ft()+' ft</b>'],['Received at','Truck 4']])+act('','<button type="button" class="lk" id="l-t4">Truck 4</button>')+xw([]);
-  else h=tl([['Lines','5 of 5','ok'],['Moved','<span id="rc-u">'+ea()+' ea, '+ft()+' ft</span>'],['Received at','Truck 4'],['Type','Auto-receive']])+
-   tbl({t:'Lines',sub:'Received at bin Truck 4',g:'72px 1fr 44px 58px 70px',head:['SKU','Item','From','Qty','Status'],rows:L.map(function(x){return [mo(x[0]),x[1],mo(x[2]),mo(x[3]+' '+x[4]),cs('c-ok','Received')];})})+
-   tbl({t:'History',g:'70px 1fr 90px',rows:[[mo('Dec 8'),'Created for the Dec 9 route',mo('L. Brandt','mut')],[mo('Dec 8'),'5 lines picked',mo('L. Brandt','mut')],[mo('Dec 8'),'Shipped and received at Truck 4',mo('L. Brandt','mut'),{c:'new'}]]});}
- else{setNav({m:'inv',bc:['Inventory','Bins','Truck 4'],t:'Truck 4',chip:['c-idle','Bin'],scr:'Bin Truck 4',back:1});
-  var rows=L.map(function(x,i){return [x[0],x[1],x[6]+x[3],x[4],1,i];}).concat(OTH.map(function(x){return [x[0],x[1],x[2],x[3],0];}));
-  if(P)h=vl(rows.slice(0,5).map(function(r){return [r[0],'<b id="t4-'+r[5]+'">'+r[2]+' '+r[3]+'</b>','ok'];}).concat([['Items in Truck 4','<b id="t4-n">'+rows.length+'</b>','tot']]))+xw([]);
-  else h=tl([['Items','<span id="t4-n">'+rows.length+'</span>'],['Restocked','5','ok'],['Site','Main shop'],['Last transfer','TO-1182']])+
-   tbl({t:'Stock in Truck 4',sub:'Main shop, type Bin',g:'72px 1fr 70px 80px',head:['SKU','Item','On Hand','Last move'],rows:rows.map(function(r){return [mo(r[0]),r[1],r[4]?'<span class="mono" id="t4-'+r[5]+'">'+r[2]+' '+r[3]+'</span>':mo(r[2]+' '+r[3]),r[4]?mo('TO-1182'):mo('Dec 1','mut'),{c:r[4]?'new ok':''}];})});}
+ if(k===0){setNav({m:'inv',bc:['Inventory','Transfer orders'],t:'Transfer orders',chip:null,scr:'Transfer orders',pa:P?'':newbtn()});
+  if(P)h=act('',newbtn())+vl(EARL.map(function(o){return [o[0]+' <span class="mut">'+o[2]+'</span>',stt(o[1])];}))+xw([]);
+  else h='<div class="cd tb" style="--g:90px 90px 1fr 1fr 70px"><div class="otabs"><span class="on">All</span></div><div class="row h"><span>Transfer order</span><span>Status</span><span>From</span><span>To</span><span>Created on</span></div>'+
+   EARL.concat(OLD).map(function(o){return '<div class="row"><span>'+mo(o[0])+'</span><span>'+stt(o[1])+'</span><span>Main shop</span><span>'+o[2]+'</span><span>'+mo(o[3])+'</span></div>';}).join('')+
+   '<div class="row" style="min-height:24px"><span class="mut" style="grid-column:1/-1;font-size:9px">1 to 18 of 18</span></div></div>';}
+ else if(k===1){setNav({m:'inv',bc:['Inventory','Transfer orders','Transfer order type'],t:'New transfer order',chip:null,scr:'Transfer order type',back:1});
+  var rc=function(b,t,on){return '<div class="rc'+(on?' on':'')+'"><i></i><span><b>'+b+'</b>'+(P&&!on?'':'<span>'+t+'</span>')+'</span></div>';};
+  h=dlg('Transfer order type',(P?'':'<div class="hp">Choose how this transfer order should be fulfilled.</div>')+rc('Manual','These items will be manually picked, packed, shipped and received at the destination location.',0)+rc('Auto-pick','Selected inventory will be immediately picked for this transfer order. These items will be manually shipped and received at the destination location.',0)+
+   rc('Auto-receive','Selected inventory will be immediately marked shipped and received at the designated destination bin.',1),'<button type="button" class="bt">Cancel</button><button type="button" class="bt pri" id="b-next">Next</button>',0,0,1);}
+ else if(k===2||k===3||k===5){setNav({m:'inv',bc:['Inventory','Transfer orders','New transfer order'],t:'New transfer order',chip:null,scr:'New transfer order',back:1});
+  var sv='<button type="button" class="bt">Cancel</button><button type="button" class="bt pri" id="b-save"'+(k===5?'':' disabled')+'>Save</button>';
+  h=P&&k===5?'':fromto(k>2);
+  if(k===2)h+='<div class="two"><div></div>'+opts([['Truck 2'],['Truck 4','o-t4'],['Truck 6']])+'</div>';
+  h+=items(k===5,P);if(!P||k===5)h+=act('',sv);}
+ else if(k===4){setNav({m:'inv',bc:['Inventory','Transfer orders','New transfer order','Pick inventory'],t:'Pick inventory to populate',chip:null,scr:'Pick inventory',back:1});
+  var ad='<button type="button" class="bt">Cancel</button><button type="button" class="bt pri" id="b-add">Add items</button>';
+  if(P)h=dlg('Pick inventory to populate','<div class="hp"><b id="sc-n">'+L.length+' items scanned</b> to bin TRK4</div>'+vl(L.map(function(x,i){return [mo(x[0])+' <span class="mut">'+x[2]+'</span>','<span id="sc-q'+i+'">'+x[3]+' '+x[4]+'</span> <small>of '+x[5]+'</small>'];})),ad,0,0,1);
+  else h=dlg('Pick inventory to populate','<div class="sc">'+fl('Scan','Scan an item barcode...','ph')+fl('Default destination bin','TRK4','on')+'</div><div class="hp"><b id="sc-n">'+L.length+' items scanned</b></div>'+
+   tbl({t:'Scanned',g:'1fr 64px 92px 84px 70px',head:['Item','Source bin','Quantity available','Destination bin','Qty to pick'],rows:L.map(function(x,i){return [mo(x[0])+' '+x[1],mo(x[2]),mo(x[5]+' '+x[4]),mo('TRK4'),'<span class="mono" id="sc-q'+i+'">'+x[3]+' '+x[4]+'</span>'];})}),ad);}
+ else{setNav({m:'inv',bc:['Inventory','Transfer orders','TO-0412'],t:'TO-0412',chip:['c-ok','Completed'],scr:'Transfer order',back:1});
+  var ms=act('<span id="ok-m">Successfully created transfer order.</span>','','ok');
+  if(P)h=ms+vl([['Main shop to Truck 4','Auto-receive']].concat(L.map(function(x,i){return [mo(x[0]),'<span id="ro-q'+i+'">'+x[3]+' '+x[4]+'</span>'];})));
+  else h=ms+'<div class="fg c4">'+fl('From','Main shop','dis')+fl('To','Truck 4','dis')+fl('Type','Auto-receive','dis')+fl('Created on','Dec 10','dis')+'</div>'+
+   tbl({t:'Items',g:'1fr 70px 70px',head:['Item','To transfer','Picked'],rows:L.map(function(x,i){return [mo(x[0])+' '+x[1],'<span class="mono" id="ro-q'+i+'">'+x[3]+' '+x[4]+'</span>','<span class="mono" id="ro-p'+i+'">'+x[3]+' '+x[4]+'</span>',{c:'new ok'}];})});}
  if(P&&h.indexOf('class="xw')<0)h+=xw([]);
  $('pg').innerHTML=h;fitx();}
 function resetState(){S={k:0};render();}
 var CAPAT=function(hh){return ph()?{l:winEl.querySelector('.phd.hb')?36:8,t:6}:{l:14,t:visH()-hh-40};};
 var ST=[
-{id:'open',target:function(){return $('o-82');},prompt:'Open the restock for Truck 4',where:'below',run:function(){S.k=1;render();},
- after:['A restock order for one truck','TO-1182 moves 5 lines from the Main shop bins to the bin Truck 4.'],pc:'5 lines, Main shop to Truck 4'},
-{id:'sc',target:function(){return $('b-sc');},prompt:'Scan the first bin',where:'below',run:function(){S.k=2;render();},
- after:['Scan the bin, the line is picked','Bin A-07 matched CAP-4545: 6 ea picked. 1 of 5 lines.'],pc:'A-07 scanned, 6 ea picked'},
-{id:'pa',target:function(){return $('b-pa');},prompt:'Pick the other four lines',where:function(){return ph()?'above':'below';},run:function(){S.k=3;render();},
- after:['The rest of the truck list','5 of 5 lines: 6 + 4 + 3 + 12 = 25 ea, plus 50 ft of copper tube.'],pc:'5 of 5 lines, 25 ea and 50 ft'},
-{id:'rv',target:function(){return $('t-rv');},prompt:'Review what moves',where:'below',run:function(){S.k=4;render();},
- after:['See what moves before it posts','Capacitors go from 38 to 32 in the shop and from 1 to 7 on Truck 4.'],pc:'Shop down, Truck 4 up'},
-{id:'tr',target:function(){return $('b-tr');},prompt:'Transfer the five lines',where:'above',run:function(){S.k=5;render();},
- after:['Off the shelf, onto the truck','TO-1182 is Received at bin Truck 4: 25 ea and 50 ft moved.'],pc:'Received at Truck 4'},
-{id:'t4',target:function(){return $('l-t4');},prompt:'Open the Truck 4 stock',where:function(){return ph()?'above':'below';},run:function(){S.k=6;render();},
- after:['The truck is a bin you can see','Truck 4 holds 8 items. The 5 restocked rows show 7, 4, 4, 16 and 75 ft.'],pc:'Truck 4: 8 items, 5 restocked'}];
+{id:'new',target:function(){return $('b-new');},prompt:'Start a transfer order',where:function(){return ph()?'below':'end';},run:function(){S.k=1;render();},
+ after:['A restock starts as a transfer order','Auto-receive picks and receives in one step, so there is nothing to ship by hand.'],pc:'Auto-receive: pick and receive'},
+{id:'next',target:function(){return $('b-next');},prompt:'Continue with Auto-receive',where:'above',run:function(){S.k=2;render();},
+ after:['A blank order from Main shop','From is Main shop. To is empty, and Pick to populate order waits for it.'],pc:'From Main shop, To empty'},
+{id:'to',target:function(){return $('o-t4');},prompt:'Send it to Truck 4',where:'right',run:function(){S.k=3;render();},
+ after:['Each truck is a location','To is Truck 4. Pick to populate order is on.'],pc:'To Truck 4'},
+{id:'pick',target:function(){return $('b-pick');},prompt:'Pick to populate the order',where:function(){return ph()?'above':'below';},run:function(){S.k=4;render();},
+ after:['Scan from the shop bins','5 items scanned: 6 + 4 + 3 + 12 = 25 ea, plus 50 ft of copper tube.'],pc:'5 items scanned'},
+{id:'add',target:function(){return $('b-add');},prompt:'Add the scanned items',where:'above',run:function(){S.k=5;render();},
+ after:['Five lines on one order','6, 4, 3 and 12 ea and 50 ft are picked, ready to save.'],pc:'5 lines on the order'},
+{id:'save',target:function(){return $('b-save');},prompt:'Save the order',where:'above',run:function(){S.k=6;render();},
+ after:['Done. The parts are on the truck.','TO-0412 is Completed: Main shop to Truck 4.'],pc:'TO-0412 Completed'}];
 ST.forEach(function(s){['prompt','where'].forEach(function(k){if(typeof s[k]==='function'){var f=s[k];Object.defineProperty(s,k,{get:f});}});});
 '''

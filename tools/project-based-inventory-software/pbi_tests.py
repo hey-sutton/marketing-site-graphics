@@ -27,7 +27,7 @@ os.makedirs(testlib.SHOTS, exist_ok=True)
 # back for this page (job costing or profit per job, a PO tied to a job, approvals, mobile app or phone wording, serial
 # numbers, dispatch, field service app integrations), and no real supplier, equipment brand or software vendor names
 testlib.EXTRA_CLAIMS = re.compile(
-    r'(?i:\bsmall\b|mid ?size|enterprise|\blarge\b|startup|concept|live demo|live product demo|illustrative|\bplan\b|\bplans\b|\btier\b|pricing|upgrade|subscription|'
+    r'(?i:\bsmall\b|mid ?size|enterprise|\blarge\b|startup|concept|live demo|live product demo|illustrative|\bplan\b(?! by item)|\bplans\b|\btier\b|pricing|upgrade|subscription|'
     r'compliance|compliant|certified|guarantee|recipe|job cost|costing|profit|margin|approv|mobile|\bphone\b|\bapp\b|serial|dispatch|technician view|\bcarrier\b|'
     r'servicetitan|jobtread|housecall|razorsync|acculynx|workyard|procore|zapier|quickbooks|xero|'
     r'ferguson|johnstone|grainger|fastenal|home depot|lowe.?s|menards|winsupply|hajoca|\bwatsco\b|\bgemaire\b|'

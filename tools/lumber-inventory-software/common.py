@@ -11,7 +11,7 @@ card never uses).
   * fitx(): on the phone stage, shows as many detail list rows (xw) as fit, so no screen has an empty band or a
     clipped row at 340, 358, 390 or 480 px
   * outline buttons (.cbn), link buttons (.lnk) and the phone's full width versions
-All values on screen are invented sample data for Tamarack Flats Lumber."""
+All values on screen are invented sample data for Cedar Ridge Building Supply."""
 
 CSS = (
  '.lr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tile{border:1px solid #E4E4E7;border-radius:8px;padding:7px 10px;display:flex;flex-direction:column;gap:1px;background:#fff;min-width:0}'

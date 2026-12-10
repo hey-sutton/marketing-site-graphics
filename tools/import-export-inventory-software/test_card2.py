@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Card 2 click through (both modes), numbers, layout, variety, timing, navigation and phone checks.
-Run: python3 tools/import-export-inventory-software/test_card2.py. The sums are asserted in numbers_check.py first, and
-the expected screen text below is formatted from the same values."""
+Run: python3 tools/import-export-inventory-software/test_card2.py. Sums are asserted in numbers_check.py first."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import numbers_check as N  # asserts 160 committed, 300 incoming, balances before and after, 260 cartons on PO-5114
-from iex_tests import run_all, js, readonly_start, no_typing
+import numbers_check as N
+from iex_tests import run_all, js
 
 
 def txt(pg, ids):
@@ -16,47 +15,59 @@ def pgt(pg):
     return js(pg, "return r.querySelector('.fwin .mn').innerText")
 
 
-def phone(pg):
-    return js(pg, "return r.querySelector('.shot').classList.contains('ph')")
+def scr(pg):
+    return js(pg, "return r.querySelector('.fwin').getAttribute('data-scr')")
+
+
+def ids(j, vals):
+    return '|'.join(str(v) for v in vals)
 
 
 def start(pg, f):
-    f.check(js(pg, "return r.querySelector('.fwin').getAttribute('data-scr')") == 'Incoming', 'start: the incoming screen')
+    f.check(scr(pg) == 'Plan by time', 'start: Planning, Plan by time')
     t = pgt(pg)
-    f.check(not any(x in t for x in ('SO-2236', '38 short', str(N.COMMITTED), 'Dec 19')), 'start: nothing about CP-24E before Show Incoming')
-    readonly_start(pg, f, 'CP-24E')
+    f.check('CP-24E' in t and 'CS-3E' in t and 'Plan by item' in t, 'start: CP-24E and CS-3E on the grid, Plan by item tab')
+    for w in N.WEEKS[1:]:
+        f.check(w in t, 'start: week %s' % w)
+    f.check(txt(pg, ['st-0-%d' % i for i in range(6)]) == '|'.join(map(str, N.CP_ST)), 'start: CP-24E starting inventory %s' % N.CP_ST)
+    f.check(txt(pg, ['en-0-%d' % i for i in range(6)]) == '|'.join(map(str, N.CP_EN)), 'start: CP-24E ending inventory %s' % N.CP_EN)
+    f.check(txt(pg, ['en-1-%d' % i for i in range(6)]) == '|'.join(map(str, N.CS_EN)), 'start: CS-3E ending inventory %s' % N.CS_EN)
+    f.check(js(pg, "return r.querySelectorAll('#pg input').length") == 0, 'start: no typing field')
 
 
-def shown(pg, f):
-    f.check(txt(pg, ['t-oh', 't-cm', 't-in', 't-sh']) == '%d|%d|%d|%d' % (N.ON_HAND, N.COMMITTED, N.INCOMING, -min(N.BEFORE)), 'step 1: 62 on hand, 160 committed, 300 incoming, 38 short')
-    n = 3 if phone(pg) else len(N.BEFORE)
-    f.check(txt(pg, ['bal-%d' % i for i in range(n)]) == '|'.join(N.SHOWN_BEFORE[:n]), 'step 1: running balance %s' % N.SHOWN_BEFORE[:n])
-    f.check('-38' not in pgt(pg) and 'Short' in pgt(pg), 'step 1: no negative balance, 38 short with a Short chip')
+def planned(pg, f):
+    f.check(scr(pg) == 'Plan by time', 'step 1: still the grid')
+    f.check(txt(pg, ['pl-4']) == '60' and txt(pg, ['en-1-%d' % i for i in range(6)]) == '|'.join(map(str, N.CS_EN2)), 'step 1: 60 ctn planned in 1/3, CS-3E ending %s' % N.CS_EN2)
 
 
-def po(pg, f):
+def byitem(pg, f):
+    f.check(scr(pg) == 'Plan by item', 'step 2: Plan by item')
     t = pgt(pg)
-    f.check(txt(pg, ['p-tot']) == str(N.OPEN_POS['PO-5114']) and 'Shipped' in t and 'Dec 18' in t, 'step 2: PO-5114 Shipped, 260 cartons, expected Dec 18')
+    f.check(txt(pg, ['nt-%d' % i for i in range(5)]) == '|'.join(map(str, N.NET)), 'step 2: Net %s, ascending' % N.NET)
+    f.check(txt(pg, ['op-0']) == '0', 'step 2: CS-3E Open PO is 0, the plan created nothing')
+    f.check('Buy' in t and 'On hand' in t and 'Min stock level' in t, 'step 2: Buy button and columns')
 
 
-def so(pg, f):
+def newpo(pg, f):
+    f.check(scr(pg) == 'New purchase order', 'step 3: New purchase order')
     t = pgt(pg)
-    f.check('Short' in t and 'Dec 16' in t, 'step 3: SO-2236 CP-24E Short, Ship By Dec 16')
+    f.check('Orvane Enamel Works' in t and 'OEW-CS3E' in t and '86.40' in t, 'step 3: vendor, vendor SKU and price filled in')
+    f.check(txt(pg, ['p-q']) == '1' or '1 ctn' in txt(pg, ['p-q']) or txt(pg, ['p-q']).strip() == '1', 'step 3: quantity 1')
 
 
-def dlg(pg, f):
-    f.check(txt(pg, ['d-new']) == 'Dec 19', 'step 4: new Ship By Dec 19')
+def qty(pg, f):
+    f.check(scr(pg) == 'New purchase order', 'step 4: still New purchase order')
+    f.check(txt(pg, ['p-t']) == '$5,184.00' or '5,184.00' in txt(pg, ['p-t']), 'step 4: 60 x 86.40 = $5,184.00')
+    f.check('60' in txt(pg, ['p-q']), 'step 4: quantity 60 ctn')
 
 
 def end(pg, f):
-    f.check(txt(pg, ['t-sb']) == 'Dec 19', 'step 5: Ship By Dec 19')
-    f.check(txt(pg, ['t-low']) == str(min(N.AFTER)), 'step 5: lowest balance 22')
-    f.check(txt(pg, ['bal-%d' % i for i in range(len(N.AFTER))]) == '|'.join(str(b) for b in N.AFTER), 'step 5: running balance %s' % N.AFTER)
+    f.check(scr(pg) == 'Purchase order', 'step 5: Purchase order saved')
+    t = pgt(pg)
+    f.check('PO5150' in t and 'Open' in t and '5,184.00' in t, 'step 5: PO5150, Open, $5,184.00')
 
 
-PLAN = [('What lands against what is sold', '38 short'), ('Expected Dec 18', 'PO-5114'),
-        ('The order that ships first', 'SO-2236'), ('Move the date past the arrival', 'Dec 19'),
-        ('No order ships before its stock', 'Dec 19')]
-f = run_all(2, PLAN, ['202', 'Dec 19'], extra={'before': {0: start, 1: shown, 2: po, 3: so, 4: dlg}, 'after': end},
-            drag=no_typing(2, 'CP-24E'), start=start)
+PLAN = [('Try a planned purchase on the weekly grid', '60'), ('A plan is not an order', 'Net'), ('Buy opens the order with the vendor and price filled in', 'OEW-CS3E'),
+        ('Order what the weeks call for', '5,184.00'), ('On the water as soon as it is sent', 'PO5150')]
+f = run_all(2, PLAN, ['PO5150', '5,184.00'], extra={'before': {0: start, 1: planned, 2: byitem, 3: newpo, 4: qty}, 'after': end}, start=start)
 print('\n%d failures' % len(f)); sys.exit(1 if f else 0)

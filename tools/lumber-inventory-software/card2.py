@@ -1,103 +1,92 @@
-"""Lumber distributors card 2: Contractor and trade price lists. A customer price list for framing contractors (12% off
-the default sales price with two item overrides), the customers on it, a contractor's quote priced from the list,
-converted to a sales order and printed, inside the app shell.
-Start: Sales, Price lists, the field prefilled with Framing Contractors (read only). Walkthrough: Open List (DL-2616
-14.50 to 12.76, DL-21012 19.00 to 16.72, JH-210 2.25 to 1.98, overrides DL-2408 3.95 and PW-4812 36.50), Customers (4),
-Open Quote Q-3318 (948.00 + 816.64 + 1,460.00 + 237.60 = $3,462.24 against $4,027.60 at default prices, $565.36
-below), Convert to Order (SO-21470 Unfulfilled, PW-4812 12 pcs short), Print Sales Order. Sums in numbers_check.py."""
-SUMMARY = 'Contractor and trade price lists (a framing contractors price list with a discount rule and item overrides, its customers, and a contractor quote priced from the list, converted to a sales order and printed)'
-ARIA = 'Interactive product screen: open the Framing Contractors price list, see the customers on it, open the quote for Larkspur Framing Co priced from the list, convert it to a sales order, then print the order'
+"""Lumber distributors card 2: Contractor and trade price lists. The Price lists screen, one list opened (10% off, one
+item on its own price), its three customers, a customer's quote priced from the list, and the quote converted to a Draft
+sales order that keeps the list prices, inside the app shell.
+Start: Sales, Price lists. Walkthrough: Open Trade framers (10% off: 11.40, 15.60 and 9.20 become 10.26, 14.04 and 8.28,
+OSB-716 stays on its own price of 12.25), Customers (3), Quotes (Q-1087 Sent, $4,181.44), Open Q-1087 (180 x 10.26 +
+96 x 14.04 + 40 x 12.25 + 60 x 8.28 = $4,181.44), Convert to Sales Order (SO-30412 Draft, same lines, same total).
+Prices are per each (pcs or ea). Sums in numbers_check.py."""
+SUMMARY = 'Contractor and trade price lists (a list with a percent rule and one item on its own price, its customers, and a customer quote priced from it, converted to a sales order that keeps those prices)'
+ARIA = 'Interactive product screen: open the Trade framers price list, see its three customers, open the quote for Pinecrest Framing priced from the list, then convert it to a sales order that keeps the list prices'
 STEPS = 5
-STUDIO = dict(lede='A typical price list and quote screen, built on your Sutton data with Studio. Want it different? Describe the change.',
+STUDIO = dict(lede='A typical price list check on quotes, built on your Sutton data with Studio. Want it different? Describe the change.',
               examples=['Price list check on quotes', 'Contractor price sheet', 'Margin by price list', 'Quote follow up list'],
-              built_on='Price lists, customers, quotes and sales orders', change='Adds the check, sheet or report you describe')
-STORY = [('Price lists', 'sal', 'field button', 'top'), ('Price list', 'sal', 'segment', 'top left'),
-         ('Price list', 'sal', 'row button', 'center right'), ('Quote', 'sal', 'primary button', 'bottom right'),
-         ('Sales order', 'sal', 'link', 'top right')]
+              built_on='Price lists, quotes and sales orders', change='Adds the check, sheet or report you describe')
+STORY = [('Price lists', 'sal', 'row button', 'center right'), ('Price list', 'sal', 'segmented control', 'top left'),
+         ('Price list customers', 'sal', 'top tab', 'top left'), ('Quotes', 'sal', 'row button', 'center right'),
+         ('Quote', 'sal', 'primary button', 'top right')]
 
 CSS = (
- '.tb .row .bt{padding:3px 9px;font-size:9.6px}.lk{border:0;background:none;padding:2px 4px;font:inherit;font-size:10px;color:#1E3A8A;text-decoration:underline;text-underline-offset:2px;cursor:pointer;border-radius:4px}.lk:hover,.lk.fakehover{background:#E8EEFC}'
- '.fs{display:flex;gap:18px;font-size:10px;white-space:nowrap}.fs small{display:block;font-size:8.8px;color:#71717A;margin-bottom:1px}.fb input.w{width:170px}'
- '.doc{border:1px solid #E4E4E7;border-radius:8px;background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:9.8px;animation:exin .45s cubic-bezier(.22,.9,.28,1) both}'
- '.doc .dh{display:flex;justify-content:space-between;align-items:flex-start}.doc .dh b{font-size:12px}.doc .dh span{color:#71717A;font-size:9.2px;display:block}.doc .dh .r{text-align:right}'
- '.doc .dl{display:grid;grid-template-columns:52px 1fr 70px 80px;gap:6px;border-top:1px solid #F0F0F1;padding-top:5px;white-space:nowrap}.doc .dl span:nth-child(n+3){text-align:right;font-family:var(--mn)}.doc .dl.h{color:#71717A;font-size:9px;font-weight:600}.doc .dl.t{font-weight:600}'
- '.shot.ph.nar .xw .row{min-height:19px}.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}.shot.ph .lk{font-size:10.6px;height:36px}'
+ '.tb .row>span:nth-child(n+3){text-align:left}.tb .row>span.r{text-align:right}'
+ '.otabs{display:flex;gap:14px;padding:0 11px;height:30px;align-items:flex-end;border-bottom:1px solid #E4E4E7}.otabs span,.otabs button{font:inherit;font-size:10px;color:#52525B;padding:0 0 7px;white-space:nowrap;background:none;border:0;cursor:default}.otabs .on{color:#18181B;font-weight:600;box-shadow:inset 0 -2px 0 #18181B}.otabs button{cursor:pointer;height:auto}.otabs button:hover,.otabs button.fakehover{color:#18181B}'
+ '.tb .row .bt{padding:3px 9px;font-size:9.6px}.tb .row{min-height:35px}.red{color:#B91C1C}'
+ '.fs{display:flex;gap:18px;font-size:10px;white-space:nowrap}.fs small{display:block;font-size:8.8px;color:#71717A;margin-bottom:1px}'
+ '.adj{display:flex;gap:8px;align-items:flex-end;padding:8px 11px;flex-wrap:wrap}.adj label{display:flex;flex-direction:column;gap:2px;font-size:8.8px;color:#71717A}.adj .ro{height:26px;min-width:84px;padding:0 9px;border:1px solid #E4E4E7;border-radius:7px;background:#F4F4F5;color:#52525B;font-size:10px;display:flex;align-items:center;font-family:var(--mn)}'
+ '.sw{display:inline-block;width:22px;height:12px;border-radius:7px;background:#D4D4D8;position:relative;vertical-align:-2px;margin-right:5px;opacity:.7}.sw:after{content:"";position:absolute;left:2px;top:2px;width:8px;height:8px;border-radius:50%;background:#fff}'
+ '.ov{font-size:8.4px;border:1px solid #FCD34D;background:#FFFBEB;color:#92400E;border-radius:4px;padding:0 4px;margin-left:5px}.hdr{display:flex;justify-content:space-between;align-items:center;gap:8px}'
+ '.shot.ph.nar .xw .row{min-height:19px}.shot.ph.nar .vl .vr{min-height:29px}.shot.ph.nar .vl button.vr{min-height:36px}.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}.shot.ph .otabs{height:36px}.shot.ph .otabs>*{height:36px;display:flex;align-items:flex-end;padding-bottom:7px;box-sizing:border-box}'
 )
 
 WIN = ''
 
 JS = r'''
-var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fb>*,.pg .fs,.pg .ct,.pg .tile,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .seg,.pg .doc';
-var IT=[['DL-2408','2x4 x 8 ft stud',479,395],['DL-2616','2x6 x 16 ft',1450,0],['DL-21012','2x10 x 12 ft',1900,0],['PW-4812','Plywood, 4 x 8 ft, 1/2 in',4200,3650],['JH-210','Joist hanger, 2x10',225,0]];
-var DISC=12;
-var Q=[['DL-2408',240,'pcs','In Stock'],['DL-2616',64,'pcs','In Stock'],['PW-4812',40,'pcs','Short'],['JH-210',120,'ea','In Stock']];
-var CU=[['Larkspur Framing Co','Q-3318','Dec 1'],['Bramble Creek Homes','','Dec 4'],['Northgate Framing','','Nov 26'],['Hollis Grant Builders','','Dec 2']];
-var OL=[['Remodelers',6,9],['Deck Builders',8,3]];
-var S,WO={0:[['Active lists','3'],['Customers on lists','16'],['No list','Default sales price'],['Overrides win','Over the list rule'],['Lists per customer','One or more'],['Changed by','A. Ruiz'],['Last change','Dec 1'],['Sales reps','4']],
-1:[['Rule','12% off default'],['Overrides','DL-2408, PW-4812'],['Customers','4'],['Status','Active'],['Changed by','A. Ruiz'],['Last change','Dec 1'],['Items on default','All others'],['Rounding','To the cent']],
-2:[['Open quotes','Q-3318'],['Also on Deck Builders','Hollis Grant Builders'],['Rule','12% off default'],['Overrides','2 items'],['Changed by','A. Ruiz'],['Last order','Dec 4, Bramble Creek'],['Status','Active'],['Sales rep','T. Lindqvist']],
-3:[['Customer','Larkspur Framing Co'],['Price list','Framing Contractors'],['Default total','$4,027.60'],['Below default','$565.36'],['Valid until','Dec 15'],['Sales rep','T. Lindqvist'],['Ship To','418 Alder Ridge Rd'],['Terms','Net 30']],
-4:[['From quote','Q-3318'],['Price list','Framing Contractors'],['PW-4812','12 pcs short'],['Customer PO #','LFC-1187'],['Ship By','Dec 11'],['Sales rep','T. Lindqvist'],['Ship To','418 Alder Ridge Rd'],['Terms','Net 30']],
-5:[['Order','SO-21470'],['Price list','Framing Contractors'],['Below default','$565.36'],['Customer PO #','LFC-1187'],['Printed by','T. Lindqvist'],['Ship By','Dec 11'],['Terms','Net 30'],['Status','Unfulfilled']]};
-(function(){var x=[['Company','Tamarack Flats Lumber'],['Yard','Main yard'],['Updated','Dec 8, 11:05']];for(var q in WO)WO[q]=WO[q].concat(x);})();
+var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fs,.pg .ct,.pg .tile,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .otabs,.pg .otabs>*,.pg .seg,.pg .adj,.pg .pa,.phd .pa>*';
+var PL=[['SP-2X6-12','2x6 x 12 ft',1140,0],['SP-2X8-12','2x8 x 12 ft',1560,0],['OSB-716','7/16 in OSB panel, 4 x 8 ft',1380,1225],['TR-CED-08','Trim board, 1x4 x 8 ft',920,0]];
+var QL=[['SP-2X6-12',180,'pcs'],['SP-2X8-12',96,'pcs'],['OSB-716',40,'ea'],['TR-CED-08',60,'pcs']];
+var LS=[['Trade framers','Active',4,3],['Deck builders','Active',6,2],['Remodelers','Inactive',3,0],['Roofing crews','Active',5,2],['Cabinet shops','Inactive',2,0],['Siding crews','Active',4,1],['Fence builders','Active',3,2],['Insulation installers','Active',2,1],['Window installers','Inactive',3,0],['Property managers','Active',8,4],['Landscapers','Active',5,3],['Masonry crews','Active',3,1]];
+var CU=['Pinecrest Framing','Alder Gate Builders','Marlow Roofing and Frame'];
+var QS=[['Q-1087','Dec 8','Pinecrest Framing','Sent',4,418144],['Q-1088','Dec 8','Alder Gate Builders','Draft',2,128450],['Q-1085','Dec 5','Marlow Roofing and Frame','Sent',3,276000],['Q-1084','Dec 5','Fernhill Decks','Sent',5,341275],['Q-1083','Dec 4','Brookline Remodeling','Draft',1,61820],['Q-1081','Dec 3','Northgate Cabinets','Sent',2,94200],['Q-1079','Dec 2','Stoneway Fence','Sent',3,187530],['Q-1078','Dec 2','Larkspur Property Group','Draft',6,512000],['Q-1076','Dec 1','Ridgeview Siding','Sent',2,139040],['Q-1074','Nov 30','Hollis Landscaping','Sent',4,220560]];
+var S,WO={};
+(function(){var b=[['Price list','Trade framers'],['Rule','Discount, 10 percent'],['Items','4'],['Customers','3'],['Status','Active'],['Currency','USD'],['Terms','Net 30'],['Yard','Main yard'],['Created by','M. Ortiz'],['Updated','Dec 8, 09:15'],['Sales rep','T. Lindqvist'],['Region','Main yard area'],['Default price','Item level'],['Rounding','2 decimals']];for(var q=0;q<6;q++)WO[q]=b.slice();})();
 function cs(c,t){return '<span class="ch '+c+'">'+t+'</span>';}
-function it(s){for(var i=0;i<IT.length;i++)if(IT[i][0]===s)return IT[i];}
-function lp(x){return x[3]||Math.round(x[2]*(100-DISC)/100);}
-function amt(q){return q[1]*lp(it(q[0]));}
-function damt(q){return q[1]*it(q[0])[2];}
-function tot(){return Q.reduce(function(a,q){return a+amt(q);},0);}
-function dtot(){return Q.reduce(function(a,q){return a+damt(q);},0);}
-function f1(){return fb({lab:'Price list',id:'iq',v:'Framing Contractors',b:'b-ol',bt:'Open List',done:S.k>0?'Opened':''});}
-function qrows(so){return Q.map(function(q,i){var x=it(q[0]);return [mo(q[0]),x[1],mo(q[1]+' '+q[2]),mo(cc(x[2]),'mut'),mo(cc(lp(x))),'<span class="mono" id="a-'+i+'">'+cc(amt(q))+'</span>'].concat(so?[cs(q[3]==='Short'?'c-warn':'c-ok',q[3])]:[]).concat([{c:so&&q[3]==='Short'?'hot':''}]);});}
+function eff(p){return p[3]||Math.round(p[2]*0.9);}
+function ln(i){return QL[i][1]*eff(PL[i]);}
+function tot(){return QL.reduce(function(a,q,i){return a+ln(i);},0);}
+function qty(){return QL.reduce(function(a,q){return a+q[1];},0);}
+function stc(t){return cs(t==='Active'?'c-ok':'c-idle',t);}
+function sub(on,id){return '<div class="otabs">'+[['Sales orders',''],['Quotes','t-qt'],['Price lists','']].map(function(t){return t[1]&&t[0]!==on?'<button type="button" id="'+t[1]+'">'+t[0]+'</button>':'<span'+(t[0]===on?' class="on"':'')+'>'+t[0]+'</span>';}).join('')+'</div>';}
+function qrows(){return QL.map(function(q,i){return [mo(q[0])+' '+PL[i][1],'<span class="mono" id="q-'+i+'">'+q[1]+' '+q[2]+'</span>','<span class="mono" id="u-'+i+'">'+cc(eff(PL[i]))+'</span>',mo(cc(ln(i)))];});}
+function lines(order){var P=ph(),pl=kv([['Apply price list','Trade framers'],['Show price breaks','<span class="sw"></span>Off']]);
+ if(P)return vl([['Apply price list','Trade framers']].concat(QL.map(function(q,i){return [q[0],'<span id="q-'+i+'">'+q[1]+' '+q[2]+'</span> <small id="u-'+i+'">'+cc(eff(PL[i]))+'</small>'];}),[['Total','<b id="t-tot">'+cc(tot())+'</b>','tot']]));
+ return '<div class="cd"><div class="ct">'+(order?'Order details':'Details')+'<span class="mut">'+(order?'Draft':'Quote Q-1087')+'</span></div>'+pl+'</div>'+
+  tbl({t:'Items',sub:'Prices auto filled from the price list',g:'1fr 74px 74px 86px',head:['Item','Quantity','Unit price','Total'],rows:qrows().concat([['Total','<span class="mono" id="t-u">'+qty()+'</span>','','<span class="mono" id="t-tot">'+cc(tot())+'</span>',{c:'tot'}]])});}
 function render(){var P=ph(),h='',k=S.k;
  if(k===0){setNav({m:'sal',bc:['Sales','Price lists'],t:'Price lists',chip:null,scr:'Price lists'});
-  if(P)h=f1()+vl(OL.map(function(o){return [o[0],o[1]+'% off, '+o[2]+' customers'];}))+xw([]);
-  else h=f1()+tl([['Active lists','3'],['Customers on lists','16'],['Customers on no list','Default price'],['Changed this month','2']])+
-   tbl({t:'Other price lists',g:'1fr 1fr 80px 70px',head:['Price list','Rule','Customers','Status'],rows:OL.map(function(o){return [o[0],'Discount, '+o[1]+'% off default',mo(o[2]),cs('c-ok','Active')];})})+
-   kvc('How a line is priced',[['1. Item override on the customer’s list','Set price'],['2. The list rule','Discount or markup'],['3. No list or no rule','Default sales price']])+
-   tbl({t:'Recent changes',g:'70px 1fr 90px',head:['Date','Change','By'],rows:[[mo('Dec 1'),'Deck Builders: 8% off default',mo('A. Ruiz','mut')],[mo('Nov 24'),'Remodelers: 9 customers',mo('A. Ruiz','mut')],[mo('Nov 18'),'Framing Contractors: set price on PW-4812',mo('A. Ruiz','mut')],[mo('Nov 12'),'Remodelers: 6% off default',mo('A. Ruiz','mut')],[mo('Nov 5'),'Deck Builders created',mo('A. Ruiz','mut')]]});}
- else if(k<3){var cu=k===2;setNav({m:'sal',bc:['Sales',['Price lists','cb-pl'],'Framing Contractors'],t:'Framing Contractors',chip:['c-ok','Active'],scr:'Price list',back:P?1:0});
-  var sg=seg([['Items (5)','s-it'],['Customers (4)','s-cu']],cu?1:0);
-  if(P){h=sg+(cu?vl(CU.map(function(c){return [c[0],c[1]?'<button type="button" class="bt" id="b-oq">Open Quote</button>':'<span>Last order '+c[2]+'</span>',c[1]?'ok':''];})):vl(IT.map(function(x,i){return [x[0],'<s class="mut">'+cc(x[2])+'</s> <b id="lp-'+i+'">'+cc(lp(x))+'</b>',x[3]?'ok':''];}))+act('2 overrides, the rest 12% off default',''))+xw([]);}
-  else{h=tl([['Rule','12% off'],['Based on','Default price'],['Item overrides','2'],['Customers','4']])+sg;
-   if(cu)h+=tbl({t:'Customers on this list',sub:'A customer can sit on more than one list',g:'1fr 110px 90px 92px',head:['Customer','Other lists','Last order',''],rows:CU.map(function(c){return [c[0],c[0]==='Hollis Grant Builders'?'Deck Builders':'<span class="mut">None</span>',mo(c[2]),c[1]?'<button type="button" class="bt" id="b-oq">Open Quote</button>':'',{c:c[1]?'new':''}];})})+
-    act('Larkspur Framing Co has an open quote, Q-3318, priced from this list.','');
-   else h+=tbl({t:'Items',sub:'Overrides set a price; every other item takes 12% off its default sales price',g:'70px 1fr 74px 74px 90px',head:['SKU','Item','Default','List Price','Source'],rows:IT.map(function(x,i){return [mo(x[0]),x[1],mo(cc(x[2]),'mut'),'<span class="mono" id="lp-'+i+'">'+cc(lp(x))+'</span>',x[3]?cs('c-info','Override'):'<span class="mut">12% off</span>',{c:'new'}];})})+
-    act('Customers on this list see these prices on quotes and orders. Customers on no list pay the default sales price.','');}}
- else if(k===3){setNav({m:'sal',bc:['Sales',['Quotes','cb-q'],'Q-3318'],t:'Q-3318',chip:['c-info','Open'],scr:'Quote',back:1});
-  if(P)h=vl(Q.map(function(q,i){return [q[0],q[1]+' at '+cc(lp(it(q[0])))];}).concat([['Total','<s class="mut" id="q-d">'+cc(dtot())+'</s> <b id="q-t">'+cc(tot())+'</b>','tot']]))+act(cc(dtot()-tot())+' below default prices','')+act('','<button type="button" class="bt pri" id="b-cv">Convert to Order</button>')+xw([]);
-  else h='<div class="fs">'+[['Customer','Larkspur Framing Co'],['Price List','Framing Contractors'],['Ship To','418 Alder Ridge Rd'],['Valid Until','Dec 15']].map(function(x){return '<span><small>'+x[0]+'</small>'+x[1]+'</span>';}).join('')+'</div>'+
-   tl([['Lines','4'],['Total','<span id="q-t">'+cc(tot())+'</span>','hl'],['At default prices','<span id="q-d">'+cc(dtot())+'</span>'],['Below default','<span id="q-s">'+cc(dtot()-tot())+'</span>','ok']])+
-   tbl({t:'Lines',sub:'Priced from Framing Contractors',g:'64px 1fr 56px 60px 60px 76px',head:['SKU','Item','Qty','Default','Price','Amount'],rows:qrows(false).concat([['Total','','','','','<span class="mono" id="q-t2">'+cc(tot())+'</span>',{c:'tot'}]])})+
-   act('Every line took its price from the list: two set prices and 12% off the rest.','<button type="button" class="bt pri" id="b-cv">Convert to Order</button>');}
- else if(k===4){setNav({m:'sal',bc:['Sales',['Orders','cb-or'],'SO-21470'],t:'SO-21470',chip:['c-warn','Unfulfilled'],scr:'Sales order',back:1,pa:P?'':'<button type="button" class="lk" id="l-pr">Print Sales Order</button>'});
-  if(P)h=vl(Q.map(function(q,i){return [q[0],q[1]+' '+q[2]+' '+cs(q[3]==='Short'?'c-warn':'c-ok',q[3]),q[3]==='Short'?'hot':''];}).concat([['Total','<b id="s-t">'+cc(tot())+'</b>','tot']]))+act('','<button type="button" class="lk" id="l-pr">Print Sales Order</button>')+xw([]);
-  else h='<div class="fs">'+[['Customer','Larkspur Framing Co'],['Price List','Framing Contractors'],['From Quote','Q-3318'],['Customer PO #','LFC-1187'],['Ship By','Dec 11']].map(function(x){return '<span><small>'+x[0]+'</small>'+x[1]+'</span>';}).join('')+'</div>'+
-   tbl({t:'Lines',g:'60px 1fr 52px 54px 56px 72px 74px',head:['SKU','Item','Qty','Default','Price','Amount','Stock'],rows:qrows(true).concat([['Total','','','','','<span class="mono" id="s-t">'+cc(tot())+'</span>','',{c:'tot'}]])})+
-   act('Same prices as Q-3318. PW-4812 is 12 pcs short: 28 of 40 available.','')+
-   tbl({t:'History',g:'70px 1fr 90px',rows:[[mo('Dec 1'),'Quote Q-3318 created, price list Framing Contractors',mo('T. Lindqvist','mut')],[mo('Dec 8'),'Converted to SO-21470',mo('T. Lindqvist','mut'),{c:'new'}]]});}
- else{setNav({m:'sal',bc:['Sales',['Orders','cb-or'],'SO-21470','Print'],t:'Sales Order SO-21470',chip:['c-warn','Unfulfilled'],scr:'Print',back:1});
-  var dl=Q.map(function(q,i){var x=it(q[0]);return '<div class="dl"><span>'+q[1]+' '+q[2]+'</span><span>'+q[0]+', '+x[1]+'</span><span>'+cc(lp(x))+'</span><span id="p-'+i+'">'+cc(amt(q))+'</span></div>';}).join('');
-  if(P)h=vl(Q.map(function(q,i){return [q[0]+' <span class="mut">'+q[1]+' '+q[2]+'</span>','<span id="p-'+i+'">'+cc(amt(q))+'</span>'];}).concat([['Total','<b id="p-t">'+cc(tot())+'</b>','tot']]))+xw([]);
-  else h='<div class="doc"><div class="dh"><div><b>Tamarack Flats Lumber</b><span>Main yard</span></div><div class="r"><b>Sales Order SO-21470</b><span>Dec 8, from quote Q-3318</span></div></div>'+
-   '<div class="dh"><div><span>Bill To</span>Larkspur Framing Co</div><div><span>Ship To</span>418 Alder Ridge Rd</div><div class="r"><span>Customer PO #</span>LFC-1187</div></div>'+
-   '<div class="dl h"><span>Qty</span><span>Item</span><span>Unit Price</span><span>Amount</span></div>'+dl+
-   '<div class="dl t"><span></span><span>Total</span><span></span><span id="p-t">'+cc(tot())+'</span></div></div>'+
-   act('Printed at Framing Contractors prices, <b class="mono" id="p-s">'+cc(dtot()-tot())+'</b> below the default sales price.','','ok');}
+  if(P)h=vl(LS.slice(0,5).map(function(l,i){return [l[0]+' <span class="mut">'+l[2]+' items</span>',stc(l[1])+'<button type="button" class="bt"'+(i?'':' id="o-pl"')+'>Open</button>'];}))+xw([]);
+  else h=sub('Price lists')+'<div class="cd tb" style="--g:1fr 80px 90px 100px 56px"><div class="row h"><span>Name</span><span>Status</span><span>Item Count</span><span>Customer Count</span><span></span></div>'+
+   LS.map(function(l,i){return '<div class="row"><span>'+l[0]+'</span><span>'+stc(l[1])+'</span><span>'+mo(l[2])+'</span><span>'+mo(l[3])+'</span><span><button type="button" class="bt"'+(i?'':' id="o-pl"')+'>Open</button></span></div>';}).join('')+
+   '<div class="row" style="min-height:24px"><span class="mut" style="grid-column:1/-1;font-size:9px">1 to '+LS.length+' of '+LS.length+'</span></div></div>';}
+ else if(k===1||k===2){var c=k===2;setNav({m:'sal',bc:['Sales',['Price lists','cb-pl'],'Trade framers',c?'Customers':'Items'],t:'Trade framers',chip:['c-ok','Active'],scr:c?'Price list customers':'Price list',back:1});
+  var sg=seg([['Items','sg-it'],['Customers','sg-cu']],c?1:0);
+  if(P)h=(c?sub('Price lists','t-qt'):'')+sg+(c?vl(CU.map(function(n){return [n,''];}).concat([['Add customers','','','','b-ac']])):vl([['Adjust all','Discount, Percent, <b>10</b>']].concat(PL.map(function(p,i){return [p[0],'<small>'+cc(p[2])+'</small> <b id="e-'+i+'">'+cc(eff(p))+'</b>'+(p[3]?'<span class="ov">Override</span>':'')];}))))+xw([]);
+  else h=sub('Price lists','t-qt')+'<div class="hdr">'+sg+(c?'<button type="button" class="cbn">Add customers</button>':'')+'</div>'+
+   (c?tbl({t:'Customers',sub:'3 customers on this list',g:'1fr 90px',head:['Customer','Price list'],rows:CU.map(function(n){return [n,'Trade framers'];})})
+    :'<div class="cd"><div class="ct">Adjust all</div><div class="adj"><label>Rule<span class="ro">Discount</span></label><label>Type<span class="ro">Percent</span></label><label>Value<span class="ro" id="a-v">10</span></label></div></div>'+
+     tbl({t:'Items',sub:'4 items',g:'1fr 90px 120px',head:['Item','Default price','Updated price'],rows:PL.map(function(p,i){return [mo(p[0])+' '+p[1],'<span class="mono">'+cc(p[2])+'</span>','<span class="mono" id="e-'+i+'">'+cc(eff(p))+'</span>'+(p[3]?'<span class="ov">Manual override</span>':'')];})}))+
+   (c?kvc('Price list',[['Name','Trade framers'],['Status','Active'],['Rule','Discount, Percent, 10']]):'');}
+ else if(k===3){setNav({m:'sal',bc:['Sales','Quotes'],t:'Quotes',chip:null,scr:'Quotes'});
+  if(P)h=vl(QS.slice(0,5).map(function(q,i){return [q[0]+' <span class="mut">'+q[2].split(' ')[0]+'</span>',cs(q[3]==='Sent'?'c-info':'c-idle',q[3])+(i?'':'<button type="button" class="bt" id="o-q1">Open</button>')];}))+xw([]);
+  else h=sub('Quotes')+'<div class="cd tb" style="--g:60px 56px 1fr 66px 40px 84px 56px"><div class="ct">Open<span class="mut">Draft and sent quotes</span></div><div class="row h"><span>Quote</span><span>Date</span><span>Customer</span><span>Quote status</span><span>Items</span><span>Total</span><span></span></div>'+
+   QS.map(function(q,i){return '<div class="row"><span>'+mo(q[0])+'</span><span>'+mo(q[1])+'</span><span>'+q[2]+'</span><span>'+cs(q[3]==='Sent'?'c-info':'c-idle',q[3])+'</span><span>'+mo(q[4])+'</span><span>'+mo(cc(q[5]))+'</span><span><button type="button" class="bt"'+(i?'':' id="o-q1"')+'>Open</button></span></div>';}).join('')+'</div>';}
+ else if(k===4){setNav({m:'sal',bc:['Sales',['Quotes','cb-qs'],'Q-1087'],t:'Quote Q-1087',chip:['c-info','Sent'],scr:'Quote',back:1,pa:P?'':'<button type="button" class="bt pri" id="b-cv">Convert to Sales Order</button>'});
+  if(P)h=lines(0)+act('','<button type="button" class="bt pri" id="b-cv">Convert to Sales Order</button>')+xw([]);
+  else h='<div class="fs">'+[['Customer','Pinecrest Framing'],['Quote date','Dec 8'],['Expires on','Dec 22'],['Payment terms','Net 30']].map(function(x){return '<span><small>'+x[0]+'</small>'+x[1]+'</span>';}).join('')+'</div>'+lines(0);}
+ else{setNav({m:'sal',bc:['Sales',['Quotes','cb-qs'],'Sales order SO-30412'],t:'Sales order SO-30412',chip:['c-idle','Draft'],scr:'Sales order',back:1});
+  if(P)h=lines(1)+act('Converted from Q-1087. The quote is now Closed Won.','','ok')+xw([]);
+  else h='<div class="fs">'+[['Customer','Pinecrest Framing'],['Order date','Dec 8'],['Source quote','Q-1087, Closed Won'],['Payment terms','Net 30']].map(function(x){return '<span><small>'+x[0]+'</small>'+x[1]+'</span>';}).join('')+'</div>'+lines(1)+act('Q-1087 is now Closed Won. The order carries the list prices from the quote.','','ok');}
  if(P&&h.indexOf('class="xw')<0)h+=xw([]);
  $('pg').innerHTML=h;fitx();}
 function resetState(){S={k:0};render();}
 var CAPAT=function(hh){return ph()?{l:winEl.querySelector('.phd.hb')?36:8,t:6}:{l:14,t:visH()-hh-40};};
 var ST=[
-{id:'ol',target:function(){return $('b-ol');},prompt:'Open the contractor price list',where:'below',run:function(){S.k=1;render();},
- after:['A price list for framing contractors','12% off the default sales price, with set prices on studs and plywood.'],pc:'12% off, 2 set prices'},
-{id:'cu',target:function(){return $('s-cu');},prompt:'See who is on the list',where:'below',run:function(){S.k=2;render();},
- after:['Four customers on the list','Larkspur Framing Co has an open quote. Hollis Grant Builders is also on Deck Builders.'],pc:'4 customers, 1 open quote'},
-{id:'oq',target:function(){return $('b-oq');},prompt:'Open the contractor quote',where:function(){return ph()?'above':'below';},run:function(){S.k=3;render();},
- after:['The quote is priced from the list','948.00 + 816.64 + 1,460.00 + 237.60 = $3,462.24, against $4,027.60 at default prices.'],pc:'$3,462.24 at list prices'},
-{id:'cv',target:function(){return $('b-cv');},prompt:'Convert the quote',where:'above',run:function(){S.k=4;render();},
- after:['Same prices on the order','SO-21470 is Unfulfilled at $3,462.24. PW-4812 is 12 pcs short.'],pc:'SO-21470, $3,462.24'},
-{id:'pr',target:function(){return $('l-pr');},prompt:'Print the sales order',where:function(){return ph()?'above':'below';},run:function(){S.k=5;render();},
- after:['The order prints at contractor prices','4 lines at Framing Contractors prices, $565.36 below the default sales price.'],pc:'Printed, $565.36 below default'}];
+{id:'pl',target:function(){return $('o-pl');},prompt:'Open the price list',where:function(){return ph()?'above':'left';},run:function(){S.k=1;render();},
+ after:['10% off, with one item on its own price','Trade framers: 10% off the default price. OSB-716 keeps its own price of $12.25.'],pc:'10% off, one override'},
+{id:'cu',target:function(){return $('sg-cu');},prompt:'See who is on the list',where:'below',run:function(){S.k=2;render();},
+ after:['Three customers on the list','Pinecrest Framing, Alder Gate Builders and Marlow Roofing and Frame.'],pc:'3 customers'},
+{id:'qt',target:function(){return $('t-qt');},prompt:'Open Quotes',where:'below',run:function(){S.k=3;render();},
+ after:['Pinecrest has a quote out','Q-1087 for Pinecrest Framing is Sent, total $4,181.44.'],pc:'Q-1087, $4,181.44'},
+{id:'q1',target:function(){return $('o-q1');},prompt:'Open the quote',where:function(){return ph()?'above':'left';},run:function(){S.k=4;render();},
+ after:['The quote is priced from the list','Trade framers is applied: 180 x $10.26 + 96 x $14.04 + 40 x $12.25 + 60 x $8.28 = $4,181.44.'],pc:'$4,181.44 from the list'},
+{id:'cv',target:function(){return $('b-cv');},prompt:'Convert to a sales order',where:function(){return ph()?'above':'below';},run:function(){S.k=5;render();},
+ after:['The order keeps the list prices','SO-30412 is a Draft with the same four lines and the same $4,181.44.'],pc:'SO-30412 Draft, $4,181.44'}];
 ST.forEach(function(s){['prompt','where'].forEach(function(k){if(typeof s[k]==='function'){var f=s[k];Object.defineProperty(s,k,{get:f});}});});
 '''

@@ -1,141 +1,144 @@
-"""Every number the lumber distributor cards show, asserted in Python before a card is built (build.py and the tests
-import this module). The cards compute the same numbers in JavaScript from the same data; the tests then read them
-back off the screen. All names, items and quantities are invented sample data for Tamarack Flats Lumber.
-Units: card 1 is in pcs only. Card 2 uses each item's stock unit (pcs or ea). Nothing converts between units."""
+"""Every number the four lumber distributor cards show, asserted in Python before a card is built (build.py and the tests
+import this module). The cards compute the same numbers in JavaScript from the same data; the tests then read them back
+off the screen. All names, items and quantities are invented sample data for Cedar Ridge Building Supply.
+Units: card 1 is in pcs only. Card 2 prices are per each (pcs or ea). Card 3 shows board feet (bf) on the purchase side
+only (PO, vendor item, receiving dialog); stock, labels and cost per UoM are in pcs. Card 4 uses each item's stock unit.
+Nothing on a sales screen converts between units and nothing is cut to length."""
 from decimal import Decimal as D
 
-# ---- card 1: receive a mill shipment bundle by bundle (PO-5530) ----
-# PO lines: SKU, ordered pcs, pcs per bundle, on hand before
-PO = [('DL-2408', 832, 208, 312), ('DL-2616', 384, 128, 96)]
-ORDERED = sum(x[1] for x in PO)
-assert ORDERED == 1216                                   # 832 + 384
-assert PO[0][1] == 4 * PO[0][2] and PO[1][1] == 3 * PO[1][2]   # 4 x 208 and 3 x 128
-# the bundles on the truck, in receiving order: mill tag (the lot), SKU, pcs, bin, the label Sutton assigns
-BUNDLES = [('OB-71842', 'DL-2408', 208, 'Bay A3', 'LB-40211'), ('OB-71843', 'DL-2408', 208, 'Bay A3', 'LB-40212'),
-           ('OB-71844', 'DL-2408', 208, 'Bay A4', 'LB-40213'), ('OB-71845', 'DL-2408', 208, 'Bay A4', 'LB-40214'),
-           ('OB-71901', 'DL-2616', 128, 'Bay C1', 'LB-40215'), ('OB-71902', 'DL-2616', 128, 'Bay C1', 'LB-40216')]
-assert len(BUNDLES) == 6 and len({b[0] for b in BUNDLES}) == 6 and len({b[4] for b in BUNDLES}) == 6
-ON_TRUCK = sum(b[2] for b in BUNDLES)
-assert ON_TRUCK == 1088                                  # 208 + 208 + 208 + 208 + 128 + 128
-FIRST = BUNDLES[0][2]
-assert FIRST == 208
-assert PO[0][3] + FIRST == 520                           # DL-2408 on hand 312 + 208
-REST = BUNDLES[1:]
-assert len(REST) == 5
-REST_2408 = sum(b[2] for b in REST if b[1] == 'DL-2408')
-REST_2616 = sum(b[2] for b in REST if b[1] == 'DL-2616')
-assert REST_2408 == 624 and REST_2616 == 256 and REST_2408 + REST_2616 == 880   # 624 + 256 = 880
-assert FIRST + 880 == ON_TRUCK                           # 208 + 880 = 1,088
-RCV = {sku: sum(b[2] for b in BUNDLES if b[1] == sku) for sku, *_ in PO}
-assert RCV == {'DL-2408': 832, 'DL-2616': 256}           # 832 of 832, 256 of 384
-OPEN = ORDERED - ON_TRUCK
-assert OPEN == 128 == PO[1][1] - RCV['DL-2616'] == PO[1][2]   # one DL-2616 bundle did not ship
-ON_HAND = {sku: oh + RCV[sku] for sku, _, _, oh in PO}
-assert ON_HAND == {'DL-2408': 1144, 'DL-2616': 352}      # 312 + 832, 96 + 256
-# stock already in the yard before the truck, oldest first: label, lot, SKU, pcs, bin, received
-EXISTING = [('LB-39977', 'OB-70511', 'DL-2408', 104, 'Bay A3', 'Nov 21'), ('LB-39981', 'OB-70512', 'DL-2408', 208, 'Bay A4', 'Nov 21'),
-            ('LB-39990', 'OB-70620', 'DL-2616', 96, 'Bay C1', 'Nov 24')]
-for sku, _, _, oh in PO:
-    assert sum(e[3] for e in EXISTING if e[2] == sku) == oh    # 104 + 208 = 312, 96
-BAYS = sorted({b[3] for b in BUNDLES})
-assert BAYS == ['Bay A3', 'Bay A4', 'Bay C1']
+# ---- card 1: receive a mill shipment bundle by bundle (RCV-2043, PO-6120) ----
+C1_LINES = [('SP-2X4-08', '2x4 x 8 ft stud', 600), ('SP-2X10-16', '2x10 x 16 ft', 240)]
+C1_ORDERED = sum(x[2] for x in C1_LINES)
+assert C1_ORDERED == 840                                  # 600 + 240
+# bundles received on the first line: lot (the mill's bundle tag), pcs, bin, label
+C1_BUNDLES = [('NS-30417', 150, 'Bay C2', 50211), ('NS-30418', 150, 'Bay C3', 50212)]
+assert len({b[0] for b in C1_BUNDLES}) == 2 and len({b[3] for b in C1_BUNDLES}) == 2
+C1_AFTER1 = C1_BUNDLES[0][1]
+C1_AFTER2 = C1_BUNDLES[0][1] + C1_BUNDLES[1][1]
+assert C1_AFTER1 == 150 and C1_AFTER2 == 300              # 150, then 150 + 150
+C1_OPEN = C1_LINES[0][2] - C1_AFTER2
+assert C1_OPEN == 300                                     # 600 - 300 pcs still on the line
+assert C1_LINES[1][2] - 0 == 240                          # SP-2X10-16 untouched: 0 of 240
+# receiving tickets on the start list: ticket, PO, vendor, items, received %, fulfillment status
+C1_LIST = [('RCV-2043', 'PO-6120', 'Northfork Sawmill', 2, 0, 'Shipped'), ('RCV-2044', 'PO-6126', 'Alder Gate Millwork', 3, 0, 'Awaiting shipment'),
+           ('RCV-2046', 'PO-6131', 'Northfork Sawmill', 1, 0, 'Awaiting shipment'), ('RCV-2047', 'PO-6133', 'Harlan Creek Mill', 2, 0, 'Awaiting shipment')]
+assert C1_LIST[0][3] == len(C1_LINES)
 
-# ---- card 2: contractor and trade price lists (Framing Contractors, Q-3318, SO-21470) ----
-DISC = D('0.12')                                         # the list: 12% off the default sales price
-# items on the list: SKU, default sales price, override (set price) or None
-ITEMS = [('DL-2408', D('4.79'), D('3.95')), ('DL-2616', D('14.50'), None), ('DL-21012', D('19.00'), None),
-         ('PW-4812', D('42.00'), D('36.50')), ('JH-210', D('2.25'), None)]
+# ---- card 2: contractor and trade price lists (Trade framers, Q-1087, SO-30412) ----
+DISC = D('0.10')                                          # Adjust all: Discount, Percent, 10
+# items on the list: SKU, name, default price, manual override or None
+C2_ITEMS = [('SP-2X6-12', '2x6 x 12 ft', D('11.40'), None), ('SP-2X8-12', '2x8 x 12 ft', D('15.60'), None),
+            ('OSB-716', '7/16 in OSB panel, 4 x 8 ft', D('13.80'), D('12.25')), ('TR-CED-08', 'Trim board, 1x4 x 8 ft', D('9.20'), None)]
 
 
-def list_price(default, override):
+def eff(default, override):
     return override if override is not None else (default * (1 - DISC)).quantize(D('0.01'))
 
 
-PRICE = {s: list_price(d, o) for s, d, o in ITEMS}
-DEFAULT = {s: d for s, d, _ in ITEMS}
-assert PRICE == {'DL-2408': D('3.95'), 'DL-2616': D('12.76'), 'DL-21012': D('16.72'), 'PW-4812': D('36.50'), 'JH-210': D('1.98')}
-for s, d, o in ITEMS:                                    # the 12% prices are exact, no rounding hidden on screen
+C2_PRICE = {s: eff(d, o) for s, _, d, o in C2_ITEMS}
+assert C2_PRICE == {'SP-2X6-12': D('10.26'), 'SP-2X8-12': D('14.04'), 'OSB-716': D('12.25'), 'TR-CED-08': D('8.28')}
+for s, _, d, o in C2_ITEMS:                               # the 10% prices are exact, no rounding hidden on screen
     if o is None:
-        assert d * (1 - DISC) == PRICE[s]
-assert sum(1 for _, _, o in ITEMS if o is not None) == 2
-CUSTOMERS = ['Larkspur Framing Co', 'Bramble Creek Homes', 'Northgate Framing', 'Hollis Grant Builders']
-assert len(CUSTOMERS) == 4
-# quote Q-3318 for Larkspur Framing Co: SKU, qty, unit
-QUOTE = [('DL-2408', 240, 'pcs'), ('DL-2616', 64, 'pcs'), ('PW-4812', 40, 'pcs'), ('JH-210', 120, 'ea')]
-AMT = [q * PRICE[s] for s, q, _ in QUOTE]
-assert AMT == [D('948.00'), D('816.64'), D('1460.00'), D('237.60')]
-TOTAL = sum(AMT)
-assert TOTAL == D('3462.24')                             # 948.00 + 816.64 + 1,460.00 + 237.60
-DAMT = [q * DEFAULT[s] for s, q, _ in QUOTE]
-assert DAMT == [D('1149.60'), D('928.00'), D('1680.00'), D('270.00')]
-DTOTAL = sum(DAMT)
-assert DTOTAL == D('4027.60')                            # 1,149.60 + 928.00 + 1,680.00 + 270.00
-SAVED = DTOTAL - TOTAL
-assert SAVED == D('565.36')
-QTY = sum(q for _, q, _ in QUOTE)
-assert QTY == 464                                        # 240 + 64 + 40 + 120
-# stock on the sales order: PW-4812 needs 40, 28 available, so it is Short
-PW_AVAIL = 28
-assert PW_AVAIL < QUOTE[2][1] and QUOTE[2][1] - PW_AVAIL == 12
-# card 1 and card 2 agree on stock: after the receipt DL-2408 has 1,144 on hand and DL-2616 352, both cover the quote
-assert ON_HAND['DL-2408'] >= QUOTE[0][1] and ON_HAND['DL-2616'] >= QUOTE[1][1]
-# the other price lists on the start screen: name, % off default, customers
-LISTS = [('Framing Contractors', 12, len(CUSTOMERS)), ('Remodelers', 6, 9), ('Deck Builders', 8, 3)]
-assert sum(x[2] for x in LISTS) == 16 and len(LISTS) == 3   # 4 + 9 + 3 customers on 3 lists
+        assert d * D('0.90') == C2_PRICE[s]
+assert D('11.40') * D('0.90') == D('10.26') and D('15.60') * D('0.90') == D('14.04') and D('9.20') * D('0.90') == D('8.28')
+assert D('13.80') * D('0.90') == D('12.42') != C2_PRICE['OSB-716']   # the override beats the 10% rule
+# the quote lines: SKU, quantity, unit
+C2_Q = [('SP-2X6-12', 180, 'pcs'), ('SP-2X8-12', 96, 'pcs'), ('OSB-716', 40, 'ea'), ('TR-CED-08', 60, 'pcs')]
+C2_LINES = [q * C2_PRICE[s] for s, q, _ in C2_Q]
+assert C2_LINES == [D('1846.80'), D('1347.84'), D('490.00'), D('496.80')]   # 180 x 10.26, 96 x 14.04, 40 x 12.25, 60 x 8.28
+C2_TOTAL = sum(C2_LINES)
+assert C2_TOTAL == D('4181.44')                           # 1,846.80 + 1,347.84 + 490.00 + 496.80
+assert sum(q for _, q, _ in C2_Q) == 376                  # 180 + 96 + 40 + 60
+# internal check, not on screen: at default prices the same lines are 4,653.60
+C2_DEFAULT = sum(q * d for (s, q, _), (_, _, d, _o) in zip(C2_Q, C2_ITEMS))
+assert C2_DEFAULT == D('4653.60') and C2_DEFAULT - C2_TOTAL == D('472.16')
+# price lists table: name, status, item count, customer count
+C2_LISTS = [('Trade framers', 'Active', 4, 3), ('Deck builders', 'Active', 6, 2), ('Remodelers', 'Inactive', 3, 0),
+            ('Roofing crews', 'Active', 5, 2), ('Cabinet shops', 'Inactive', 2, 0), ('Siding crews', 'Active', 4, 1),
+            ('Fence builders', 'Active', 3, 2), ('Insulation installers', 'Active', 2, 1), ('Window installers', 'Inactive', 3, 0),
+            ('Property managers', 'Active', 8, 4), ('Landscapers', 'Active', 5, 3), ('Masonry crews', 'Active', 3, 1)]
+assert C2_LISTS[0][2] == len(C2_ITEMS)
+# quotes on the Open tab: quote, date, customer, status, items, total (only Q-1087 is opened)
+C2_QUOTES = [('Q-1087', 'Dec 8', 'Pinecrest Framing', 'Sent', 4, C2_TOTAL), ('Q-1088', 'Dec 8', 'Alder Gate Builders', 'Draft', 2, D('1284.50')),
+             ('Q-1085', 'Dec 5', 'Marlow Roofing and Frame', 'Sent', 3, D('2760.00')), ('Q-1084', 'Dec 5', 'Fernhill Decks', 'Sent', 5, D('3412.75')),
+             ('Q-1083', 'Dec 4', 'Brookline Remodeling', 'Draft', 1, D('618.20')), ('Q-1081', 'Dec 3', 'Northgate Cabinets', 'Sent', 2, D('942.00')),
+             ('Q-1079', 'Dec 2', 'Stoneway Fence', 'Sent', 3, D('1875.30')), ('Q-1078', 'Dec 2', 'Larkspur Property Group', 'Draft', 6, D('5120.00')),
+             ('Q-1076', 'Dec 1', 'Ridgeview Siding', 'Sent', 2, D('1390.40')), ('Q-1074', 'Nov 30', 'Hollis Landscaping', 'Sent', 4, D('2205.60'))]
+assert C2_QUOTES[0][5] == D('4181.44') and C2_QUOTES[0][4] == len(C2_Q) == 4
+C2_CUSTOMERS = ['Pinecrest Framing', 'Alder Gate Builders', 'Marlow Roofing and Frame']
+assert C2_LISTS[0][3] == len(C2_CUSTOMERS) == 3
 
-# ---- card 3: buy in board feet, receive as pieces (PO-5541). Purchase side only: the vendor item's purchase UoM (bf)
-# converts to the stock UoM (pcs) at receiving. Nothing on the sales side. ----
-BF_PER_PC = {'DL-2616': 16, 'DL-2812': 16}               # 2 x 6 x 16 / 12 = 16; 2 x 8 x 12 / 12 = 16
-assert 2 * 6 * 16 // 12 == 16 and 2 * 8 * 12 // 12 == 16 and (2 * 6 * 16) % 12 == 0 and (2 * 8 * 12) % 12 == 0
-# PO lines: SKU, bf ordered, price per bf, on hand before (pcs)
-PO3 = [('DL-2616', 4096, D('0.88'), ON_HAND['DL-2616']), ('DL-2812', 3072, D('0.94'), 64)]
-PO3_AMT = [bf * p for _, bf, p, _ in PO3]
-assert PO3_AMT == [D('3604.48'), D('2887.68')]
-PO3_TOTAL = sum(PO3_AMT)
-assert PO3_TOTAL == D('6492.16')                         # 3,604.48 + 2,887.68
-PO3_BF = sum(x[1] for x in PO3)
-assert PO3_BF == 7168                                    # 4,096 + 3,072
-PO3_PCS = {s: bf // BF_PER_PC[s] for s, bf, _, _ in PO3}
-assert all(bf % BF_PER_PC[s] == 0 for s, bf, _, _ in PO3)
-assert PO3_PCS == {'DL-2616': 256, 'DL-2812': 192} and sum(PO3_PCS.values()) == 448
-# bundles: tag (lot), SKU, bf, pcs, bin, label
-B3 = [('OB-72210', 'DL-2616', 2048, 128, 'Bay C1', 'LB-40231'), ('OB-72211', 'DL-2616', 2048, 128, 'Bay C1', 'LB-40232'),
-      ('OB-72230', 'DL-2812', 1536, 96, 'Bay C2', 'LB-40233'), ('OB-72231', 'DL-2812', 1536, 96, 'Bay C2', 'LB-40234')]
-for t, s, bf, pc, _, _ in B3:
-    assert bf == pc * BF_PER_PC[s]                       # 2,048 bf = 128 pcs, 1,536 bf = 96 pcs
-assert sum(b[2] for b in B3) == PO3_BF and sum(b[3] for b in B3) == 448
-COST_PC = {s: p * BF_PER_PC[s] for s, _, p, _ in PO3}    # cost per stock unit = PO price per bf x conversion
-assert COST_PC == {'DL-2616': D('14.08'), 'DL-2812': D('15.04')}
-assert COST_PC['DL-2616'] * 256 + COST_PC['DL-2812'] * 192 == PO3_TOTAL   # the receipt carries the whole PO value
-OH3 = {s: oh + PO3_PCS[s] for s, _, _, oh in PO3}
-assert OH3 == {'DL-2616': 608, 'DL-2812': 256}           # 352 + 256, 64 + 192
-# DL-2616 labels on the item screen, oldest first: card 1's three plus the two new ones
-DL2616_LABELS = [('LB-39990', 96, 'Nov 24'), ('LB-40215', 128, 'Dec 8'), ('LB-40216', 128, 'Dec 8'), ('LB-40231', 128, 'Dec 10'), ('LB-40232', 128, 'Dec 10')]
-assert sum(x[1] for x in DL2616_LABELS) == OH3['DL-2616']
+# ---- card 3: buy in board feet, receive as pieces (RCV-2051, PO-6144) ----
+# line: SKU, name, vendor SKU, thickness in, width in, length ft, expected bf, price per bf, received bf, lot, bin, label
+C3 = [('SP-2X10-12', '2x10 x 12 ft', 'HC-2102', 2, 10, 12, 6000, D('0.72'), 2000, 'HC-5521', 'Bay D1', 50231),
+      ('SP-2X12-16', '2x12 x 16 ft', 'HC-2124', 2, 12, 16, 6400, D('0.81'), 1600, 'HC-5522', 'Bay D2', 50232)]
+C3_BFPC = [t * w * l // 12 for _, _, _, t, w, l, *_ in C3]
+for _, _, _, t, w, l, *_ in C3:
+    assert t * w * l % 12 == 0
+assert C3_BFPC == [20, 32]                                # 2 x 10 x 12 / 12 = 20 bf, 2 x 12 x 16 / 12 = 32 bf
+C3_PCS = [x[8] // r for x, r in zip(C3, C3_BFPC)]
+for x, r in zip(C3, C3_BFPC):
+    assert x[8] % r == 0
+assert C3_PCS == [100, 50]                                # 2,000 / 20 and 1,600 / 32
+C3_FULL = [x[6] // r for x, r in zip(C3, C3_BFPC)]
+assert C3_FULL == [300, 200]                              # 6,000 / 20 and 6,400 / 32 if fully received
+C3_COST = [x[7] * r for x, r in zip(C3, C3_BFPC)]
+assert C3_COST == [D('14.40'), D('25.92')]                # 0.72 x 20 and 0.81 x 32 per piece
+assert C3_PCS[0] * C3_COST[0] == D('1440.00') == C3[0][8] * C3[0][7]    # 100 x 14.40 = 2,000 x 0.72
+assert C3_PCS[1] * C3_COST[1] == D('1296.00') == C3[1][8] * C3[1][7]    # 50 x 25.92 = 1,600 x 0.81
+# internal check, not on screen: the PO
+assert C3[0][6] * C3[0][7] == D('4320.00') and C3[1][6] * C3[1][7] == D('5184.00')
+assert C3[0][6] * C3[0][7] + C3[1][6] * C3[1][7] == D('9504.00') and C3[0][6] + C3[1][6] == 12400
+# older labels already in stock on the Serialized list: label, SKU, pcs, cost per piece, bin
+C3_OLD = [(49872, 'SP-2X10-12', 60, D('14.40'), 'Bay D1'), (49910, 'SP-2X12-16', 40, D('25.92'), 'Bay D2')]
 
-# ---- card 4: a deck package made from yard stock (SO-21488, MO-3307). Core: a Make and Sell item with a BOM, an MO that
-# picks components from labels oldest first, and output booked as a new label. No cutting. ----
-PKG_QTY = 2
-# BOM per package: SKU, qty, unit, standard cost
-BOM4 = [('DL-2616', 13, 'pcs', D('9.80')), ('DL-21012', 4, 'pcs', D('13.25')), ('DB-5612', 34, 'pcs', D('11.40')),
-        ('JH-26', 26, 'ea', D('0.95')), ('SC-3', 4, 'ea', D('21.50'))]
-LINE4 = [q * c for _, q, _, c in BOM4]
-assert LINE4 == [D('127.40'), D('53.00'), D('387.60'), D('24.70'), D('86.00')]
-ROLLED = sum(LINE4)
-assert ROLLED == D('678.70')                             # 127.40 + 53.00 + 387.60 + 24.70 + 86.00
-assert ROLLED * PKG_QTY == D('1357.40')
-NEED4 = {s: q * PKG_QTY for s, q, _, _ in BOM4}
-assert NEED4 == {'DL-2616': 26, 'DL-21012': 8, 'DB-5612': 68, 'JH-26': 52, 'SC-3': 8}
-# picks, oldest label first: label, SKU, qty picked, label qty, bin, received
-PICKS4 = [('LB-39990', 'DL-2616', 26, 96, 'Bay C1', 'Nov 24'), ('LB-40102', 'DL-21012', 8, 48, 'Bay B2', 'Dec 1'),
-          ('LB-39952', 'DB-5612', 40, 40, 'Bay D1', 'Nov 14'), ('LB-40118', 'DB-5612', 28, 120, 'Bay D1', 'Dec 2'),
-          ('LB-40077', 'JH-26', 52, 200, 'Shelf H3', 'Nov 30'), ('LB-40050', 'SC-3', 8, 36, 'Shelf H4', 'Nov 28')]
-assert len(PICKS4) == 6
-for s, n in NEED4.items():
-    assert sum(p[2] for p in PICKS4 if p[1] == s) == n
-assert 40 + 28 == 68 and PICKS4[2][2] == PICKS4[2][3]   # the oldest deck board label is used up first
-assert all(p[2] <= p[3] for p in PICKS4)
-# available on the planning screen (all labels of the item); DL-2616 is card 1's 352
-AVAIL4 = {'DL-2616': ON_HAND['DL-2616'], 'DL-21012': 48, 'DB-5612': 160, 'JH-26': 200, 'SC-3': 36}
-assert AVAIL4['DB-5612'] == 40 + 120
-assert all(AVAIL4[s] >= n for s, n in NEED4.items())
+# ---- card 4: pre-framed wall panel made from yard stock (SO-30451, MO 4172) ----
+# BOM per panel: SKU, name, qty per panel, unit, unit cost, picks (label, qty) oldest first
+C4_BOM = [('ST-9258', 'Stud, 2x4 x 92 5/8 in', 9, 'pcs', D('3.60'), [(48110, 24), (48265, 12)]),
+          ('PL-2X4-10', 'Plate, 2x4 x 10 ft', 3, 'pcs', D('6.40'), [(48140, 12)]),
+          ('SH-716-48', 'Sheathing, 7/16 in OSB, 4 x 8 ft', 3, 'pcs', D('13.10'), [(48190, 12)]),
+          ('FN-3IN', 'Framing nails, 3 in', 2, 'lb', D('2.20'), [(48205, 8)])]
+C4_QTY = 4
+C4_NEED = [b[2] * C4_QTY for b in C4_BOM]
+assert C4_NEED == [36, 12, 12, 8]                         # 9 x 4, 3 x 4, 3 x 4, 2 x 4
+for b, n in zip(C4_BOM, C4_NEED):
+    assert sum(q for _, q in b[5]) == n
+assert 24 + 12 == 36                                      # ST-9258 FIFO: label 48110 (oldest) 24, then label 48265 12
+C4_PER_PANEL = sum(b[2] * b[4] for b in C4_BOM)
+assert [b[2] * b[4] for b in C4_BOM] == [D('32.40'), D('19.20'), D('39.30'), D('4.40')]
+assert C4_PER_PANEL == D('95.30')                         # 32.40 + 19.20 + 39.30 + 4.40
+C4_COSTS = [n * b[4] for b, n in zip(C4_BOM, C4_NEED)]
+assert C4_COSTS == [D('129.60'), D('76.80'), D('157.20'), D('17.60')]
+C4_MATERIAL = sum(C4_COSTS)
+assert C4_MATERIAL == D('381.20') == C4_QTY * C4_PER_PANEL   # 129.60 + 76.80 + 157.20 + 17.60 = 4 x 95.30
+C4_ONHAND_BEFORE = 0                                      # Unavailable: 0 on hand of 4 ordered
+C4_LABEL = 51240
+# order items start list: order, customer, status, item, qty, ship by, availability
+C4_ROWS = [('SO-30451', 'Ridgeline Homes', 'Unfulfilled', 'WP-8X10', 'Wall panel, 8 x 10 ft', 4, 'Jan 12', 'Unavailable'),
+           ('SO-30447', 'Alder Gate Builders', 'Unfulfilled', 'SP-2X6-12', '2x6 x 12 ft', 120, 'Jan 8', 'Fully available'),
+           ('SO-30449', 'Pinecrest Framing', 'Unfulfilled', 'SH-716-48', 'Sheathing, 7/16 in OSB, 4 x 8 ft', 60, 'Jan 9', 'Partially available'),
+           ('SO-30453', 'Marlow Roofing and Frame', 'Unfulfilled', 'TR-CED-08', 'Trim board, 1x4 x 8 ft', 80, 'Jan 14', 'Fully available')]
+assert C4_ROWS[0][5] == C4_QTY
+
+# labels in stock for each BOM item, oldest first: label, qty left (the FIFO picks above take from the front)
+C4_STOCK = {'ST-9258': [(48110, 24), (48265, 60)], 'PL-2X4-10': [(48140, 40)], 'SH-716-48': [(48190, 30)], 'FN-3IN': [(48205, 25)]}
+C4_AVAIL = {k: sum(q for _, q in v) for k, v in C4_STOCK.items()}
+assert C4_AVAIL == {'ST-9258': 84, 'PL-2X4-10': 40, 'SH-716-48': 30, 'FN-3IN': 25}   # 24 + 60 = 84
+for b, n in zip(C4_BOM, C4_NEED):
+    assert C4_AVAIL[b[0]] >= n                            # every component is on hand for 4 panels
+    # picks follow the label order and take the oldest label empty first
+    labels = [l for l, _ in C4_STOCK[b[0]]]
+    assert [l for l, _ in b[5]] == labels[:len(b[5])]
+    for (l, q), (_, have) in zip(b[5][:-1], C4_STOCK[b[0]]):
+        assert q == have                                   # all but the last pick empty their label (ST-9258: 24 of 24)
+assert C4_STOCK['ST-9258'][0][1] == C4_BOM[0][5][0][1] == 24
+# more order items on the start list (fill): order, customer, status, SKU, name, qty, ship by, availability
+C4_ROWS += [('SO-30455', 'Brookline Remodeling', 'Unfulfilled', 'OSB-716', '7/16 in OSB panel, 4 x 8 ft', 48, 'Jan 14', 'Fully available'),
+            ('SO-30456', 'Stoneway Fence', 'Unfulfilled', 'SP-2X8-12', '2x8 x 12 ft', 200, 'Jan 15', 'Partially available'),
+            ('SO-30458', 'Hollis Landscaping', 'Unfulfilled', 'SP-2X6-12', '2x6 x 12 ft', 90, 'Jan 15', 'Fully available'),
+            ('SO-30460', 'Larkspur Property Group', 'Unfulfilled', 'TR-CED-08', 'Trim board, 1x4 x 8 ft', 150, 'Jan 16', 'Fully available'),
+            ('SO-30461', 'Fernhill Decks', 'Unfulfilled', 'SH-716-48', 'Sheathing, 7/16 in OSB, 4 x 8 ft', 36, 'Jan 16', 'Unavailable'),
+            ('SO-30463', 'Ridgeview Siding', 'Unfulfilled', 'SP-2X4-08', '2x4 x 8 ft stud', 300, 'Jan 17', 'Fully available'),
+            ('SO-30464', 'Northgate Cabinets', 'Unfulfilled', 'OSB-716', '7/16 in OSB panel, 4 x 8 ft', 24, 'Jan 17', 'Fully available'),
+            ('SO-30466', 'Pinecrest Framing', 'Unfulfilled', 'SP-2X6-12', '2x6 x 12 ft', 160, 'Jan 18', 'Partially available')]
+assert len(C4_ROWS) == 12 and len({r[0] for r in C4_ROWS}) == 12
