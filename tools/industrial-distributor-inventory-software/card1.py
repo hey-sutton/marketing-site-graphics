@@ -1,100 +1,98 @@
-"""Industrial supply distributors card 1: The customer's part number finds your item. A customer sends one more line by
-their own part number; it is an alias item that maps to the one bearing you stock, the stocked item lists every number
-that points to it, and the order picks through the stocked item, inside the app shell.
-Start: SO-20614, Unfulfilled, the field prefilled with RPC-88140 (read only). Walkthrough: Add Line (RPC-88140, alias of
-BRG-6204, 40 at $8.65 = $346.00, 136 available; 4 lines, 170 units, $667.60), open BRG-6204 (96 + 52 + 12 = 160 on hand,
-24 + 40 = 64 committed, 96 available, 3 aliases), Open SO-20614 (4 of 4 lines In Stock), Fulfill (the pick is prefilled,
-RPC-88140 picks BRG-6204 from A-12), Pick All (4) (100 + 6 + 24 + 40 = 170 units). Sums in numbers_check.py."""
-SUMMARY = 'The customer\'s part number finds your item (an alias item maps a customer part number to the one bearing you stock, the stocked item lists every number that points to it, and the order picks through the stocked item)'
-ARIA = 'Interactive product screen: add a line by the customer\'s part number RPC-88140, open the stocked bearing BRG-6204 and its three aliases, go back to the order, then fulfill it and pick all four lines'
-STEPS = 5
-STUDIO = dict(lede='A typical cross reference from a customer\'s part number to your stocked item, built on your Sutton data with Studio. Want it different? Describe the change.',
-              examples=['Customer part # on the packing slip', 'Interchange lookup report', 'Alias import from a price file', 'Duplicate number warning'],
-              built_on='Items, alias items, sales orders and picks', change='Adds the field, check or report you describe')
-STORY = [('Sales order', 'sal', 'field button', 'top'), ('Sales order', 'sal', 'link', 'center'),
-         ('Item', 'inv', 'row button', 'lower right'), ('Sales order', 'sal', 'primary button', 'bottom right'),
-         ('Pick', 'shp', 'primary button', 'bottom')]
+"""Industrial supply distributors card 1: Sell by the customer's or a competitor's part number, ship from the one item you
+stock. Alias items map each number to one stocked item; a sales order is built by their numbers with Add items and the
+Shipping Pick tab picks it from the stocked item with Auto pick, inside the app shell.
+Start: Inventory, Items, Alias items tab (CRM-6205 and 6205-2RSH both list BRG-6205-2RS, CRM-B52 lists BLT-B52).
+Walkthrough: open BRG-6205-2RS (120 + 90 = 210 in stock, Item aliases (2)), Add items on the draft SO-30418 (Search items
+with CRM- ticked: Add items (2)), Add items (2) (60 x 7.40 = 444.00, 12 x 18.90 = 226.80, 72 units, $670.80), Save as
+unfulfilled, Open in shipping (Pick tab: 210 in stock, 40 in stock, 60 and 12 left to pick), Auto pick (60 from A-12, 12 from
+D-03, 72 units). Sums in numbers_check.py."""
+SUMMARY = 'Sell by their part number, ship from the one item you stock (an alias item points each customer or interchange number at your stocked item, and the order picks from that item)'
+ARIA = 'Interactive product screen: open the stocked bearing BRG-6205-2RS and its two aliases, add two lines to a sales order by the customer\'s part numbers, save it, open it in shipping and Auto pick 72 units from the stocked items'
+STEPS = 6
+STUDIO = dict(lede='A typical cross reference from their numbers to your stocked items, built on your Sutton data with Studio. Want it different? Describe the change.',
+              examples=['Cross reference import from a price file', 'Duplicate number warning', 'Superseded number note', 'Customer number on the pick ticket'],
+              built_on='Alias items, sales orders and picks', change='Adds the field, check or report you describe')
+STORY = [('Item', 'inv', 'link', 'center'), ('Search items', 'sal', 'header button', 'top right'), ('Sales order', 'sal', 'modal button', 'bottom right'),
+         ('Sales order', 'sal', 'primary button', 'bottom right'), ('Pick', 'shp', 'menu item', 'top right'), ('Pick', 'shp', 'header button', 'top right')]
 
 CSS = (
- '.tb .row .bt{padding:3px 9px;font-size:9.6px}.lk{border:0;background:none;padding:1px 3px;font:inherit;font-family:var(--mn);font-size:9.8px;color:#1E3A8A;text-decoration:underline;text-underline-offset:2px;cursor:pointer;border-radius:4px}.lk:hover,.lk.fakehover{background:#E8EEFC}'
+ '.otabs,.mt{display:flex;gap:14px;padding:0 11px;height:30px;align-items:flex-end;border-bottom:1px solid #E4E4E7}.otabs span,.mt span{font-size:10px;color:#52525B;padding-bottom:7px;white-space:nowrap}.otabs span.on,.mt span.on{color:#18181B;font-weight:600;box-shadow:inset 0 -2px 0 #18181B}'
+ '.mt{padding:0 0 0 2px;margin:0 0 2px}.mt .bt{align-self:center;height:26px;padding:0 12px;font-size:10px}'
+ '.tb .row .bt{padding:3px 9px;font-size:9.6px}.tb .row{min-height:30px}.lk{border:0;background:none;padding:2px 4px;margin:0 -4px;font:inherit;font-family:var(--mn);font-size:9.8px;color:#1E3A8A;text-decoration:underline;text-underline-offset:2px;cursor:pointer;border-radius:4px}.lk:hover,.lk.fakehover{background:#E8EEFC}'
  '.fs{display:flex;gap:18px;font-size:10px;white-space:nowrap}.fs small{display:block;font-size:8.8px;color:#71717A;margin-bottom:1px}'
- '.stepr{display:flex;gap:6px;align-items:center;font-size:9.6px;color:#71717A;white-space:nowrap}.stepr b{color:#18181B;font-weight:600}'
- '.al{display:inline-flex;align-items:center;gap:4px}.fb input.w{width:132px}'
- '.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}.shot.ph .lk{font-size:10.6px;height:32px;padding:0 6px}'
+ '.mdl{border:1px solid #D4D4D8;border-radius:10px;background:#fff;box-shadow:0 10px 28px rgba(0,0,0,.16);overflow:hidden}.mdl .mh{padding:9px 12px;font-size:11px;font-weight:600;border-bottom:1px solid #E4E4E7}.dim{opacity:.38;pointer-events:none}'
+ '.sf{margin:8px 12px;height:28px;border:1px solid #E4E4E7;border-radius:7px;background:#F4F4F5;display:flex;align-items:center;padding:0 10px;font-family:var(--mn);font-size:10.4px;color:#52525B}'
+ '.ck{display:inline-grid;place-items:center;width:13px;height:13px;border-radius:3px;background:#18181B;color:#fff;font-size:9px}'
+ '.mf{display:flex;justify-content:flex-end;padding:9px 12px;border-top:1px solid #E4E4E7}.mf .bt{height:30px;font-size:10.2px}'
+ '.mw{display:flex;justify-content:flex-end}.amn{width:176px;border:1px solid #E4E4E7;border-radius:8px;background:#fff;padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.08)}'
+ '.amn button{border:0;background:none;font:inherit;font-size:10px;color:#18181B;text-align:left;width:100%;height:26px;padding:0 8px;border-radius:5px;cursor:pointer}.amn button:hover,.amn button.fakehover{background:#F4F4F5}'
+ '.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}.shot.ph .lk{font-size:10.6px;height:36px;padding:0 6px}.shot.ph .amn{width:100%;padding:5px 4px}.shot.ph .amn button{height:42px;font-size:11px}.shot.ph .act .bt{height:42px}.shot.ph .mf{padding:0 0 4px;border:0}.shot.ph .mf .bt{width:100%;height:42px}'
 )
 
 WIN = ''
 
 JS = r'''
-var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fb>*,.pg .fs,.pg .ct,.pg .tile,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .stepr';
-var L=[['HC-12SS','Hose clamp, size 12, stainless',100,84,'B-04',340],['VB-A48','V belt, A section, 48 in',6,1420,'D-21',18],['GR-EP2','Grease cartridge, EP2, 14 oz',24,635,'C-07',61]];
-var NL=['RPC-88140','BRG-6204','Ball bearing 6204, sealed',40,865,'A-12'];
-var BINS=[['A-12',96],['A-13',52],['C-02',12]];
-var CM=[['SO-20588','Millbrook Plastics','MPL-3310',24]];
-var AL=[['RPC-88140','Ridgeway Packaging','Customer part #'],['MPL-3310','Millbrook Plastics','Customer part #'],['KV-204SS','Any customer','Interchange number']];
-var S,WO={0:[['Customer PO #','RP-55108'],['Ship By','Dec 11'],['Price list','Industrial A'],['Rep','T. Okafor'],['Terms','Net 30'],['Entered','Dec 8'],['Carrier','Pine Hollow Freight'],['Lines','3']],
- 1:[['RPC-88140','Alias of BRG-6204'],['Own stock','None'],['Available','136 ea'],['Customer PO #','RP-55108'],['Ship By','Dec 11'],['Rep','T. Okafor'],['Terms','Net 30'],['Price list','Industrial A']],
- 2:[['Default bin','A-12'],['Category','Bearings'],['Type','Buy, Sell'],['Stock UoM','ea'],['Min Stock Level','60'],['Standard Cost','$5.10'],['Incoming','100, PO-3127'],['Vendor lead time','6 days']],
- 3:[['BRG-6204','96 available'],['Ship By','Dec 11'],['Customer PO #','RP-55108'],['Rep','T. Okafor'],['Terms','Net 30'],['Carrier','Pine Hollow Freight'],['Price list','Industrial A'],['Entered','Dec 8']],
- 4:[['RPC-88140','Picks BRG-6204'],['Bins','A-12, B-04, C-07, D-21'],['Picker','L. Brandt'],['Ship By','Dec 11'],['Carrier','Pine Hollow Freight'],['Customer','Ridgeway Packaging'],['Device','Handheld 03'],['Order','SO-20614']],
- 5:[['Next','Pack and Ship'],['Picker','L. Brandt'],['RPC-88140','40 from A-12'],['Ship By','Dec 11'],['Carrier','Pine Hollow Freight'],['Customer','Ridgeway Packaging'],['Device','Handheld 03'],['Order','SO-20614']]};
-(function(){var x=[['Warehouse','Main branch'],['Orders open','9'],['Units','ea'],['Updated','Dec 8, 10:05']];for(var q in WO)WO[q]=WO[q].concat(x);})();
+var CU='Cedar Ridge Mills',WH='Main warehouse';
+var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fs,.pg .ct,.pg .tile,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .otabs,.pg .mt>*,.pg .amn>*,.pg .lk,.pg .mdl,.pg .mf>*,.pg .sf';
+var AL=[['CRM-6205','Bearing 6205 2RS','BRG-6205-2RS'],['6205-2RSH','Bearing 6205 2RSH','BRG-6205-2RS'],['CRM-B52','V-belt B52','BLT-B52'],['CRM-6309','Bearing 6309 2RS','BRG-6309-2RS'],['MLR-HC12','Hose clamp, size 12','HC-12SS'],['CRM-A48','V-belt A48','BLT-A48'],['GRS-EP2','Grease cartridge, EP2','GR-EP2'],['PB-204X','Pillow block 204','PB-204'],['CRM-6312','Bearing 6312 2RS','BRG-6312-2RS'],['MLR-A52','V-belt A52','BLT-A52'],['PB-205X','Pillow block 205','PB-205']];
+var BB=[['A-12',120],['A-13',90]],BT=[['D-03',40]];
+var SO=[['CRM-6205','Bearing 6205 2RS',60,740,'BRG-6205-2RS','A-12'],['CRM-B52','V-belt B52',12,1890,'BLT-B52','D-03']];
+var S,WO={0:[['Alias items','11'],['Stocked items','10']],1:[['Name','Ball bearing 6205, 2RS'],['Default bin','A-12']],3:[['Search','CRM-'],['Matches','2'],['Price list','Industrial A'],['Terms','Net 30']],6:[['Picker','L. Brandt'],['Order','SO-30418']],7:[['Picker','L. Brandt'],['Next','Pack and Ship']]};
+(function(){var x=[['Customer',CU],['Customer PO #','CR-77014'],['Ship by','Dec 16'],['Payment terms','Net 30'],['Sales rep','D. Moreno'],['Ship from',WH],['Unit','ea'],['Updated','Dec 9, 08:40']];for(var q=0;q<8;q++)WO[q]=(WO[q]||[]).concat(x);})();
 function cs(c,t){return '<span class="ch '+c+'">'+t+'</span>';}
-function hasNew(){return S.k>0;}
-function lines(){return hasNew()?L.length+1:L.length;}
-function units(){return L.reduce(function(a,x){return a+x[2];},0)+(hasNew()?NL[3]:0);}
-function tot(){return L.reduce(function(a,x){return a+x[2]*x[3];},0)+(hasNew()?NL[3]*NL[4]:0);}
-function onh(){return BINS.reduce(function(a,b){return a+b[1];},0);}
-function cmt(){return CM.reduce(function(a,c){return a+c[3];},0)+(hasNew()?NL[3]:0);}
-function avb(){return onh()-CM.reduce(function(a,c){return a+c[3];},0);}
-function f1(){return fb({lab:'Their part #',id:'iq',v:NL[0],b:'b-add',bt:'Add Line',done:S.k>0?'Added':'',ctx:S.k>0?'':'From Ridgeway Packaging'});}
-function ilink(){return '<button type="button" class="lk" id="l-it">'+NL[1]+'</button>';}
-function soRows(P){var k=S.k,out=[];
- L.forEach(function(x){if(P)out.push([x[0],x[2]+' ea '+cs('c-ok','In Stock'),'']);else out.push([mo(x[0]),x[1],mo(x[2]),mo(x[5]),mo(cc(x[2]*x[3])),cs('c-ok','In Stock')]);});
- if(k>0){if(P)out.push([NL[0],'Alias of '+ilink(),k===1?'new':'']);
-  else out.push([mo(NL[0]),'<span class="al">'+cs('c-info','Alias')+' of '+ilink()+'</span>','<span class="mono" id="q-n">'+NL[3]+'</span>','<span class="mono" id="q-av">'+avb()+'</span>','<span class="mono" id="q-am">'+cc(NL[3]*NL[4])+'</span>',cs('c-ok','In Stock'),{c:k===1?'new':''}]);}
- return out;}
+function units(){return SO.reduce(function(a,x){return a+x[2];},0);}
+function tot(){return SO.reduce(function(a,x){return a+x[2]*x[3];},0);}
+function sum(a){return a.reduce(function(s,b){return s+b[1];},0);}
+function tabs(a,on){return '<div class="otabs">'+a.map(function(t){return '<span'+(t===on?' class="on"':'')+'>'+t+'</span>';}).join('')+'</div>';}
+function mt(btn){return '<div class="mt"><span class="on">Pick</span><span>Pack</span><span>Ship</span><span class="grow"></span>'+(btn?'<button type="button" class="bt pri" id="b-ap">Auto pick</button>':'')+'</div>';}
+function fs(){return '<div class="fs">'+[['Customer',CU],['Ship to','2210 Quarry Rd'],['Ship by','Dec 16'],['Customer PO #','CR-77014']].map(function(x){return '<span><small>'+x[0]+'</small>'+x[1]+'</span>';}).join('')+'</div>';}
+function lnk(t,id){return '<button type="button" class="lk"'+(id?' id="'+id+'"':'')+'>'+t+'</button>';}
+function soRows(P){var k=S.k;return SO.map(function(x,i){return P?[x[0]+' <span class="mut">'+x[1]+'</span>',x[2]+' ea '+cs('c-ok','Fully available')]:[mo(x[0]),x[1],'<span class="mono" id="q-'+i+'">'+x[2]+' ea</span>',mo(cc(x[3])),'<span class="mono" id="a-'+i+'">'+cc(x[2]*x[3])+'</span>',cs('c-ok','Fully available'),{c:k===4?'new':''}];});}
+function sotbl(){var t=SO.length;return tbl({t:'Items',sub:'Price list Industrial A',g:'70px 1fr 54px 60px 72px 104px',head:['SKU','Name','Qty','Unit price','Amount','Item availability'],rows:soRows(false).concat([['Total','','<span class="mono" id="t-u">'+units()+'</span>','','<span class="mono" id="t-tot">'+cc(tot())+'</span>','',{c:'tot'}]])});}
 function render(){var P=ph(),h='',k=S.k;
- if(k===0||k===1||k===3){setNav({m:'sal',bc:['Sales',['Orders','cb-or'],'SO-20614'],t:'SO-20614',chip:['c-warn','Unfulfilled'],scr:'Sales order',back:1});
-  var tt=[['Lines','<span id="t-l">'+lines()+'</span>'],['Units','<span id="t-u">'+units()+'</span>'],['Total','<span id="t-tot">'+cc(tot())+'</span>'],['Stock',k===3?'<span id="t-st">4 of 4</span>':'In Stock',k===3?'ok':'']];
-  if(P){if(k===0)h=f1()+vl(soRows(true))+xw([]);
-   else if(k===1)h=vl(soRows(true).slice(2).concat([['Total','<b id="t-tot">'+cc(tot())+'</b>','tot']]))+xw([]);
-   else h=vl([['Lines In Stock','<b id="t-st">4 of 4</b>','ok'],['Units','<b id="t-u">'+units()+'</b>'],['Total','<b id="t-tot">'+cc(tot())+'</b>','tot']])+act('','<button type="button" class="bt pri" id="b-ful">Fulfill</button>')+xw([]);}
-  else{h='<div class="fs">'+[['Customer','Ridgeway Packaging'],['Ship To','4410 Mill Race Rd'],['Ship By','Dec 11'],['Customer PO #','RP-55108']].map(function(x){return '<span><small>'+x[0]+'</small>'+x[1]+'</span>';}).join('')+'</div>'+
-   (k<3?f1():'')+tl(tt)+
-   tbl({t:'Lines',sub:'<span class="stepr"><b>1 Pick</b> › 2 Pack and Ship › 3 Shipment</span>',g:'70px 1fr 40px 44px 66px 62px',head:['SKU','Item','Qty','Avail.','Amount','Stock'],rows:soRows(false)})+
-   (k===0?act('Ridgeway sent one more line by their own part number. Nobody here stocks a SKU called RPC-88140.',''):k===1?act('RPC-88140 is an alias. It holds no stock of its own and picks from BRG-6204.',''):act('All 4 lines are In Stock. The pick comes from the stocked items.','<button type="button" class="bt pri" id="b-ful">Fulfill</button>','ok'))+
-   tbl({t:'History',g:'70px 1fr 90px',rows:[[mo('Dec 6'),'Quote Q-4471 sent, price list Industrial A',mo('T. Okafor','mut')],[mo('Dec 8'),'Converted from quote Q-4471',mo('T. Okafor','mut')]].concat(k>0?[[mo('Dec 8'),'Line added by customer part # RPC-88140',mo('T. Okafor','mut'),{c:k===1?'new':''}]]:[])})+
-   '<div class="two">'+kvc('Order',[['Price list','Industrial A'],['Terms','Net 30'],['Rep','T. Okafor']])+kvc('Shipping',[['Type','Carrier'],['Carrier','Pine Hollow Freight'],['Ship From','Main branch']])+'</div>';}}
- else if(k===2){setNav({m:'inv',bc:['Inventory',['Items','cb-it'],NL[1]],t:NL[1]+', '+NL[2],chip:['c-ok','In Stock'],scr:'Item',back:1});
-  var tt=[['On Hand','<span id="i-oh">'+onh()+'</span>'],['Committed','<span id="i-cm">'+cmt()+'</span>'],['Available','<span id="i-av">'+(onh()-cmt())+'</span>','ok'],['Aliases','<span id="i-al">'+AL.length+'</span>','hl']];
-  var crow=CM.map(function(c){return [c[0],c[1],c[2],c[3],''];}).concat([['SO-20614','Ridgeway Packaging',NL[0],NL[3],'<button type="button" class="bt" id="o-so">Open</button>']]);
-  if(P)h=g2(tt)+vl(AL.map(function(a){return [a[0],a[2].replace(' #','')];}).concat([['SO-20614 <span class="mut">as '+NL[0]+'</span>',NL[3]+' ea<button type="button" class="bt" id="o-so">Open</button>','ok']]))+xw([]);
-  else h=tl(tt)+'<div class="two">'+tbl({t:'Stock by bin',g:'1fr 60px',head:['Bin','On Hand'],rows:BINS.map(function(b){return [mo(b[0]),mo(b[1])];}).concat([['Total','<span class="mono" id="i-bt">'+onh()+'</span>',{c:'tot'}]])})+
-   tbl({t:'Aliases',sub:'Each fulfills from '+NL[1],g:'76px 1fr',head:['Alias SKU','Number used by'],rows:AL.map(function(a,i){return [mo(a[0]),a[1]+' <span class="mut">'+a[2]+'</span>',{c:i===0?'new':''}];})})+'</div>'+
-   act('Aliases hold no stock and are never in a BOM. Every one of them plans and picks from '+NL[1]+'.','')+
-   tbl({t:'Committed',sub:'Open orders using this item',g:'70px 1fr 76px 40px 56px',head:['Order','Customer','Ordered as','Qty',''],rows:crow.map(function(c,i){return [mo(c[0]),c[1],mo(c[2]),mo(c[3]),c[4],{c:i?'new':''}];})});}
- else{var dn=k===5;setNav({m:'shp',bc:['Shipping',['Fulfill','cb-fl'],'SO-20614','Pick'],t:'Pick SO-20614',chip:dn?['c-ok','Ready']:['c-idle','Not Started'],scr:'Pick',back:1});
-  var pr=L.map(function(x){return [x[0],x[0],x[4],x[2]];}).concat([[NL[0],NL[1],NL[5],NL[3]]]);
-  if(P)h=vl(pr.slice(2).map(function(r,i){return [r[0]+(r[0]!==r[1]?' <span class="mut">as '+r[1]+'</span>':''),r[3]+' ea, '+r[2],i===1?(dn?'ok':'new'):''];}).concat([['Units','<b id="pk-t">'+units()+'</b>','tot']]))+(dn?vl([['Lines picked','<b>4 of 4</b>','ok']]):act('','<button type="button" class="bt pri" id="b-pa">Pick All (4)</button>'))+xw([]);
-  else{h=tl([['Lines','<span id="pk-l">'+(dn?'4 of 4':'0 of 4')+'</span>',dn?'ok':''],['Units','<span id="pk-u">'+units()+'</span>'],['Bins','4'],['Progress',dn?'In Progress':'Not Started']])+
-   tbl({t:'Pick list',sub:'<span class="stepr"><b>1 Pick</b> › 2 Pack and Ship › 3 Shipment</span>',g:'72px 1fr 72px 40px 40px 66px',head:['Line','Item','Pick SKU','Bin','Qty','Status'],rows:pr.map(function(r,i){var nm=i<3?L[i][1]:NL[2];return [mo(r[0]),nm,mo(r[1],r[0]!==r[1]?'up':''),mo(r[2]),mo(r[3]),dn?cs('c-ok','Picked'):cs('c-idle','Not Started'),{c:i===3?(dn?'new ok':'new'):''}];}).concat([['Total','','','','<span class="mono" id="pk-t">'+units()+'</span>','',{c:'tot'}]])})+
-   (dn?act('4 of 4 lines picked, 170 units. RPC-88140 went out as 40 of BRG-6204 from bin A-12. Next: Pack and Ship.','','ok'):act('Prefilled from stock. Line RPC-88140 picks '+NL[1]+', 40 from bin A-12.','<button type="button" class="bt pri" id="b-pa">Pick All (4)</button>'))+
-   '<div class="two">'+kvc('Order',[['Customer','Ridgeway Packaging'],['Ship By','Dec 11'],['Carrier','Pine Hollow Freight']])+kvc('Picker',[['Name','L. Brandt'],['Device','Handheld 03'],['Started',dn?'Dec 8, 10:12':'Not yet']])+'</div>';}}
+ if(k===0){setNav({m:'inv',bc:['Inventory',['Items','cb-it'],'Alias items'],t:'Alias items',chip:null,scr:'Alias items'});
+  if(P)h=vl(AL.slice(0,6).map(function(a,i){return [a[0],i?a[2]:lnk(a[2],'l-it')];}))+act('Each alias fulfills from the item you stock.','')+xw([]);
+  else h=tabs(['Items','Alias items'],'Alias items')+tl([['Alias items','11'],['Stocked items','10'],['On BRG-6205-2RS','2','hl'],['Unit','ea']])+tbl({t:'Alias items',sub:'11 aliases',g:'96px 1fr 130px',head:['SKU','Name','Fulfillment item'],rows:AL.map(function(a,i){return [mo(a[0]),a[1],lnk(a[2],i?'':'l-it')];})})+
+   act('Each alias holds no stock of its own. When a customer buys one, the fulfillment item is used.','');}
+ else if(k===1){setNav({m:'inv',bc:['Inventory',['Items','cb-it'],'BRG-6205-2RS'],t:'BRG-6205-2RS',chip:['c-ok','In Stock'],scr:'Item',back:1});
+  var tt=[['In stock','<span id="i-oh">'+sum(BB)+'</span>','ok'],['Item aliases','<span id="i-al">2</span>','hl'],['Bins','2'],['Unit','ea']];
+  var tip='When a customer purchases any of these aliases, this item will be used to fulfill the order.';
+  if(P)h=g2(tt)+vl(AL.slice(0,2).map(function(a){return [a[0],a[1]];}))+act(tip,'')+xw([]);
+  else h='<div class="fs">'+[['Name','Ball bearing 6205, 2RS'],['Type','Buy, Sell'],['Unit','ea'],['Default bin','A-12']].map(function(x){return '<span><small>'+x[0]+'</small>'+x[1]+'</span>';}).join('')+'</div>'+tl(tt)+
+   '<div class="two">'+tbl({t:'Stock by bin',g:'1fr 64px',head:['Bin','In stock'],rows:BB.map(function(b){return [mo(b[0]),mo(b[1])];}).concat([['Total','<span class="mono" id="i-bt">'+sum(BB)+'</span>',{c:'tot'}]])})+
+   tbl({t:'Item aliases (2)',g:'84px 1fr',head:['SKU','Name'],rows:AL.slice(0,2).map(function(a){return [mo(a[0]),a[1],{c:'new'}];})})+'</div>'+act(tip,'');}
+ else if(k===2||k===3||k===4||k===5){var dr=k<5,so=k===2||k===3;
+  setNav({m:'sal',bc:k===3?['Sales',['Orders','cb-or'],'SO-30418','Search items']:['Sales',['Orders','cb-or'],'SO-30418'],t:'SO-30418',chip:dr?['c-idle','Draft']:['c-info','Unfulfilled'],scr:k===3?'Search items':'Sales order',back:1});
+  var pg;
+  if(k===2||k===3){pg=P?vl([['Customer',CU],['Items','None yet']])+act('','<button type="button" class="bt pri" id="b-add">Add items</button>'):fs()+'<div class="cd tb" style="--g:1fr"><div class="ct">Items<span class="mut">No items yet</span><button type="button" class="bt pri" id="b-add" style="margin-left:auto">Add items</button></div></div>';}
+  else{pg=P?vl([['Lines','<b id="t-l">2</b>'],['Units','<b id="t-u">'+units()+'</b>'],['Total','<b id="t-tot">'+cc(tot())+'</b>','tot']].concat(SO.map(function(x,i){return [x[0],'<span id="q-'+i+'">'+x[2]+' ea</span> <small id="a-'+i+'">'+cc(x[2]*x[3])+'</small>',k===4?'new':''];})))+(k===4?act('','<button type="button" class="bt pri" id="b-sv">Save as unfulfilled</button>'):'')+(k===5?'<div class="mw"><div class="amn" role="menu"><button type="button" id="m-ship">Open in shipping</button></div></div>':''):
+   fs()+tl([['Lines','<span id="t-l">2</span>'],['Units','<span id="t-un">'+units()+'</span>'],['Total','<span id="t-tt">'+cc(tot())+'</span>'],['Status',dr?'Draft':'Unfulfilled',dr?'':'ok']])+sotbl()+
+   (k===4?act('Two lines by the customer\'s numbers. Save the order to make it an open order.','<button type="button" class="bt pri" id="b-sv">Save as unfulfilled</button>'):'<div class="mw"><div class="amn" role="menu"><button type="button" id="m-ship">Open in shipping</button></div></div>');}
+  if(k===3){var rows=SO.map(function(x){return '<div class="row"><span><span class="ck">&#10003;</span></span><span>'+mo(x[0])+'</span><span>'+x[1]+'</span></div>';}).join('');
+   var md='<div class="mdl"><div class="mh">Search items</div><div class="sf">CRM-</div><div class="mut" style="padding:0 12px 6px;font-size:9.4px">2 items found</div><div class="cd tb" style="--g:28px 86px 1fr;border:0;border-radius:0"><div class="row h"><span></span><span>SKU</span><span>Name</span></div>'+rows+'</div><div class="mf"><button type="button" class="bt pri" id="b-ad2">Add items (2)</button></div></div>';
+   h=P?md+xw([]):md+'<div class="dim">'+pg+'</div>';}else h=pg;}
+ else{var dn=k===7;setNav({m:'shp',bc:['Shipping',['Sales orders','cb-or'],'SO-30418','Pick'],t:'SO-30418',chip:['c-info','Unfulfilled'],scr:'Pick',back:1});
+  var pk=[['BRG-6205-2RS',60,'A-12'],['BLT-B52',12,'D-03']];
+  if(P)h=vl(SO.map(function(x,i){return [x[0]+' <span class="mut">as '+x[4]+'</span>',dn?'<span id="pk-'+i+'">'+x[2]+' ea</span> from '+x[5]:'<span id="lp-'+i+'">'+x[2]+'</span> to pick '+cs('c-idle','Not Started'),dn?'ok':'new'];}))+(dn?vl([['Units picked','<b id="pk-u">'+units()+'</b>','ok'],['Left to pick','<b id="lp-t">0</b>']]):act('','<button type="button" class="bt pri" id="b-ap">Auto pick</button>'))+xw([]);
+  else h=mt(!dn)+(dn?tbl({t:'Picked items',g:'96px 1fr 70px 70px',head:['Item','Sold as','Qty','Bin'],rows:SO.map(function(x,i){return [mo(x[4]),x[0]+' '+x[1],'<span class="mono" id="pk-'+i+'">'+x[2]+' ea</span>',mo(x[5]),{c:'ok'}];}).concat([['Total','','<span class="mono" id="pk-u">'+units()+'</span>','',{c:'tot'}]])}):'')+
+   tbl({t:'Left to pick',sub:'SO-30418, ship by Dec 16',g:'1fr 92px 150px 62px',head:['Sold as','Pick from','In stock','Left to pick'],rows:SO.map(function(x,i){var st=i?sum(BT):sum(BB),lf=dn?0:x[2];return ['<span class="mono">'+x[0]+'</span> '+x[1],mo(x[4]),'<span class="mono">'+st+(dn?'':' ('+(i?'D-03 40':'A-12 120, A-13 90')+')')+'</span>','<span class="mono" id="lp-'+i+'">'+lf+' ea</span>',{c:dn?'ok':''}];})})+
+   act(dn?'Nothing left to pick. <b id="pk-t">'+units()+'</b> units picked: CRM-6205 from BRG-6205-2RS, CRM-B52 from BLT-B52.':'Ordered by their numbers. Each line picks from the item you stock.','',dn?'ok':'');}
  if(P&&h.indexOf('class="xw')<0)h+=xw([]);
  $('pg').innerHTML=h;fitx();}
 function resetState(){S={k:0};render();}
 var CAPAT=function(hh){return ph()?{l:winEl.querySelector('.phd.hb')?36:8,t:6}:{l:14,t:visH()-hh-40};};
 var ST=[
-{id:'add',target:function(){return $('b-add');},prompt:'Add their part number',where:'below',run:function(){S.k=1;render();},
- after:['Their part number finds your item','RPC-88140 is an alias of BRG-6204: 40 at $8.65, 136 available. The order is now $667.60.'],pc:'RPC-88140 picks BRG-6204'},
-{id:'it',target:function(){return $('l-it');},prompt:'Open the stocked item',where:function(){return ph()?'above':'below';},run:function(){S.k=2;render();},
- after:['Three numbers, one stocked item','Two customer part numbers and an interchange number, all from BRG-6204: 96 + 52 + 12 = 160 on hand.'],pc:'3 aliases, 160 on hand'},
-{id:'so',target:function(){return $('o-so');},prompt:'Back to the order',where:'above',run:function(){S.k=3;render();},
- after:['Every line is in stock','4 lines, 170 units, $667.60. BRG-6204 keeps 96 available after this order.'],pc:'4 of 4 lines In Stock'},
-{id:'ful',target:function(){return $('b-ful');},prompt:'Fulfill the order',where:'above',run:function(){S.k=4;render();},
- after:['It picks the stocked item','The pick is prefilled. Line RPC-88140 picks BRG-6204, 40 from bin A-12.'],pc:'RPC-88140 picks from A-12'},
-{id:'pa',target:function(){return $('b-pa');},prompt:'Pick all four lines',where:'above',run:function(){S.k=5;render();},
- after:['Ordered by their number, picked as yours','4 of 4 lines picked: 100 + 6 + 24 + 40 = 170 units.'],pc:'4 of 4 lines, 170 units'}];
+{id:'it',target:function(){return $('l-it');},prompt:'Open the stocked item',where:'below',run:function(){S.k=1;render();},
+ after:['Two numbers, one stocked item','BRG-6205-2RS: 120 + 90 = 210 in stock, with two item aliases.'],pc:'210 in stock, 2 aliases'},
+{id:'add',target:function(){if(S.k===1){S.k=2;render();}return $('b-add');},prompt:'Add items to the order',where:function(){return ph()?'above':'end';},run:function(){S.k=3;render();},
+ after:['Search by their number','CRM-6205 and CRM-B52 found by the customer\'s own numbers.'],pc:'Add items (2)'},
+{id:'ad2',target:function(){return $('b-ad2');},prompt:'Add the 2 items',where:'above',run:function(){S.k=4;render();},
+ after:['The order reads in their numbers','60 at $7.40 and 12 at $18.90: 72 units, $670.80.'],pc:'72 units, $670.80'},
+{id:'sv',target:function(){return $('b-sv');},prompt:'Save as unfulfilled',where:'above',run:function(){S.k=5;render();},
+ after:['Saved as an open order','SO-30418 is Unfulfilled: 2 lines, 72 units, $670.80.'],pc:'Unfulfilled'},
+{id:'ship',target:function(){return $('m-ship');},prompt:'Open in shipping',where:'above',run:function(){S.k=6;render();},
+ after:['It picks from the item you stock','60 from BRG-6205-2RS (210 in stock) and 12 from BLT-B52 (40 in stock).'],pc:'Pick tab, 72 to pick'},
+{id:'ap',target:function(){return $('b-ap');},prompt:'Auto pick',where:function(){return ph()?'above':'below';},run:function(){S.k=7;render();},
+ after:['Ordered by theirs, picked as yours','60 from A-12 and 12 from D-03: 72 units, nothing left to pick.'],pc:'72 units picked'}];
 ST.forEach(function(s){['prompt','where'].forEach(function(k){if(typeof s[k]==='function'){var f=s[k];Object.defineProperty(s,k,{get:f});}});});
 '''
