@@ -1,99 +1,79 @@
-"""Field service card 2: Buy what the job is short. The reorder screen filtered to critical items shows what open orders
-(among them the rooftop unit swap, SO-20417) are short; the three lines become one draft PO for the vendor, the PO is
-sent, then received into the staging bin STG-1, inside the app shell. The PO carries no job or sales order.
-Start: Purchasing, Reorder, the Show field prefilled with Critical Items (read only). Walkthrough: Filter (TXV-3T short 2,
-DSC-60 short 2, CP-115 short 1), select all (2 + 2 + 1 = 5 units, $281.20), Create Draft PO (3) (PO-3071 Draft, 172.80 +
-49.50 + 58.90 = $281.20), Send PO (Open, expected Dec 10), Receive (into STG-1), Receive Units (5) (Received; on hand 3,
-2 and 2 now cover what is committed). Sums in numbers_check.py."""
-SUMMARY = 'Buy what the job is short (critical items for open work, a draft PO for the three short lines, sent to the vendor, then received into the staging bin)'
-ARIA = 'Interactive product screen: filter the reorder list to critical items, select the three short lines, create a draft purchase order, send it, then receive the five units into the staging bin STG-1'
-STEPS = 6
-STUDIO = dict(lede='A typical reorder and receipt, built on your Sutton data with Studio. Want it different? Describe the change.',
-              examples=['Short items for one order', 'Preferred vendor by item', 'Staging bin per job', 'PO email to the counter'],
-              built_on='Items, purchase orders and bins', change='Adds the view, rule or field you describe')
-STORY = [('Reorder', 'pur', 'field button', 'top left'), ('Reorder', 'pur', 'checkbox', 'center left'),
-         ('Reorder', 'pur', 'toolbar button', 'top right'), ('Purchase order', 'pur', 'primary button', 'bottom right'),
-         ('Purchase orders', 'pur', 'row button', 'center right'), ('Receiving', 'rcv', 'primary button', 'bottom')]
+"""Field service card 2: Buy what the open orders are short. Planning, Plan by item: the table is sorted by Net, the lowest
+first, Buy on TXV-3T opens the New purchase order dialog with the vendor and the line already filled, Save makes PO-5118
+(Open), Close goes back to the list loaded before the order, and Refresh shows the open order covering the gap, inside the
+app shell. 'Job' means an open sales order, so the card says open orders.
+Start: Planning, Plan by item, 4 items. Walkthrough: Net (TXV-3T -4, SW-CN -3, GV-24 -2, FLT-1625 60), Buy on TXV-3T
+(4 x $86.40 = $345.60), Save (PO-5118 Open), Close (the list still shows Open PO 0 and Net -4), Refresh (Open PO 4, Net 0,
+TXV-3T moves below SW-CN and GV-24). Net = (on hand + open PO + open MO) - (open SO + materials needed + min stock level).
+Sums in numbers_check.py."""
+import numbers_check as N  # noqa: F401
+
+SUMMARY = 'Buy what the open orders are short (Planning sorted by Net, Buy on TXV-3T, a purchase order saved, then Refresh shows the gap covered)'
+ARIA = 'Interactive product screen: sort Planning by Net, buy the short valve, save the purchase order, close it and refresh the list to see the open order cover the gap'
+STEPS = 5
+STUDIO = dict(lede='A typical shortage list and purchase order, built on your Sutton data with Studio. Want it different? Describe the change.',
+              examples=['Shortage list by job', 'Preferred vendor per item', 'PO email to the counter', 'Quantity to buy rule'],
+              built_on='Planning, items and purchase orders', change='Adds the list, field or rule you describe')
+STORY = [('Planning', 'pln', 'column header', 'top center'), ('Planning', 'pln', 'row button', 'center right'),
+         ('New purchase order', 'pln', 'primary button', 'bottom right'), ('Purchase order', 'pln', 'dialog close', 'top right'),
+         ('Planning', 'pln', 'toolbar button', 'top right')]
 
 CSS = (
- '.otabs{display:flex;gap:14px;padding:0 11px;height:30px;align-items:flex-end;border-bottom:1px solid #E4E4E7}.otabs span{font-size:10px;color:#52525B;padding-bottom:7px;white-space:nowrap}.otabs span.on{color:#18181B;font-weight:600;box-shadow:inset 0 -2px 0 #18181B}.otabs span i{font-style:normal;color:#A1A1AA;margin-left:3px}'
- '.tb .row .bt,.ct .bt{padding:3px 9px;font-size:9.6px}.ct .bt[disabled]{opacity:.45;cursor:default}.red{color:#B91C1C}'
- '.cb2{width:13px;height:13px;border:1px solid #A1A1AA;border-radius:3px;background:#fff;display:inline-grid;place-items:center;padding:0;cursor:pointer;font-size:9px;line-height:1;color:#fff}.cb2.on{background:#18181B;border-color:#18181B}'
- '.cb2:hover,.cb2.fakehover{border-color:#18181B;box-shadow:0 0 0 2px #E4E4E7}.cb2:focus-visible{outline:2px solid #18181B;outline-offset:1px}.shot.ph .cb2{width:22px;height:22px;font-size:12px}'
- '.vl .vr small{display:inline-flex;align-items:center;gap:6px}.ck .row>span:nth-child(3){text-align:left}.shot.ph.nar .xw .row{min-height:19px}.shot.ph.nar .vl div.vr{min-height:30px}.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}.shot.ph .fb .fbl{flex:1 1 auto}'
+ '.otabs{display:flex;gap:14px;padding:0 11px;height:30px;align-items:flex-end;border-bottom:1px solid #E4E4E7}.otabs span{font-size:10px;color:#52525B;padding-bottom:7px;white-space:nowrap}.otabs span.on{color:#18181B;font-weight:600;box-shadow:inset 0 -2px 0 #18181B}'
+ '.tb .row .bt,.ct .bt{padding:3px 9px;font-size:9.6px}.pa .bt{height:28px;padding:0 12px}.tb .row{min-height:32px}.tb .row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+ '.srt{border:0;background:none;font:inherit;color:inherit;padding:2px 3px;margin:0 -3px;border-radius:4px;cursor:pointer;white-space:nowrap}.srt:hover,.srt.fakehover{background:#F0F0F1;color:#18181B}.srt:focus-visible{outline:2px solid #18181B;outline-offset:1px}'
+ '.red{color:#B91C1C}.grn{color:#166534}.shot.ph .act .bt{height:42px}.shot.ph .srt{height:40px;width:100%;border:1px solid #18181B;border-radius:7px;font-size:11px;font-weight:500;color:#18181B}'
+ '.shot.ph.nar .xw .row{min-height:19px}.shot.ph.nar .vl div.vr{min-height:30px}.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}'
 )
 
 WIN = ''
 
 JS = r'''
-var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fb>*,.pg .ct,.pg .tile,.pg .row,.pg .empt,.pg .vr,.pg .kvl,.pg .act,.pg .xw';
-var C=[['TXV-3T','Expansion valve, 3 ton',1,3,0,8640],['DSC-60','Disconnect, 60 A, non fused',0,2,0,2475],['CP-115','Condensate pump, 115 V',1,2,0,5890]];
-var VEN='Northgate Mechanical Supply';
-var S,WO={0:[['Vendor','Northgate Mechanical'],['Staging bin','STG-1'],['Open orders','14'],['Warehouse','Main shop'],['Buyer','P. Lindqvist'],['Last PO','PO-3068, Dec 5'],['Lead time','1 to 2 days'],['Trucks','4']],1:[['Short items','3'],['Biggest','SO-20417'],['Vendor','Northgate Mechanical'],['Incoming','None'],['Buyer','P. Lindqvist'],['Lead time','1 to 2 days'],['Warehouse','Main shop'],['Last PO','PO-3068']],2:[['Selected','3 lines'],['Units','5'],['Vendor','Northgate Mechanical'],['Ship to','Main shop'],['Buyer','P. Lindqvist'],['Lead time','1 to 2 days'],['Terms','Net 30'],['Last PO','PO-3068']],3:[['Ship to','Main shop'],['Expected','Dec 10'],['Terms','Net 30'],['Lines','3'],['Units','5'],['Buyer','P. Lindqvist'],['Created','Dec 8, 10:05'],['Vendor ref','None yet']],4:[['Open POs','4'],['PO-3071','Expected Dec 10'],['Vendor','Northgate Mechanical'],['Lines','3'],['Units','5'],['Buyer','P. Lindqvist'],['Sent','Dec 8, 10:07'],['Terms','Net 30']],5:[['Bin','STG-1, Staging'],['Received by','R. Osei'],['Date','Dec 10, 08:15'],['Lines','3'],['Units','5'],['Vendor','Northgate Mechanical'],['Packing slip','NM-44120'],['Terms','Net 30']],6:[['Bin','STG-1, Staging'],['Received','Dec 10, 08:15'],['Received by','R. Osei'],['PO-3071','Received'],['Packing slip','NM-44120'],['Units','5'],['Short items','0'],['Buyer','P. Lindqvist']]};
-(function(){var x=[['Company','Halden Creek Mechanical'],['Site','Main shop'],['Units','ea'],['Updated','Dec 10, 08:15']];for(var q in WO)WO[q]=WO[q].concat(x);})();
+var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .ct,.pg .tile,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .fl,.pg .dlg .db>*,.pg .dlg .ft>*,.pg .dlg .ct>*,.pa .bt,.pg .otabs,.pg .srt';
+var V='Cobalt Ridge HVAC Supply',COST=8640;
+var I=[['FLT-1625','Pleated filter, 16x25x1',140,0,0,20,0,60,12],['TXV-3T','Thermal expansion valve, 3 ton',1,0,0,3,0,2,4],['GV-24','Gas valve, 24 V',2,0,0,1,0,3,2],['SW-CN','Condensate float switch',0,0,0,2,0,1,3],
+ ['CON-30A','Contactor, 30 A, 1 pole',90,0,0,12,0,8,6],['CAP-455','Run capacitor, 45/5 MFD',121,0,0,30,0,20,6],['IGN-HS2','Hot surface igniter',96,0,0,15,0,8,4],['TSP-7','Thermostat, 7 day programmable',110,0,0,8,0,12,4],['BV-34','Ball valve, 3/4 in',150,0,0,20,0,30,10],['FC-18','Water heater connector, 18 in',300,0,0,40,0,50,10],['PEX-12','PEX tube, 1/2 in',400,0,0,120,0,100,100],['CU-38','Copper tube, 3/8 in',600,0,0,150,0,200,100],['CR-12','Pipe clamp, 1/2 in, bag',500,0,0,60,0,80,50],['SP-8','Sealant tape, 3/4 in',260,0,0,40,0,20,24],['DS-30','Drain snake bit set',210,0,0,10,0,15,6],['WN-B','Wire connectors, box of 100',350,0,0,60,0,50,20]];
+var S,WO={0:[['Tab','Plan by item'],['Items','4'],['Buy items','4'],['Sorted by','Not sorted']],
+ 1:[['Sorted by','Net, lowest first'],['Short','3 items'],['Items','4'],['Open sales orders','4']],
+ 2:[['Vendor','Cobalt Ridge HVAC Supply'],['Status','New'],['Min order qty','4'],['Ordered by','D. Reyes']],
+ 3:[['Vendor','Cobalt Ridge HVAC Supply'],['Status','Open'],['Items','1'],['Ordered by','D. Reyes']],
+ 4:[['Sorted by','Net, lowest first'],['Open PO on TXV-3T','0 until Refresh'],['Items','4'],['Open sales orders','4']],
+ 5:[['Sorted by','Net, lowest first'],['Short','2 items'],['Items','4'],['Open PO on TXV-3T','4']]};
+function row(x){var p=x[0]==='TXV-3T'&&S.k===5?4:0;return {sku:x[0],nm:x[1],oh:x[2],po:p,inc:x[4]+p,so:x[5],dem:x[5]+x[6],mn:x[7],moq:x[8],net:(x[2]+p+x[4])-(x[5]+x[6]+x[7])};}
+function rows(){var r=I.map(row);if(S.k>=1)r.sort(function(a,b){return a.net-b.net;});return r;}
+function nt(n){return n<0?'<span class="mono red" >'+n+'</span>':n>0?'<span class="mono grn">'+n+'</span>':mo(n);}
 function cs(c,t){return '<span class="ch '+c+'">'+t+'</span>';}
-function sh(x){return x[3]-x[2]-x[4];}
-function units(){return C.reduce(function(a,x){return a+sh(x);},0);}
-function tot(){return C.reduce(function(a,x){return a+sh(x)*x[5];},0);}
-function f1(){return fb({lab:'Show',id:'iq',v:'Critical Items',b:'b-fl',bt:'Filter',done:S.k>0?'Filtered':''});}
-function chk(on,id){return '<button type="button" class="cb2'+(on?' on':'')+'"'+(id?' id="'+id+'"':'')+' aria-label="Select">'+(on?'✓':'')+'</button>';}
-function crit(){var sel=S.k>1;return tbl({t:'Critical Items',sub:sel?'<button type="button" class="bt pri" id="b-cpo">Create Draft PO (3)</button>':'<button type="button" class="bt" disabled>Create Draft PO</button>',g:'22px 64px 1fr 50px 64px 54px 48px 62px',head:[chk(sel,sel?'':'b-all'),'SKU','Item','On Hand','Committed','Incoming','Short','Suggested'],
- rows:C.map(function(x,i){return [chk(sel),mo(x[0]),x[1],mo(x[2]),mo(x[3]),mo(x[4]),'<span class="mono red">'+sh(x)+'</span>','<span class="mono" id="sg-'+i+'">'+sh(x)+'</span>',{c:sel?'new':''}];})}).replace('class="cd tb"','class="cd tb ck"');}
+function refbtn(){return '<button type="button" class="bt" id="b-ref">Refresh</button>';}
+function planning(P){var r=rows();
+ if(P)return act('','<button type="button" class="bt" id="h-net">'+(S.k>=1?'Net &uarr;':'Sort by Net')+'</button>'+refbtn())+vl(r.slice(0,4).map(function(x){var me=x.sku==='TXV-3T';return [mo(x.sku)+' <span class="mut">open PO <b id="p-po-'+x.sku+'">'+x.po+'</b></span>','Net <b id="p-net-'+x.sku+'" class="'+(x.net<0?'red':'')+'">'+x.net+'</b>'+(S.k>=1&&me&&S.k<2?'<button type="button" class="bt" id="b-buy">Buy</button>':''),x.net<0?'hot':'ok'];}))+xw([]);
+ return '<div class="cd tb" style="--g:1fr 40px 44px 74px 40px 68px 76px 38px 40px"><div class="otabs"><span class="on">Plan by item</span></div><div class="row h"><span>Item</span><span>On hand</span><span>Open PO</span><span>Total incoming</span><span>Open SO</span><span>Total demand</span><span>Min stock level</span>'+
+  '<span><button type="button" class="srt" id="h-net">Net'+(S.k>=1?' &uarr;':'')+'</button></span><span>Action</span></div>'+
+  r.map(function(x){var me=x.sku==='TXV-3T';return '<div class="row'+(me&&S.k===5?' new':'')+'"><span>'+mo(x.sku)+' <span class="mut">'+x.nm+'</span></span><span>'+mo(x.oh)+'</span><span id="p-po-'+x.sku+'" class="mono">'+x.po+'</span><span class="mono" id="p-in-'+x.sku+'">'+x.inc+'</span><span>'+mo(x.so)+'</span><span id="p-dm-'+x.sku+'" class="mono">'+x.dem+'</span><span>'+mo(x.mn)+'</span><span id="p-net-'+x.sku+'">'+nt(x.net)+'</span><span>'+(me?'<button type="button" class="bt" id="b-buy">Buy</button>':'<button type="button" class="bt">Buy</button>')+'</span></div>';}).join('')+'</div>';}
+function line(){return {q:4,c:COST,t:4*COST};}
 function render(){var P=ph(),h='',k=S.k;
- if(k<3){setNav({m:'pur',bc:['Purchasing','Reorder'],t:'Reorder',chip:null,scr:'Reorder'});
-  var tt=k===0?[['Items tracked','412'],['Open orders','14'],['Incoming POs','3'],['Staging bin','STG-1']]:[['Short items','<span id="t-sh">3</span>','bad'],['Selected','<span id="t-sel">'+(k>1?3:0)+'</span>'],['Units','<span id="t-u">'+(k>1?units():0)+'</span>'],['Value','<span id="t-v">'+(k>1?cc(tot()):'$0.00')+'</span>']];
-  if(P){if(k===0)h=f1()+'<div class="empt"><b>Filter to see what to buy</b><span>Items where open orders need more than you have.</span></div>'+xw([]);
-   else h=vl(C.map(function(x,i){return [x[0]+' <span class="mut">'+x[2]+' on hand</span>','<span class="red">'+sh(x)+' short</span> '+chk(k>1,i===0&&k===1?'b-all':''),k>1?'ok':''];}).concat(k>1?[['Selected','<b id="t-u">'+units()+' units, '+cc(tot())+'</b>','tot']]:[]))+(k>1?act('','<button type="button" class="bt pri" id="b-cpo">Create Draft PO (3)</button>'):'')+xw([]);}
-  else{h=f1()+tl(tt);
-   if(k===0)h+='<div class="empt"><b>No filter applied</b><span>Critical Items lists items where open orders and jobs need more than you have on hand and incoming.</span></div>'+
-    tbl({t:'Recent purchase orders',g:'70px 1fr 70px 70px',head:['PO','Vendor','Expected','Status'],rows:[[mo('PO-3068'),VEN,mo('Dec 6'),cs('c-ok','Received')],[mo('PO-3069'),'Ridgeway Electric Supply',mo('Dec 9'),cs('c-info','Open')]]})+
-    tbl({t:'Bins',sub:'Main shop',g:'1fr 1fr 60px',head:['Bin','Use','Items'],rows:[['STG-1','Staging for jobs',mo('6')],['A-07','Capacitors and contactors',mo('9')]]})+
-    tbl({t:'Vendors',g:'1fr 90px 90px',head:['Vendor','Lead time','Terms'],rows:[[VEN,mo('1 to 2 days'),mo('Net 30')],['Ridgeway Electric Supply',mo('2 days'),mo('Net 30')]]});
-   else h+=crit()+act('Committed counts open sales orders. SO-20417, the rooftop unit swap at Larkin Row Apartments, needs TXV-3T 2, DSC-60 1 and CP-115 1.','',k>1?'ok':'')+
-    tbl({t:'Vendor',g:'1fr 90px 90px',head:['Vendor','Lead time','Terms'],rows:[[VEN,mo('1 to 2 days'),mo('Net 30')]]});}}
- else if(k===3){setNav({m:'pur',bc:['Purchasing',['Purchase orders','cb-po'],'PO-3071'],t:'PO-3071',chip:['c-idle','Draft'],scr:'Purchase order',back:1});
-  if(P)h=vl(C.map(function(x){return [x[0],sh(x)+' at '+cc(x[5])];}).concat([['Total','<b id="po-t">'+cc(tot())+'</b>','tot']]))+act('','<button type="button" class="bt pri" id="b-send">Send PO</button>')+xw([]);
-  else h='<div class="two">'+kvc('Vendor',[['Vendor',VEN],['Lead time','1 to 2 days'],['Terms','Net 30']])+kvc('Ship to',[['Site','Main shop'],['Receive to','STG-1, Staging'],['Expected','Dec 10']])+'</div>'+
-   tbl({t:'Lines',sub:'From Critical Items',g:'64px 1fr 44px 70px 78px',head:['SKU','Item','Qty','Cost','Amount'],rows:C.map(function(x,i){return [mo(x[0]),x[1],'<span class="mono" id="po-q'+i+'">'+sh(x)+'</span>',mo(cc(x[5])),mo(cc(sh(x)*x[5])),{c:'new'}];}).concat([['Total','','<span class="mono">'+units()+'</span>','','<span class="mono" id="po-t">'+cc(tot())+'</span>',{c:'tot'}]])})+
-   act('Review the draft. Sending it opens the PO with the vendor.','<button type="button" class="bt pri" id="b-send">Send PO</button>')+
-   tbl({t:'History',g:'70px 1fr 90px',rows:[[mo('Dec 8'),'Draft created from Critical Items, 3 lines',mo('P. Lindqvist','mut'),{c:'new'}]]});}
- else if(k===4){setNav({m:'pur',bc:['Purchasing','Purchase orders'],t:'Purchase orders',chip:null,scr:'Purchase orders',back:P?1:0});
-  var POS=[['PO-3069','Ridgeway Electric Supply','Dec 9',2,'$146.30'],['PO-3071',VEN,'Dec 10',3,cc(tot())],['PO-3072','Cobalt Fastener Co.','Dec 12',5,'$92.15']];
-  if(P)h=vl(POS.map(function(o){return [o[0]+' <span class="mut">'+o[2]+'</span>',o[4]+(o[0]==='PO-3071'?'<button type="button" class="bt" id="b-rcv">Receive</button>':''),o[0]==='PO-3071'?'ok':''];}))+xw([]);
-  else h=tl([['Open','4'],['Expected today','1'],['Partially Received','1'],['Draft','0']])+
-   '<div class="cd tb" style="--g:70px 1fr 56px 40px 74px 70px 64px"><div class="otabs"><span class="on">Open<i>4</i></span><span>Partially Received<i>1</i></span><span>Received</span><span>Draft</span></div>'+
-   '<div class="row h"><span>PO</span><span>Vendor</span><span>Expected</span><span>Lines</span><span>Total</span><span>Status</span><span></span></div>'+
-   POS.concat([['PO-3066','Ridgeway Electric Supply','Dec 5',4,'$318.40']]).map(function(o){var me=o[0]==='PO-3071';return '<div class="row'+(me?' new':'')+'"><span>'+mo(o[0])+'</span><span>'+o[1]+'</span><span>'+mo(o[2],o[2]==='Dec 5'?'red':'')+'</span><span>'+mo(o[3])+'</span><span>'+(me?'<span class="mono" id="pl-t">'+o[4]+'</span>':mo(o[4]))+'</span><span>'+cs('c-info','Open')+'</span><span><button type="button" class="bt"'+(me?' id="b-rcv"':'')+'>Receive</button></span></div>';}).join('')+
-   '<div class="row" style="min-height:24px"><span class="mut" style="grid-column:1/-1;font-size:9px">1 to 4 of 4</span></div></div>'+
-   act('PO-3071 is Open with '+VEN+', expected Dec 10.','','ok')+
-   tbl({t:'Received this week',g:'70px 1fr 70px 70px',head:['PO','Vendor','Received','Status'],rows:[[mo('PO-3068'),VEN,mo('Dec 6'),cs('c-ok','Received')],[mo('PO-3064'),'Cobalt Fastener Co.',mo('Dec 4'),cs('c-ok','Received')]]});}
- else{var dn=k===6;setNav({m:'rcv',bc:['Receiving',['PO-3071','cb-rc'],dn?'Received':'Receive'],t:dn?'PO-3071 received':'Receive PO-3071',chip:dn?['c-ok','Received']:['c-info','Open'],scr:dn?'Received':'Receiving',back:1});
-  if(P){if(!dn)h=vl(C.map(function(x){return [x[0],sh(x)+' to STG-1'];}).concat([['Units','<b id="rc-u">'+units()+'</b>','tot']]))+act('','<button type="button" class="bt pri" id="b-ru">Receive Units ('+units()+')</button>')+xw([]);
-   else h=vl(C.map(function(x,i){return [x[0],'<b id="oh-'+i+'">'+(x[2]+sh(x))+' of '+x[3]+'</b> '+cs('c-ok','In Stock'),'ok'];}).concat([['STG-1','<b id="st-u">'+units()+' units</b>','tot']]))+xw([]);}
-  else if(!dn)h='<div class="two">'+kvc('Receipt',[['PO','PO-3071'],['Vendor',VEN],['Packing slip','NM-44120']])+kvc('Put away',[['Site','Main shop'],['Bin','STG-1, Staging'],['Received by','R. Osei']])+'</div>'+
-   tbl({t:'Lines to receive',sub:'Into bin STG-1',g:'64px 1fr 56px 64px 60px',head:['SKU','Item','Ordered','Received','Bin'],rows:C.map(function(x){return [mo(x[0]),x[1],mo(sh(x)),'<span class="mono up">'+sh(x)+'</span>',mo('STG-1')];}).concat([['Total','',mo(units()),'<span class="mono" id="rc-u">'+units()+'</span>','',{c:'tot'}]])})+
-   act('Received quantities match the PO. Stock lands in the staging bin, ready for the job.','<button type="button" class="bt pri" id="b-ru">Receive Units ('+units()+')</button>')+
-   kvc('After receipt',[['STG-1','+'+units()+' units'],['PO status','Received']]);
-  else h=tl([['Received','<span id="st-u">'+units()+' units</span>','ok'],['Bin','STG-1'],['Short items','<span id="t-sh">0</span>','ok'],['Total','<span id="rd-t">'+cc(tot())+'</span>']])+
-   tbl({t:'Stock after receipt',sub:'Main shop',g:'64px 1fr 56px 64px 70px 70px',head:['SKU','Item','In STG-1','On Hand','Committed','Stock'],rows:C.map(function(x,i){return [mo(x[0]),x[1],mo(sh(x)),'<span class="mono" id="oh-'+i+'">'+(x[2]+sh(x))+'</span>',mo(x[3]),cs('c-ok','In Stock'),{c:'new ok'}];})})+
-   act('Each item now covers what open orders need. The rooftop unit swap can be picked from STG-1.','','ok')+
-   tbl({t:'History',g:'70px 1fr 90px',rows:[[mo('Dec 8'),'PO-3071 sent to '+VEN,mo('P. Lindqvist','mut')],[mo('Dec 10'),'5 units received into STG-1',mo('R. Osei','mut'),{c:'new'}]]});}
+ if(k===0||k===1||k===4||k===5){setNav({m:'pln',bc:['Planning','Plan by item'],t:'Planning',chip:null,scr:'Planning',pa:P?'':refbtn()});h=planning(P);}
+ else{var l=line(),sv=k===2;
+  setNav({m:'pln',bc:['Planning','Plan by item',sv?'New purchase order':'Purchase order PO-5118'],t:sv?'New purchase order':'PO-5118',chip:sv?null:['c-info','Open'],scr:sv?'New purchase order':'Purchase order',back:1});
+  var ms=sv?'':'<div class="act ok cd"><span class="tx" id="ok-m">Purchase order created successfully.</span></div>';
+  var tt=sv?'New purchase order':'Purchase order PO-5118';
+  var body=ms+(P?'':'<div class="fg c2">'+fl('Vendor',V,'dis')+fl('Status',sv?'New':'Open','dis')+'</div>');
+  if(P)body+=vl([['Vendor','<span style="font-size:9.6px">'+V+'</span>'],[mo('TXV-3T'),'<span id="d-q">'+l.q+'</span> at <span id="d-c">'+cc(l.c)+'</span>'],['Subtotal','<b id="d-s">'+cc(l.t)+'</b>'],['Total','<b id="d-t">'+cc(l.t)+'</b>','tot']]);
+  else body+=tbl({t:'Items',g:'1fr 60px 70px 80px',head:['Item','Quantity','Unit cost','Total'],rows:[[mo('TXV-3T')+' Thermal expansion valve, 3 ton','<span class="mono" id="d-q">'+l.q+'</span>','<span class="mono" id="d-c">'+cc(l.c)+'</span>',mo(cc(l.t))],['Subtotal','','','<span class="mono" id="d-s">'+cc(l.t)+'</span>',{c:'tot'}],['Total','','','<span class="mono" id="d-t">'+cc(l.t)+'</span>',{c:'tot'}]]});
+  h=dlg(tt,body,sv?'<button type="button" class="bt pri" id="b-save">Save</button>':'',sv?'b-x0':'b-x');}
  if(P&&h.indexOf('class="xw')<0)h+=xw([]);
  $('pg').innerHTML=h;fitx();}
 function resetState(){S={k:0};render();}
 var CAPAT=function(hh){return ph()?{l:winEl.querySelector('.phd.hb')?36:8,t:6}:{l:14,t:visH()-hh-40};};
 var ST=[
-{id:'fl',target:function(){return $('b-fl');},prompt:'Filter to critical items',where:'below',run:function(){S.k=1;render();},
- after:['What the open work is short','3 items are short: TXV-3T by 2, DSC-60 by 2, CP-115 by 1.'],pc:'3 items short'},
-{id:'all',target:function(){return $('b-all');},prompt:'Select the short lines',where:function(){return ph()?'above':'below';},run:function(){S.k=2;render();},
- after:['Pick the lines to buy','3 lines selected: 2 + 2 + 1 = 5 units, $281.20.'],pc:'5 units, $281.20'},
-{id:'cpo',target:function(){return $('b-cpo');},prompt:'Create the draft PO',where:function(){return ph()?'above':'below';},run:function(){S.k=3;render();},
- after:['A draft PO for review','PO-3071 to '+VEN+': $172.80 + $49.50 + $58.90 = $281.20.'],pc:'PO-3071 Draft, $281.20'},
-{id:'send',target:function(){return $('b-send');},prompt:'Send the PO',where:'above',run:function(){S.k=4;render();},
- after:['Sent to the vendor','PO-3071 is Open, expected Dec 10.'],pc:'PO-3071 Open, Dec 10'},
-{id:'rcv',target:function(){return $('b-rcv');},prompt:'Receive the delivery',where:function(){return ph()?'above':'below';},run:function(){S.k=5;render();},
- after:['Receive into the staging bin','3 lines, 5 units, all into bin STG-1.'],pc:'5 units to STG-1'},
-{id:'ru',target:function(){return $('b-ru');},prompt:'Receive the five units',where:'above',run:function(){S.k=6;render();},
- after:['Staged and ready for the job','On hand is now 3, 2 and 2: what open orders need. Short items: 0.'],pc:'In Stock, 0 short'}];
+{id:'net',target:function(){return $('h-net');},prompt:'Sort by Net',where:'below',run:function(){S.k=1;render();},
+ after:['The gap, item by item','TXV-3T is 4 short, SW-CN 3, GV-24 2. FLT-1625 is covered.'],pc:'Net, lowest first'},
+{id:'buy',target:function(){return $('b-buy');},prompt:'Buy the short valve',where:function(){return ph()?'above':'left';},run:function(){S.k=2;render();},
+ after:['A purchase order with the vendor filled in','TXV-3T, 4 at $86.40 = $345.60 from Cobalt Ridge HVAC Supply.'],pc:'4 x $86.40 = $345.60'},
+{id:'save',target:function(){return $('b-save');},prompt:'Save the purchase order',where:'above',run:function(){S.k=3;render();},
+ after:['Saved and open','PO-5118 is Open: Purchase order created successfully.'],pc:'PO-5118 is Open'},
+{id:'close',target:function(){return $('b-x');},prompt:'Close the order',where:function(){return ph()?'below':'left';},run:function(){S.k=4;render();},
+ after:['Back to the list','The list is the one loaded before the order: TXV-3T still shows Open PO 0.'],pc:'List not refreshed yet'},
+{id:'ref',target:function(){return $('b-ref');},prompt:'Refresh the list',where:function(){return ph()?'below':'end';},run:function(){S.k=5;render();},
+ after:['The open PO covers the gap','TXV-3T: Open PO 4, Net 0. SW-CN and GV-24 are the shortages now.'],pc:'Open PO 4, Net 0'}];
 ST.forEach(function(s){['prompt','where'].forEach(function(k){if(typeof s[k]==='function'){var f=s[k];Object.defineProperty(s,k,{get:f});}});});
 '''
