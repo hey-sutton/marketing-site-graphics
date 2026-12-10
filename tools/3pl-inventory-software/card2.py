@@ -1,93 +1,102 @@
-"""3PL card 2 (page slot 2): Receive a client delivery to bins against a PO. A client's own delivery arrives at the dock
-against its purchase order: the lines come in with their lots and expirations, one line is short, a line without a bin
-gets one, the receipt is reviewed before it posts, stock lands in the bins and a label prints for every lot, inside the
-app shell.
-Start: Receiving, Expected Today, the field prefilled with PO-4127 (read only) and no PO open. Walkthrough: Open PO
-(3 lines from Larkmoor Naturals, LN-CED-5 288 of 360), Choose Bin (LN-BALM-1 to S-02-4), Review Receipt (240 + 600 + 288
-= 1,128 units, 72 still open), Receive Units (3) (RT-1186 Recorded, On Hand 336, 750, 288, PO Partially Received),
-Print Labels (3). Sums in numbers_check.py."""
-SUMMARY = 'Receive a client delivery to bins against a PO (the delivery opened with its lots and expirations, a short line, a bin chosen for the last line, the receipt reviewed before it posts, stock in the bins and a label for every lot)'
-ARIA = 'Interactive product screen: open the client delivery on PO-4127, choose a bin for the lip balm, review the receipt, receive the units, then print the labels'
-STEPS = 5
+"""3PL card 2: Receive a client's delivery into the client's bin and see what is still short. An inbound order for one
+client's delivery (the client is the vendor on the order): a receiving ticket is created from the PO list with +, Bulk
+receive puts the counted quantities into one default bin, the ticket shows the line that is still short, and Finish this
+ticket completes the ticket and leaves the purchase order open, inside the app shell.
+Start: Receiving, Purchase orders tab, Awaiting shipment, three inbound orders. Walkthrough: + on PO-4471 (RT-0238,
+480 + 240 + 120 = 840 ea expected), Bulk receive (counted 456, 240, 120 ea), Default destination bin TDW-B01, Save
+(456 + 240 + 120 = 816 ea in, 840 - 816 = 24 ea still due on the mug 12 oz line), Finish receiving (Finish this ticket,
+Close the purchase order), Finish this ticket (RT-0238 Completed, PO-4471 stays open). Labels follow the product: the
+Receiving tabs and preset tabs, the ticket page Receive RT-N, Bulk receive, Default destination bin, the snackbars
+Standard items received and Receiving finished. Sums in numbers_check.py."""
+SUMMARY = 'Receive a client\'s delivery into the client\'s bin (a receiving ticket made from the inbound order, Bulk receive into one default bin, the short line still due, then Finish this ticket with the order left open)'
+ARIA = 'Interactive product screen: create a receiving ticket for PO-4471, bulk receive the counted quantities into bin TDW-B01, see 24 mugs still due, then finish the ticket and leave the purchase order open'
+STEPS = 6
 STUDIO = dict(lede='A typical client receiving flow, built on your Sutton data with Studio. Want it different? Describe the change.',
-              examples=['Short delivery alert', 'Dock schedule by day', 'Label layout per client', 'Receiving photo log'],
-              built_on='Purchase orders, receiving, bins and labels', change='Adds the alert, view or field you describe')
-STORY = [('Receiving', 'pur', 'field button', 'top'), ('PO receipt', 'pur', 'inline button', 'center right'),
-         ('PO receipt', 'pur', 'action button', 'bottom'), ('Review', 'pur', 'primary button', 'bottom right'),
-         ('Receiving ticket', 'pur', 'outline button', 'right')]
+              examples=['Short delivery alert', 'Default bin by client', 'Dock schedule by day', 'Receiving photo log'],
+              built_on='Purchase orders, receiving tickets and bins', change='Adds the alert, rule or log you describe')
+STORY = [('Receiving ticket', 'rcv', 'inline button', 'center left'), ('Bulk receive', 'rcv', 'action button', 'top right'),
+         ('Bulk receive', 'rcv', 'field', 'top'), ('Receiving ticket', 'rcv', 'dialog button', 'bottom right'),
+         ('Finish receiving', 'rcv', 'primary button', 'top right'), ('Receiving ticket', 'rcv', 'dialog button', 'bottom right')]
 
 CSS = (
- '.tb .row .bt{padding:3px 9px;font-size:9.6px}.red{color:#B91C1C}'
- '.lbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lb{border:1px solid #D4D4D8;border-radius:8px;padding:8px 10px;background:#fff;display:flex;flex-direction:column;gap:2px;animation:exin .45s cubic-bezier(.22,.9,.28,1) both}'
- '.lb b{font-family:var(--mn);font-size:12px}.lb small{font-size:9px;color:#52525B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb .q{font-family:var(--mn);font-size:11px;font-weight:600;margin-top:2px}'
- '.lb .bar{height:16px;margin-top:4px;background:repeating-linear-gradient(90deg,#18181B 0 2px,#fff 2px 3px,#18181B 3px 4px,#fff 4px 6px,#18181B 6px 9px,#fff 9px 10px)}'
- '.lr.w1{grid-template-columns:2fr 1fr 1fr 1fr}.lr.w2{grid-template-columns:1fr 2fr 1fr 1fr}'
- '.lft .row>span:nth-child(3){text-align:left}'
- '.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}'
+ '.otabs{display:flex;gap:14px;padding:0 11px;height:30px;align-items:flex-end;border-bottom:1px solid #E4E4E7}.otabs span{font-size:10px;color:#52525B;padding-bottom:7px;white-space:nowrap}.otabs span.on{color:#18181B;font-weight:600;box-shadow:inset 0 -2px 0 #18181B}'
+ '.lt .row>span:nth-child(-n+5){text-align:left}.tb .row{min-height:32px}.tb .row .bt{padding:3px 9px;font-size:9.6px}.red{color:#B91C1C}'
+ '.pl{width:20px;height:20px;border:1px solid #D4D4D8;border-radius:5px;background:#fff;font-size:12px;line-height:1;cursor:pointer;margin-left:4px;padding:0}.pl:hover,.pl.fakehover{background:#F4F4F5;border-color:#18181B}'
+ '.fs{display:flex;gap:18px;font-size:10px;white-space:nowrap}.fs small{display:block;font-size:8.8px;color:#71717A;margin-bottom:1px}'
+ '.ih{display:flex;align-items:center;justify-content:space-between;gap:8px}.ih b{font-size:11px}.ih .bt{height:26px;font-size:10px}'
+ '.pb{display:block;height:6px;border-radius:3px;background:#E4E4E7;overflow:hidden;width:100%}.pb i{display:block;height:100%;background:#16A34A;border-radius:3px}.pb i.w{background:#F59E0B}'
+ '.dlg{border:1px solid #E4E4E7;border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(0,0,0,.12);overflow:hidden}.dlg .ct{height:36px;font-size:11.4px}.dlg .ft{display:flex;justify-content:flex-end;gap:8px;padding:9px 12px;border-top:1px solid #F0F0F1}.dlg .ft .bt{height:28px}.dlg .ft .bt[disabled]{opacity:.45;cursor:default}'
+ '.dlg .nv{display:flex;align-items:center;gap:10px;padding:6px 12px}.dlg .nv small{font-size:9px;color:#71717A;width:104px}.dlg .nv span{font-family:var(--mn);font-size:10.6px;height:28px;line-height:26px;padding:0 10px;border:1px solid #E4E4E7;border-radius:7px;background:#F4F4F5;color:#52525B;width:150px;white-space:nowrap}'
+ '.dlg .nv span.ph{color:#A1A1AA;background:#fff;border-color:#18181B}.dlg .hp{font-size:9.4px;color:#52525B;padding:0 12px 6px 126px}'
+ '.opt{display:flex;gap:9px;padding:9px 12px;border-top:1px solid #F0F0F1;font-size:10px}.opt i{flex:none;width:12px;height:12px;margin-top:1px;border:1.5px solid #A1A1AA;border-radius:50%}.opt.on i{border-color:#18181B;box-shadow:inset 0 0 0 2.5px #fff,inset 0 0 0 7px #18181B}.opt b{display:block;font-size:10.6px}.opt span{color:#52525B;font-size:9.6px;line-height:1.4}'
+ '.dim{opacity:.4}'
+ '.shot.ph .lk{font-size:10.6px;height:36px}.shot.ph .act{flex-wrap:wrap}.shot.ph .act .tx{flex:1 1 100%}.shot.ph.nar .xw .row{min-height:19px}.shot.ph.nar .vl .vr{min-height:30px}.vl .vr .bt{padding:0 10px;height:30px;font-size:10.2px;margin-left:6px}.shot.ph .pl{width:36px;height:30px}.shot.ph .dlg .ft .bt{height:40px;flex:1}.shot.ph .dlg .nv span{width:100%}'
 )
 
 WIN = ''
 
 JS = r'''
-var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fb>*,.pg .ct,.pg .tile,.pg .row,.pg .empt,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .seg,.pg .lb';
-var P2=[['LN-LAV-8','Lavender body lotion, 8 oz',240,240,96,'R-04-2','LV-2611','Nov 2028','L-51210'],['LN-BALM-1','Lip balm, unscented',600,600,150,'S-02-4','LB-2610','Oct 2028','L-51211'],['LN-CED-5','Cedar bar soap, 5 oz',360,288,0,'R-05-1','CS-2611','Nov 2028','L-51212']];
-var S,WO={0:[['Dock 1','PO-4127, PO-4131'],['Dock 2','PO-4129, PO-4133'],['Receiver','M. Okafor'],['Device','Handheld 03']],
- 1:[['Vendor','Larkmoor Naturals'],['Dock','Dock 1'],['Expected','Dec 8'],['Cartons','46'],['Receiver','M. Okafor'],['Arrived','Dec 8, 10:15'],['LN-CED-5','72 short'],['Ordered','3 lines']],
- 2:[['Vendor','Larkmoor Naturals'],['Dock','Dock 1'],['S-02-4','Shelf, empty'],['Receiver','M. Okafor'],['Cartons','46']],
- 3:[['Labels','3'],['Bins','R-04-2, S-02-4, R-05-1'],['PO after','Partially Received'],['Receiver','M. Okafor'],['Lots','LV-2611, LB-2610, CS-2611'],['Vendor','Larkmoor Naturals'],['Dock','Dock 1']],
- 4:[['PO-4127','Partially Received'],['Open','72 of LN-CED-5'],['Next delivery','Dec 12'],['Receiver','M. Okafor'],['Dock','Dock 1']],
- 5:[['Ticket','RT-1186'],['Printer','Dock 1 labels'],['PO-4127','Partially Received'],['Receiver','M. Okafor'],['Vendor','Larkmoor Naturals'],['Open on PO','72'],['Next delivery','Dec 12']]};
-(function(){var x=[['Warehouse','Building A'],['Units','ea'],['Updated','Dec 8, 10:40']];for(var q in WO)WO[q]=WO[q].concat(x);})();
+var FOC='.rail .ni,.bc,.phd>*,.bn .bi,.pg .fs,.pg .ct,.pg .tile,.pg .row,.pg .vr,.pg .kvl,.pg .act,.pg .xw,.pg .seg,.pg .otabs,.pg .ih,.pg .dlg,.pg .nv,.pg .hp,.pg .opt';
+var RT='RT-0238',PN='PO-4471',BIN='TDW-B01';
+var IT=[['Ceramic mug 12 oz','TDW-MG-12',480,456],['Ceramic mug 16 oz','TDW-MG-16',240,240],['Gift box','TDW-GB-02',120,120]];
+var LST=[['PO-4471','Tidewell Goods',3],['PO-4468','Alder Finch Tea',2],['PO-4466','Bramblewick Pet Supply',4],['PO-4463','Alder Finch Tea',1],['PO-4461','Tidewell Goods',2],['PO-4459','Bramblewick Pet Supply',3],['PO-4457','Alder Finch Tea',2],['PO-4455','Tidewell Goods',4],['PO-4452','Bramblewick Pet Supply',1],['PO-4450','Alder Finch Tea',3],['PO-4448','Tidewell Goods',2],['PO-4446','Bramblewick Pet Supply',2]];
+var S,WO={0:[['Awaiting shipment','12']],1:[['Vendor','Tidewell Goods'],['PO',PN]],2:[['Items','3 standard items']],3:[['Items','3 standard items']],4:[['PO status','Open']],5:[['PO status','Open']],6:[['PO status','Open']]};
+(function(){var x=[['Site','Kestrel Point DC'],['Dock','Dock 1'],['Receiver','M. Okafor'],['Scanner','Handheld 03'],['Shift','Day'],['Vendor','Tidewell Goods'],['Purchase order',PN],['Default bin',BIN],['Updated','Dec 9, 09:20'],['Dock doors','4']];for(var q in WO)WO[q]=WO[q].concat(x);})();
 function cs(c,t){return '<span class="ch '+c+'">'+t+'</span>';}
-function ord(){return P2.reduce(function(a,x){return a+x[2];},0);}
-function rec(){return P2.reduce(function(a,x){return a+x[3];},0);}
-function f1(){return fb({lab:'Purchase order',id:'iq',v:'PO-4127',b:'b-po',bt:'Open PO',ctx:'Dock 1, Larkmoor Naturals'});}
-function binc(i){var k=S.k;if(i===1&&k<2)return '<button type="button" class="bt" id="b-bin">Choose Bin</button>';return '<span class="mono'+(i===1&&k===2?' up':'')+'">'+P2[i][5]+'</span>';}
-function rcv(i){var x=P2[i];return x[3]<x[2]?'<span class="mono up">'+x[3]+'</span>':mo(x[3]);}
+function tabs(){return '<div class="otabs">'+['All','Awaiting shipment','Receiving in progress','Received'].map(function(t){return '<span'+(t==='Awaiting shipment'?' class="on"':'')+'>'+t+'</span>';}).join('')+'</div>';}
+function recd(){return S.k>=4;}
+function got(x){return recd()?x[3]:0;}
+function pct(x){return Math.round(100*got(x)/x[2]);}
+function listTbl(){return '<div class="cd tb lt" style="--g:86px 66px 62px 118px 1fr 44px">'+tabs()+'<div class="row h"><span>Receiving #</span><span>PO #</span><span>PO status</span><span>Fulfillment status</span><span>Vendor</span><span>Items</span></div>'+
+ LST.map(function(o,i){return '<div class="row"><span><button type="button" class="pl" aria-label="Create new receiving ticket"'+(i?'':' id="b-plus"')+'>+</button></span><span>'+mo(o[0])+'</span><span>'+cs('c-info','Open')+'</span><span>'+cs('c-warn','Awaiting Shipment')+'</span><span>'+o[1]+'</span><span class="mono">'+o[2]+'</span></div>';}).join('')+
+ '<div class="row" style="min-height:24px"><span class="mut" style="grid-column:1/-1;font-size:9px">1 to 12 of 12</span></div></div>';}
+function itemTbl(){return '<div class="cd tb" style="--g:1fr 84px 62px 88px 84px'+(S.k===1?' 112px':'')+'"><div class="row h"><span>Item</span><span>Vendor SKU</span><span>Expected</span><span>Progress on PO</span><span>Progress</span>'+(S.k===1?'<span></span>':'')+'</div>'+
+ IT.map(function(x,i){var p=pct(x);return '<div class="row'+(recd()&&i===0?' new':'')+'"><span>'+x[0]+'</span><span>'+mo(x[1])+'</span><span class="mono" id="e-'+i+'">'+x[2]+' ea</span><span class="mono" id="g-'+i+'">'+got(x)+' of '+x[2]+'</span><span><span class="pb"><i class="'+(p<100?'w':'')+'" style="width:'+p+'%"></i></span></span>'+(S.k===1?'<span><button type="button" class="bt">Accept</button> <button type="button" class="bt">Reject</button></span>':'')+'</div>';}).join('')+'</div>';}
+function strip(){return '<div class="fs">'+[['Vendor','Tidewell Goods'],['Purchase order',PN],['Ship to','Kestrel Point DC']].map(function(x){return '<span><small>'+x[0]+'</small>'+x[1]+'</span>';}).join('')+'</div>';}
+function ticket(){var k=S.k;return strip()+'<div class="ih"><b>Items</b>'+(k===1?'<button type="button" class="bt" id="b-bulk">Bulk receive</button>':'')+'</div>'+itemTbl();}
+function bulk(){var k=S.k,b=k>=3;
+ return '<div class="cd dlg tb" style="--g:1fr 72px 1fr"><div class="ct">Bulk receive<span class="mut">'+RT+'</span></div>'+
+  '<div class="nv"><small>Default destination bin</small><span'+(b?' id="f-bin">'+BIN:' class="ph" id="f-bin">Choose a bin')+'</span></div><div class="hp">Fills lines without an item default or a manually selected bin.</div>'+
+  '<div class="row h"><span>Item</span><span>Vendor qty</span><span>Bin</span></div>'+
+  IT.map(function(x,i){return '<div class="row"><span>'+x[0]+'</span><span class="mono" id="q-'+i+'">'+x[3]+' ea</span><span>'+(b?'<span class="mono">'+BIN+'</span> <span class="mut">Filled from the bin selected above</span>':'<span class="red">Choose a bin for each quantity you are receiving</span>')+'</span></div>';}).join('')+
+  '<div class="ft"><button type="button" class="bt">Cancel</button><button type="button" class="bt pri" id="b-save"'+(b?'':' disabled')+'>Save</button></div></div>';}
+function fin(){return '<div class="cd dlg"><div class="ct">Finish receiving<span class="mut">'+RT+'</span></div><div class="opt on"><i></i><span><b>Finish this ticket</b>Marks '+RT+' as completed. The purchase order stays open.</span></div>'+
+ '<div class="opt"><i></i><span><b>Close the purchase order</b>Marks '+PN+' as received and closed, and completes every open receiving ticket on it.</span></div>'+
+ '<div class="ft"><button type="button" class="bt">Cancel</button><button type="button" class="bt pri" id="b-conf">Finish this ticket</button></div></div>';}
+function snack(t){return act(t,'','ok');}
 function render(){var P=ph(),h='',k=S.k;
- if(k===0){setNav({m:'pur',bc:['Purchasing','Receiving'],t:'Receiving',chip:['c-info','4 expected'],scr:'Receiving'});
-  var exp=[['PO-4127','Larkmoor Naturals','Open','Dec 8','3','Dock 1'],['PO-4129','Quillbrook Home Goods','Open','Dec 8','2','Dock 2'],['PO-4131','Saltmarsh Trail Gear','Partially Received','Dec 5','5','Dock 1'],['PO-4133','Ottergate Baby Co','Open','Dec 9','4','Dock 2']];
-  if(P)h=f1()+'<div class="empt"><b>No PO open</b><span>Open a PO to receive the delivery.</span></div>'+xw([['Expected today','4'],['Partially Received','1']]);
-  else h=f1()+seg([['Expected Today'],['Partially Received'],['Received']],0)+'<div class="two"><div class="empt"><b>No PO open</b><span>Open a client delivery to receive it into bins.</span></div>'+kvc('Docks today',[['Dock 1','2 deliveries'],['Dock 2','2 deliveries'],['Receiver','M. Okafor']])+'</div>'+
-   tbl({t:'Expected deliveries',sub:'Client stock arriving this week',g:'70px 1fr 110px 54px 44px 54px',head:['PO','Vendor','Status','Expected','Lines','Dock'],rows:exp.map(function(x){return [mo(x[0]),x[1],cs(x[2]==='Open'?'c-info':'c-warn',x[2]),mo(x[3],'mut'),mo(x[4]),mo(x[5])];})})+
-   tbl({t:'Recently received',sub:'Receiving tickets',g:'70px 70px 1fr 54px 76px',head:['Ticket','PO','Vendor','Date','Status'],rows:[['RT-1185','PO-4131','Saltmarsh Trail Gear','Dec 5'],['RT-1184','PO-4122','Ottergate Baby Co','Dec 4'],['RT-1183','PO-4118','Quillbrook Home Goods','Dec 3']].map(function(x){return [mo(x[0]),mo(x[1]),x[2],mo(x[3],'mut'),cs('c-ok','Recorded')];})}).replace('cd tb','cd tb lft');}
- else if(k<3){setNav({m:'pur',bc:['Purchasing',['Receiving','cb-r'],'PO-4127'],t:'Receive PO-4127',chip:['c-info','Open'],scr:'PO receipt',back:P?1:0});
-  if(P){h=vl(P2.map(function(x,i){return [x[0]+' <span class="mut">'+x[6]+'</span>',(x[3]<x[2]?'<span class="red">'+x[3]+' of '+x[2]+'</span>':x[3]+' ea')+(i===1&&k<2?'<button type="button" class="bt" id="b-bin">Choose Bin</button>':', '+x[5]),x[3]<x[2]?'hot':''];}));
-   h+=k===2?act('','<button type="button" class="bt pri" id="b-rev">Review Receipt</button>'):'';h+=xw([]);}
-  else{h=tl([['Vendor','Larkmoor Naturals'],['Expected','Dec 8'],['Dock','Dock 1'],['Lines','3']]).replace('class="lr"','class="lr w1"')+
-   tbl({t:'Receive lines',sub:'Prefilled from the delivery',g:'70px 1fr 48px 50px 54px 60px 68px',head:['SKU','Item','Ordered','Receive','Lot','Expires','Bin'],rows:P2.map(function(x,i){return [mo(x[0]),x[1],mo(x[2]),rcv(i),mo(x[6]),mo(x[7],'mut'),binc(i),{c:(x[3]<x[2]?'hot':'')+(i===1&&k===2?' new':'')}];})})+
-   (k===2?act('Every line has a bin. LN-CED-5 came in 72 short: 288 of 360. The rest stays open on the PO.','<button type="button" class="bt pri" id="b-rev">Review Receipt</button>'):act('LN-BALM-1 has no bin yet. LN-CED-5 came in 72 short: 288 of 360.','','bad'))+
-   '<div class="two">'+kvc('Delivery',[['Cartons','46'],['Receiver','M. Okafor'],['Arrived','Dec 8, 10:15']])+kvc('Bins',[['R-04-2','Rack, 96 ea'],['S-02-4','Shelf, empty'],['R-05-1','Rack, empty']])+'</div>';}}
- else if(k===3){setNav({m:'pur',bc:['Purchasing',['PO-4127','cb-r'],'Review'],t:'Review receipt',chip:['c-info','Ready'],scr:'Review',back:1});
-  var tt=[['Units','<span id="rv-u">'+n0(rec())+'</span>','hl'],['Lines','3'],['Labels','3'],['Still open','<span id="rv-o">'+(ord()-rec())+'</span>']];
-  if(P)h=g2(tt)+act('','<button type="button" class="bt pri" id="b-rcv">Receive Units (3)</button>')+xw([]);
-  else h=tl(tt)+tbl({t:'What will post',sub:'Receiving ticket for PO-4127',g:'72px 58px 62px 58px 1fr',head:['SKU','Lot','Bin','Receive','On Hand after'],rows:P2.map(function(x){return [mo(x[0]),mo(x[6]),mo(x[5]),mo(x[3]),mo(x[4]+' to '+(x[4]+x[3]))];}).concat([['Total','','',mo(n0(rec())),'',{c:'tot'}]])})+
-   act('PO-4127 becomes Partially Received. 72 units of LN-CED-5 stay open for the next delivery.','<button type="button" class="bt pri" id="b-rcv">Receive Units (3)</button>');}
- else if(k===4){setNav({m:'pur',bc:['Purchasing',['Receiving','cb-r'],'RT-1186'],t:'Receiving ticket RT-1186',chip:['c-ok','Recorded'],scr:'Receiving ticket',back:1});
-  if(P)h=vl(P2.map(function(x,i){return [x[0]+' <span class="mut">'+x[5]+'</span>','<b id="oh-'+i+'">'+(x[4]+x[3])+'</b>'];}).concat([['PO-4127','Partially Received']]))+'<button type="button" class="cbn" id="b-lbl">Print Labels (3)</button>'+xw([]);
-  else h=tl([['Received','<span id="rt-u">'+n0(rec())+'</span>','ok'],['PO-4127','Partially Received'],['Open on PO','72'],['Labels','3']]).replace('class="lr"','class="lr w2"')+
-   tbl({t:'On Hand',sub:'After RT-1186',g:'72px 1fr 54px 60px 60px 74px',head:['SKU','Item','Before','Received','On Hand','Stock'],rows:P2.map(function(x,i){return [mo(x[0]),x[1],mo(x[4]),mo('+'+x[3]),'<span class="mono" id="oh-'+i+'">'+(x[4]+x[3])+'</span>',cs('c-ok','In Stock'),{c:'new'}];})})+
-   '<div class="two">'+kvc('PO-4127',[['Status','Partially Received'],['Open','72 of LN-CED-5'],['Next delivery','Dec 12']])+
-   '<div class="cd"><div class="ct">Labels<span class="mut">One per lot</span></div>'+kv([['L-51210','R-04-2'],['L-51211','S-02-4'],['L-51212','R-05-1']])+'<div class="act"><span class="tx">Ready to print</span><button type="button" class="cbn" id="b-lbl">Print Labels (3)</button></div></div></div>';}
- else{setNav({m:'pur',bc:['Purchasing',['RT-1186','cb-r'],'Labels'],t:'Labels for RT-1186',chip:['c-ok','Printed'],scr:'Labels',back:1});
-  if(P)h=vl(P2.map(function(x,i){return [x[8]+' <span class="mut">'+x[5]+'</span>','<span id="lq-'+i+'">'+x[3]+' ea</span>'];}).concat([['Total','<b id="lq-t">'+n0(rec())+' ea</b>','tot']]))+xw([]);
-  else h='<div class="lbs">'+P2.map(function(x,i){return '<div class="lb"><b>'+x[8]+'</b><small>'+x[0]+', '+x[1]+'</small><small>Lot '+x[6]+', expires '+x[7]+'</small><small>Bin '+x[5]+'</small><span class="q" id="lq-'+i+'">'+x[3]+' ea</span><div class="bar"></div></div>';}).join('')+'</div>'+
-   tbl({t:'Printed',sub:'Dock 1 labels',g:'72px 1fr 62px 70px',head:['Label #','SKU','Bin','Qty'],rows:P2.map(function(x){return [mo(x[8]),mo(x[0]),mo(x[5]),mo(x[3]+' ea')];}).concat([['Total','','','<span class="mono" id="lq-t">'+n0(rec())+' ea</span>',{c:'tot'}]])})+
-   kvc('Receiving ticket RT-1186',[['PO','PO-4127, Partially Received'],['Vendor','Larkmoor Naturals'],['Receiver','M. Okafor']]);}
+ if(k===0){setNav({m:'rcv',bc:['Receiving','Purchase orders'],t:'Receiving',chip:null,scr:'Receiving'});
+  if(P)h=vl(LST.slice(0,4).map(function(o,i){return [o[0]+' <span class="mut">'+o[1]+'</span>','<button type="button" class="pl" aria-label="Create new receiving ticket"'+(i?'':' id="b-plus"')+'>+</button>'];}))+xw([]);
+  else h=seg([['Purchase orders'],['Transfer orders'],['Receiving tickets']],0)+listTbl();}
+ else if(k===1||k===4||k===6){var d=k===6;
+  setNav({m:'rcv',bc:['Receiving',['Purchase orders','cb-po'],'Receive '+RT],t:'Receive '+RT,chip:d?['c-ok','Completed']:['c-warn','In progress'],scr:'Receiving ticket',back:1,pa:(!P&&k!==6)?'<button type="button" class="bt pri" id="b-fin">Finish receiving</button>':''});
+  var due='<b id="due">'+(IT[0][2]-IT[0][3])+'</b>';
+  if(P)h=(k===4?snack('Standard items received'):(d?snack('Receiving finished'):''))+vl(IT.map(function(x,i){return [x[0],'<span id="g-'+i+'">'+got(x)+' of '+x[2]+'</span>'];}))+
+   (k===1?act('','<button type="button" class="bt" id="b-bulk">Bulk receive</button>'):(k===4?act('','<button type="button" class="bt pri" id="b-fin">Finish receiving</button>'):act('The mug 12 oz line is '+due+' ea short.','','ok')))+xw([]);
+  else h=(k===4?snack('Standard items received'):(d?snack('Receiving finished'):''))+ticket()+(k===1?'':act(d?(PN+' stays open: '+due+' ea of Ceramic mug 12 oz are still due.'):('Ceramic mug 12 oz: '+due+' ea still due on '+PN+'.'),''));}
+ else if(k===2||k===3){setNav({m:'rcv',bc:['Receiving',['Purchase orders','cb-po'],'Receive '+RT,'Bulk receive'],t:'Receive '+RT,chip:['c-warn','In progress'],scr:'Bulk receive',back:1});
+  if(P)h=vl([['Default destination bin',k===3?'<span id="f-bin">'+BIN+'</span>':'Choose a bin','',  '',k===3?'':'f-bin']].concat(IT.map(function(x,i){return [x[0],'<span id="q-'+i+'">'+x[3]+' ea</span>'+(k===3?' <small>'+BIN+'</small>':'')];})))+
+   (k===3?act('','<button type="button" class="bt pri" id="b-save">Save</button>'):act('Choose a bin for each quantity you are receiving.','','bad'))+xw([]);
+  else h=bulk()+'<div class="dim">'+ticket()+'</div>';}
+ else{setNav({m:'rcv',bc:['Receiving',['Purchase orders','cb-po'],'Receive '+RT,'Finish receiving'],t:'Receive '+RT,chip:['c-warn','In progress'],scr:'Finish receiving',back:1});
+  if(P)h=vl([['Finish this ticket <span class="mut">'+RT+' completed, PO open</span>','','ok'],['Close the purchase order <span class="mut">'+PN+' closed</span>','']])+act('','<button type="button" class="bt pri" id="b-conf">Finish this ticket</button>')+xw([]);
+  else h=fin()+'<div class="dim">'+ticket()+'</div>';}
  if(P&&h.indexOf('class="xw')<0)h+=xw([]);
  $('pg').innerHTML=h;fitx();}
 function resetState(){S={k:0};render();}
 var CAPAT=function(hh){return ph()?{l:winEl.querySelector('.phd.hb')?36:8,t:6}:{l:14,t:visH()-hh-40};};
 var ST=[
-{id:'po',target:function(){return $('b-po');},prompt:'Open the client delivery',where:'below',run:function(){S.k=1;render();},
- after:['A client delivery, line by line','PO-4127 from Larkmoor Naturals: 3 lines with lots and expirations. Cedar soap came in 288 of 360.'],pc:'PO-4127 opened'},
-{id:'bin',target:function(){return $('b-bin');},prompt:'Choose a bin for the lip balm',where:function(){return ph()?'below':'above';},run:function(){S.k=2;render();},
- after:['Every line gets a bin','Lip balm goes to the empty shelf bin S-02-4. All 3 lines now have a bin.'],pc:'Bin S-02-4 chosen'},
-{id:'rev',target:function(){return $('b-rev');},prompt:'Review the receipt',where:'above',run:function(){S.k=3;render();},
- after:['Review before it posts','240 + 600 + 288 = 1,128 units into 3 bins. 72 stay open on the PO.'],pc:'1,128 units to post'},
-{id:'rcv',target:function(){return $('b-rcv');},prompt:'Receive the units',where:'above',run:function(){S.k=4;render();},
- after:['Stock is in the bins','RT-1186 is Recorded. On Hand is now 336, 750 and 288. PO-4127 is Partially Received.'],pc:'RT-1186 Recorded'},
-{id:'lbl',target:function(){return $('b-lbl');},prompt:'Print the labels',where:function(){return ph()?'above':'above';},run:function(){S.k=5;render();},
- after:['A label for every lot','3 labels with lot, expiration and bin: 240, 600 and 288 units.'],pc:'3 labels printed'}];
+{id:'plus',target:function(){return $('b-plus');},prompt:'Create the receiving ticket',where:function(){return ph()?'above':'right';},run:function(){S.k=1;render();},
+ after:['A ticket for this truck','RT-0238 for PO-4471 from Tidewell Goods: 480 + 240 + 120 = 840 ea expected.'],pc:'RT-0238, 840 ea expected'},
+{id:'bulk',target:function(){return $('b-bulk');},prompt:'Open Bulk receive',where:function(){return ph()?'above':'below';},run:function(){S.k=2;render();},
+ after:['Count the pallet, then pick the bin','Counted at the dock: 456 mugs 12 oz, 240 mugs 16 oz, 120 gift boxes.'],pc:'456, 240 and 120 counted'},
+{id:'bin',target:function(){return $('f-bin');},prompt:'Choose the default bin',where:function(){return ph()?'above':'right';},run:function(){S.k=3;render();},
+ after:['Everything goes to the client\'s bin','One default bin, TDW-B01, fills all three lines.'],pc:'All three lines to TDW-B01'},
+{id:'save',target:function(){return $('b-save');},prompt:'Save the receipt',where:function(){return ph()?'above':'left';},run:function(){S.k=4;render();},
+ after:['Stock is on hand, 24 mugs still due','Received 456 + 240 + 120 = 816 ea. The mug 12 oz line is 456 of 480.'],pc:'816 ea in, 24 still due'},
+{id:'fin',target:function(){return $('b-fin');},prompt:'Finish receiving',where:function(){return ph()?'above':'below';},run:function(){S.k=5;render();},
+ after:['Close the ticket, keep the order open','Finish this ticket completes RT-0238. PO-4471 stays open.'],pc:'Finish this ticket'},
+{id:'conf',target:function(){return $('b-conf');},prompt:'Finish this ticket',where:function(){return ph()?'above':'left';},run:function(){S.k=6;render();},
+ after:['The missing 24 stay on the order','RT-0238 is Completed. PO-4471 is still open for 24 ea of mug 12 oz.'],pc:'Completed, 24 ea still due'}];
 ST.forEach(function(s){['prompt','where'].forEach(function(k){if(typeof s[k]==='function'){var f=s[k];Object.defineProperty(s,k,{get:f});}});});
 '''
