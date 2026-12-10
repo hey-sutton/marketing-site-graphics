@@ -97,6 +97,14 @@ def prune(n):
         if cls and all(not re.search(r'(?<![\w-])' + re.escape(c) + r'(?![\w-])', rest) for c in cls) and css.count(rule) == 1:
             css = css.replace(rule, '')
     lines[i] = pre + json.dumps(css) + post
+    # one line helper functions from common.py (and fb) that no screen of this card calls are dropped as well, until none is left
+    while True:
+        text = '\n'.join(lines)
+        dead = [k for k, l in enumerate(lines) if re.match(r'function (\w+)\(', l) and l.count('{') == l.count('}') and len(re.findall(r'(?<![\w.])' + re.match(r'function (\w+)\(', l).group(1) + r'\(', text)) == 1]
+        if not dead:
+            break
+        for k in reversed(dead):
+            del lines[k]
     out = '\n'.join(lines)
     open(path, 'w', encoding='utf-8').write(out)
     return len(out.encode())
