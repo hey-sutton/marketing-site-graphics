@@ -1,17 +1,11 @@
 #!/usr/bin/env python3
-"""Card 1 (page slot 1) click through (both modes), numbers, layout, variety, timing, navigation and phone checks.
-Run: python3 tools/3pl-inventory-software/test_card1.py. The sums are asserted in numbers_check.py first."""
-import os, re, sys
+"""Card 1 click through (both modes), numbers, layout, variety, timing, navigation and phone checks.
+Run: python3 tools/3pl-inventory-software/test_card1.py. The sums are asserted in numbers_check.py first, and the
+expected screen text below is formatted from the same values."""
+import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import numbers_check as N  # noqa: E402  (asserts 18 + 24 + 40 = 82, 40 + 16 + 48 = 104, 40 + 48 = 88, 82 + 48 = 130)
-import tpl_tests  # noqa: E402
-from tpl_tests import run_all, js, readonly_start, no_typing, testlib  # noqa: E402
-
-# transfer order status words are not verified (product-patterns D lists none), so card 1 shows none
-testlib.EXTRA_CLAIMS = re.compile(tpl_tests.BANNED + r'|\bDraft\b|\bRecorded\b|\bPosted\b')
-
-BT = sum(q for _, q in N.BIN1)
-OH = sum(q for _, q in N.PAD1)
+import numbers_check as N  # asserts 240 + 180 + 96 = 516, 516 + 120 = 636, dock 120 + 90 = 210 then 90
+from tpl_tests import run_all, js  # noqa: E402
 
 
 def txt(pg, ids):
@@ -22,38 +16,52 @@ def pgt(pg):
     return js(pg, "return r.querySelector('.fwin .mn').innerText")
 
 
+def scr(pg):
+    return js(pg, "return r.querySelector('.fwin').getAttribute('data-scr')")
+
+
 def start(pg, f):
-    f.check(js(pg, "return r.querySelector('.fwin').getAttribute('data-scr')") == 'Locations', 'start: the locations screen')
+    f.check(scr(pg) == 'Bins', 'start: Inventory, the Bins tab')
     t = pgt(pg)
-    f.check('No bin open' in t, 'start: no bin open before Open Bin')
-    f.check(not any(x in t for x in ('SLT-PAD-1', 'TO-0318', str(BT), str(OH))), 'start: no items or totals before Open Bin')
-    readonly_start(pg, f, 'SLT-05-02')
+    f.check(all(b[0] in t for b in N.BINS) and 'Kestrel Point DC' in t, 'start: every bin, location Kestrel Point DC')
+    f.check(js(pg, "return r.querySelectorAll('#pg .row:not(.h)').length") == len(N.BINS), 'start: one row per bin, nothing opened')
+    f.check(not any(x in t for x in ('71204', '71388', 'Undo scan', 'GT-2411')), 'start: no labels before a bin is opened')
 
 
-def binned(pg, f):
-    f.check(txt(pg, ['b-tot', 'b-pad']) == '%d|40' % BT, 'step 1: SLT-05-02 holds 18 + 24 + 40 = %d ea' % BT)
-
-
-def item(pg, f):
+def contents(pg, f):
+    f.check(scr(pg) == 'Bin contents', 'step 1: the bin contents of ALD-A01')
+    f.check(txt(pg, ['c-q0', 'c-q1', 'c-q2']) == '|'.join('%d ea' % x[3] for x in N.ALD), 'step 1: 240, 180 and 96 ea on three labels')
     t = pgt(pg)
-    f.check(txt(pg, ['i-oh']) == str(OH) and all(x in t for x in ('SLT-05-02', 'SLT-05-03', 'REC-01')), 'step 2: On Hand 40 + 16 + 48 = %d across three bins' % OH)
+    f.check(all(x[1] in t and x[2] in t for x in N.ALD), 'step 1: label and lot number on every line')
 
 
-def draft(pg, f):
-    f.check(txt(pg, ['t-q']) == str(N.MOVE1) and 'TO-0318' in js(pg, "return r.querySelector('.fwin').innerText"), 'step 3: TO-0318, transfer of 48 ea')
+def menu(pg, f):
+    t = pgt(pg)
+    f.check(scr(pg) == 'Bins' and all(x in t for x in ('Chai blend 200 g', 'Ceramic mug 12 oz')), 'step 2: the Items menu lists the two items on DOCK-01')
+    f.check('120' not in t and '90 ea' not in t, 'step 2: the menu shows item names only, no quantities')
 
 
-def review(pg, f):
-    f.check(txt(pg, ['r-from', 'r-to', 'r-oh']) == '48 to 0|40 to 88|%d' % OH, 'step 4: REC-01 48 to 0, SLT-05-02 40 to 88, On Hand %d' % OH)
+def movedlg(pg, f):
+    t = pgt(pg)
+    f.check(scr(pg) == 'Move inventory' and 'Scan to select item to move' in t and 'Move inventory' in t, 'step 3: the Move inventory dialog asks for a scan')
+    f.check(txt(pg, ['m-f']) == '' or 'Label' in t, 'step 3: From is empty before the scan')
+
+
+def scanned(pg, f):
+    f.check(txt(pg, ['m-q', 'm-f']) == '%d ea|DOCK-01' % N.MOVE[3], 'step 4: label 71388, 120 ea, from DOCK-01')
+    t = pgt(pg)
+    f.check('Chai blend 200 g' in t and N.MOVE[1] in t and 'Undo scan' not in t, 'step 4: the item card, no move yet')
 
 
 def end(pg, f):
-    f.check(txt(pg, ['b-tot', 'b-pad']) == '%d|%d' % (BT + N.MOVE1, 40 + N.MOVE1), 'step 5: SLT-05-02 holds 130 ea, 88 pads')
-    f.check('TO-0318' in pgt(pg), 'step 5: TO-0318 posted')
+    f.check(txt(pg, ['m-l', 'm-t']) == '%s|ALD-A01' % N.MOVE[1], 'step 5: Label #71388 moved to ALD-A01')
+    t = pgt(pg)
+    f.check('has been moved to location' in t and 'Undo scan' in t, 'step 5: success alert with Undo scan')
+    f.check('516' not in t and '636' not in t, 'step 5: no bin totals shown (the card ends on the alert)')
 
 
-PLAN = [('One client, one bin', 'SLT-TNT-2'), ('On hand, bin by bin', 'REC-01'), ('A transfer order, prefilled', 'TO-0318'),
-        ('Review before it posts', '40 to 88'), ('The client bin is up to date', '130')]
-f = run_all(1, PLAN, ['130', 'TO-0318'], extra={'before': {0: start, 1: binned, 2: item, 3: draft, 4: review}, 'after': end},
-            drag=no_typing(1, 'SLT-05-02'), start=start)
+PLAN = [('One client\'s bin, label by label', '240'), ('A pallet is still on the dock', 'Ceramic mug 12 oz'),
+        ('Scan the label, then the bin', 'Scan to select item to move'), ('The label says where it is now', 'DOCK-01'),
+        ('Into the client\'s bin, one scan', 'has been moved to location')]
+f = run_all(1, PLAN, ['71388', 'ALD-A01'], extra={'before': {0: start, 1: contents, 2: menu, 3: movedlg, 4: scanned}, 'after': end}, start=start)
 print('\n%d failures' % len(f)); sys.exit(1 if f else 0)

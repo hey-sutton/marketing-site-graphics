@@ -30,8 +30,8 @@ GET_HELP = 'From the Sutton team'
 
 # the app shell's modules for a 3PL warehouse (id, label, icon). The side nav and the bottom bar are hidden at every
 # width (no module nav), so they carry no icon paths; they stay in the markup because setNav() marks the active module.
-frame.MODS = [('sal', 'Sales', ''), ('pur', 'Purchasing', ''), ('inv', 'Inventory', ''), ('shp', 'Shipping', ''),
-              ('rep', 'Reports', ''), ('set', 'Settings', '')]
+frame.MODS = [('sal', 'Sales', ''), ('pur', 'Purchasing', ''), ('rcv', 'Receiving', ''), ('inv', 'Inventory', ''),
+              ('shp', 'Shipping', ''), ('app', 'Month end billing', ''), ('rep', 'Reports', ''), ('set', 'Settings', '')]
 
 # no step arrows and no status pill at any width (November 24, 2026); the phone stage keeps a 10 px strip of photo
 # under the window and 40 px top bar controls
@@ -73,7 +73,7 @@ XW_JS = "function xw(rows){if(typeof WO!=='undefined'&&WO[S.k])rows=rows.concat(
 NAV_ONLY = {'ni', 'bi', 'co', 'lg'}
 
 
-def prune(n):
+def prune(n, keep_nav=False):
     """Drop rules of the shared scaffold, frame and common CSS whose classes this card never uses (each class is searched as a
     whole word in its markup and script, so anything named anywhere is kept). Only this card's file changes; the shared frame
     does not. Keeps each card under the 65 KB target."""
@@ -89,7 +89,7 @@ def prune(n):
         cls = re.findall(r'\.([a-zA-Z][\w-]*)', sel)
         rule = sel + '{' + body + '}'
         # the module nav is hidden at every width, so the rules that only style its items (.ni, .bi, the company mark) go
-        if cls and set(cls) & NAV_ONLY and set(cls) <= NAV_ONLY | {'shot', 'ph', 'nar', 'on', 'fakehover'} and css.count(rule) == 1:
+        if not keep_nav and cls and set(cls) & NAV_ONLY and set(cls) <= NAV_ONLY | {'shot', 'ph', 'nar', 'on', 'fakehover'} and css.count(rule) == 1:
             css = css.replace(rule, '')
             continue
         if cls and all(not re.search(r'(?<![\w-])' + re.escape(c) + r'(?![\w-])', rest) for c in cls) and css.count(rule) == 1:
@@ -118,7 +118,7 @@ def main(nums):
             size = frame.build(n, m.SUMMARY, m.ARIA, win, css, XW_JS + FB_JS + common.JS + m.JS, m.STEPS, st, shell=True, phone=True)
         finally:
             frame.ENGINE_JS = eng
-        size = prune(n)
+        size = prune(n, getattr(m, 'KEEP_NAV', False))
         print('graphics/3pl-inventory-software/card-%d.js  %d bytes (%.1f KB)' % (n, size, size / 1024))
         assert size < 65000, 'card %d is over 65 KB (65,000 bytes)' % n
 
