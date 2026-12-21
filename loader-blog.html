@@ -1,6 +1,6 @@
 <script>
 (function(){
-var BASE='https://cdn.jsdelivr.net/gh/hey-sutton/marketing-site-graphics@v1.61.3/';
+var BASE='https://cdn.jsdelivr.net/gh/hey-sutton/marketing-site-graphics@v1.62.0/';
 /* One entry per post: which graphic folder to load, an optional card shape (ar), shell2:true for a card built on the new card shell (it inlines its own photo and fires sxg:complete), an optional emphasis (lot-trace: supplier, genealogy or batch; barcode-scan: warehouse or manufacturing), and all:true when a post carries duplicate HowdyGo embeds that must all be hidden. */
 var MAP={
 'traceability-in-food-industry':{key:'blog-food-traceability',ar:'604/635',shell2:true},
@@ -19,12 +19,20 @@ var MAP={
 '3pl-warehouse-management-system':{key:'threepl-fulfillment',ar:'604/635',after:/what is a 3pl/i,shell2:true},
 'netsuite-alternatives-for-manufacturers-best-erp-mrp-options-in-2026':{key:'order-to-ship',ar:'604/635',shell2:true},
 'best-manufacturing-erp-systems':{key:'job-cost',ar:'604/635',shell2:true},
-'best-mrp-software':{key:'material-plan',ar:'604/635',shell2:true}
+'best-mrp-software':{key:'material-plan',ar:'604/635',shell2:true},
+'lot-number':{key:'lot-trace',em:'genealogy',after:/how manufacturing software transforms lot tracking/i},
+'product-traceability':{key:'lot-trace',em:'supplier',after:/getting started with a product traceability solution/i},
+'bom-inventory-management':{key:'bom-build',ar:'604/635',after:/getting started with\s*sutton.s bom inventory management/i,shell2:true},
+'bill-of-materials':{key:'bom-build',ar:'604/635',after:/how software helps manage boms/i,shell2:true},
+'standardized-recipe':{key:'bom-build',ar:'604/635',shell2:true},
+'food-manufacturing':{key:'food-production',ar:'604/635',after:/managing inventory, costs,? and compliance as you scale/i,shell2:true},
+'food-processing-and-manufacturing':{key:'food-production',ar:'604/635',shell2:true},
+'food-production-line':{key:'food-production',ar:'604/635',shell2:true}
 };
 /* Posts with no graphic yet whose HowdyGo embed is broken: take the embed off the page. The article text is not touched. */
-var REMOVE=['food-processing-and-manufacturing','standardized-recipe','quickbooks-online-bill-of-materials','contract-manufacturing','multi-level-boms','food-production-line'];
+var REMOVE=['quickbooks-online-bill-of-materials','contract-manufacturing','multi-level-boms'];
 /* Banner copy per graphic: the screen name used in the footer strip. */
-var FRAME={'blog-food-traceability':'Food traceability','lot-trace':'Lot trace','lot-expiry':'Lot expiry','warehouse-ops':'Warehouse operations','barcode-scan':'Barcode scanning','threepl-fulfillment':'Client fulfillment','order-to-ship':'Orders to ship','job-cost':'Production jobs','material-plan':'Material plan'};
+var FRAME={'blog-food-traceability':'Food traceability','lot-trace':'Lot trace','lot-expiry':'Lot expiry','warehouse-ops':'Warehouse operations','barcode-scan':'Barcode scanning','threepl-fulfillment':'Client fulfillment','order-to-ship':'Orders to ship','job-cost':'Production jobs','material-plan':'Material plan','bom-build':'Bills of materials','food-production':'Production orders'};
 var DEMO_URL='https://heysutton.com/book-a-demo';
 var DBG=/[?&]sxgdebug/.test(location.search);
 function log(t){if(DBG&&window.console)console.log('[sxg-blog] '+t);}

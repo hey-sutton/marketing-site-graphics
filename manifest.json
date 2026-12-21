@@ -1,5 +1,5 @@
 {
-  "version": "1.61.3",
+  "version": "1.62.0",
   "graphics": {
     "food-beverage": [
       1,
@@ -273,6 +273,21 @@
       2,
       3,
       4
+    ],
+    "order-to-ship": [
+      1
+    ],
+    "job-cost": [
+      1
+    ],
+    "material-plan": [
+      1
+    ],
+    "bom-build": [
+      1
+    ],
+    "food-production": [
+      1
     ]
   }
 }
