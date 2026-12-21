@@ -16,12 +16,15 @@ var MAP={
 'pick-pack-ship':{key:'warehouse-ops',ar:'604/635',after:/what is the pick.{0,3}\s*pack.{0,3}\s*ship process/i,shell2:true},
 'warehouse-barcode-system':{key:'barcode-scan',ar:'604/650',em:'warehouse',all:true},
 'manufacturing-barcode-system':{key:'barcode-scan',ar:'604/650',em:'manufacturing'},
-'3pl-warehouse-management-system':{key:'threepl-fulfillment',ar:'604/635',after:/what is a 3pl/i,shell2:true}
+'3pl-warehouse-management-system':{key:'threepl-fulfillment',ar:'604/635',after:/what is a 3pl/i,shell2:true},
+'netsuite-alternatives-for-manufacturers-best-erp-mrp-options-in-2026':{key:'order-to-ship',ar:'604/635',shell2:true},
+'best-manufacturing-erp-systems':{key:'job-cost',ar:'604/635',shell2:true},
+'best-mrp-software':{key:'material-plan',ar:'604/635',shell2:true}
 };
 /* Posts with no graphic yet whose HowdyGo embed is broken: take the embed off the page. The article text is not touched. */
 var REMOVE=['food-processing-and-manufacturing','standardized-recipe','quickbooks-online-bill-of-materials','contract-manufacturing','multi-level-boms','food-production-line'];
 /* Banner copy per graphic: the screen name used in the footer strip. */
-var FRAME={'blog-food-traceability':'Food traceability','lot-trace':'Lot trace','lot-expiry':'Lot expiry','warehouse-ops':'Warehouse operations','barcode-scan':'Barcode scanning','threepl-fulfillment':'Client fulfillment'};
+var FRAME={'blog-food-traceability':'Food traceability','lot-trace':'Lot trace','lot-expiry':'Lot expiry','warehouse-ops':'Warehouse operations','barcode-scan':'Barcode scanning','threepl-fulfillment':'Client fulfillment','order-to-ship':'Orders to ship','job-cost':'Production jobs','material-plan':'Material plan'};
 var DEMO_URL='https://heysutton.com/book-a-demo';
 var DBG=/[?&]sxgdebug/.test(location.search);
 function log(t){if(DBG&&window.console)console.log('[sxg-blog] '+t);}
